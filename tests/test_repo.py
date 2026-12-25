@@ -148,7 +148,7 @@ def test_the_example_settings_hold_no_real_values():
 
 
 def test_what_the_readme_and_the_video_script_point_to_is_in_the_repository():
-    for name in ("README.md", "docs/demo_video_script.md"):
+    for name in ("README.md", "docs/demo_video_script.md", "docs/upwork_portfolio_entry.md"):
         text = (ROOT / name).read_text(encoding="utf-8")
         local = re.findall(r"\]\((?!https?://)([^)#]+)\)", text) + re.findall(r"`((?:docs|tools|eval|config|leadflow|scripts|workflows|tests|data)/[\w./-]+\.\w+)`", text)
         assert local, name
@@ -160,3 +160,14 @@ def test_the_readme_has_the_sections_a_reader_looks_for_in_this_order():
     headings = re.findall(r"(?m)^## (.+)$", (ROOT / "README.md").read_text(encoding="utf-8"))
     assert headings == ["Demo", "What it does", "How it works", "Safety", "Results", "What is sent to the model", "Run it", "Tests",
                         "Known limits", "Adapting it to your business", "Project layout", "License"]
+
+
+def test_the_portfolio_entry_claims_no_figure_that_the_readme_does_not_give():
+    entry = (ROOT / "docs" / "upwork_portfolio_entry.md").read_text(encoding="utf-8")
+    result = entry.split("**Result.**")[1].split("**Stack.**")[0]
+    readme = re.sub(r"[*|`]", " ", (ROOT / "README.md").read_text(encoding="utf-8"))
+    figures = re.findall(r"\d+ of \d+|\b\d{2,}\b", result)
+    assert len(figures) >= 6
+    for figure in figures:
+        assert re.search(rf"\b{figure}\b", readme), figure
+    assert "personal demo project on synthetic data" in entry
