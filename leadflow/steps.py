@@ -230,6 +230,7 @@ class Pipeline:
             "list": "hot" if lead["tier"] == "hot" else "nurture", "owner_id": owner.crm_owner_id if owner else "", "call_at": self._next_call(lead),
         }
         record = self.crm.upsert(contact)
+        self._crm_told(lead)
         changes: dict[str, Any] = {"crm_id": record["id"]}
         if lead["tier"] == "warm":
             changes |= {"status": "nurture", "routed_at": datetime.now(UTC)}
@@ -382,7 +383,13 @@ class Pipeline:
                 posted += 1
         if lead["crm_id"]:
             self.crm.update(lead["email"], self.owner(lead).crm_owner_id, self._next_call(lead))
+            self._crm_told(lead)
         return {"audit": {"messages": posted}}
+
+    def _crm_told(self, lead: dict) -> None:
+        """What was due when this step began is done. Something newer stays due."""
+        with self.db.tx() as cur:
+            cur.execute("update leads set crm_due=null where id=%s and crm_due=%s", (lead["id"], lead["crm_due"]))
 
     def _next_call(self, lead: dict) -> str:
         with self.db.tx() as cur:
@@ -390,7 +397,8 @@ class Pipeline:
         return call["starts_at"].astimezone(UTC).isoformat(timespec="seconds") if call else ""
 
     def tell(self, cur, lead: dict, title: str, lines: Iterable[str]) -> dict:
-        """Queue news for sales inside the transaction that makes it true. Returns the job for n8n."""
+        """Queue news for sales and the CRM inside the transaction that makes it true. Returns the job for n8n."""
+        cur.execute("update leads set crm_due=clock_timestamp() where id=%s", (lead["id"],))
         cur.execute("insert into notices (lead_id, version, title, lines) values (%s,%s,%s,%s)", (lead["id"], lead["version"], title, Jsonb([line for line in lines if line])))
         cur.execute("delete from steps where lead_id=%s and version=%s and step = any(%s)", (lead["id"], lead["version"], FOLLOW_UP))
         return self._resume(lead["id"], lead["version"], "announce")
@@ -700,7 +708,9 @@ class Pipeline:
                             l.routed_at is null and l.status in ('received', 'judged', 'awaiting_approval', 'call_booked') and coalesce(d.state, 'pending') in ('pending', 'parked') as pipeline,
                             coalesce(d.state in ('approved', 'sending') or (d.state = 'sent' and not exists (
                               select 1 from steps s where s.lead_id = l.id and s.version = l.version and s.step = 'crm_contacted' and s.state = 'done')), false) as send,
-                            exists (select 1 from notices n where n.lead_id = l.id and not n.done)
+                            (l.crm_due is not null and l.crm_id is not null)
+                              or exists (select 1 from dead_letters z where z.lead_id = l.id and z.version = l.version and z.state = 'replaying' and z.step = any(%(follow_up)s))
+                              or exists (select 1 from notices n where n.lead_id = l.id and not n.done)
                               or exists (select 1 from bookings b where b.lead_id = l.id and ((b.state = 'booked' and b.calendar <> 'in' and b.ends_at > now())
                                                                                               or (b.state = 'cancelled' and b.calendar in ('maybe', 'in')))) as follow_up
                      from leads l left join drafts d on d.lead_id = l.id and d.version = l.version
@@ -709,7 +719,7 @@ class Pipeline:
                      and not exists (select 1 from dead_letters y where y.lead_id = x.id and y.version = x.version and y.state = 'open')
                      and not exists (select 1 from steps r where r.lead_id = x.id and r.version = x.version and r.state = 'running' and r.lease_until > now())
                    order by updated_at limit %(limit)s""",
-                {"age": self.settings.stalled_after, "limit": limit},
+                {"age": self.settings.stalled_after, "limit": limit, "follow_up": FOLLOW_UP},
             )
             jobs = []
             for row in cur.fetchall():

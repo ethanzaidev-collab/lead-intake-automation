@@ -154,7 +154,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 
 The database tests need an empty PostgreSQL in `LEADFLOW_TEST_DSN` and are skipped without it.
 
-Besides ordinary tests there is a review by enumeration in `tests/test_fuzz.py`: random sequences of 70 operations with failures, kills, booked calls and passing days in between, every route with every role, every form field with every hostile text on every page and in every outgoing message, 4,000 mangled model replies, every special-purpose address range, and about 60 ways to write something forbidden into a draft. `FUZZ_SEEDS=600` runs more sequences than the usual 40.
+Besides ordinary tests there is a review by enumeration in `tests/test_fuzz.py`: random sequences of 70 operations with failures, kills, booked calls and passing days in between, every route with every role, every form field with every hostile text on every page and in every outgoing message, 4,000 mangled model replies, every special-purpose address range, and about 60 ways to write something forbidden into a draft. `FUZZ_SEEDS=600` runs more sequences than the usual 40. For long runs use a Unix socket in `LEADFLOW_TEST_DSN`: every transaction opens a connection, and over TCP the ports run out.
 
 What that and reading the code again found, all fixed:
 

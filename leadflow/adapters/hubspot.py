@@ -55,7 +55,11 @@ class HubSpotCRM:
         self._patch(email, {"lead_list": "contacted", "lead_contacted_at": when})
 
     def update(self, email: str, owner_id: str, call_at: str) -> None:
-        self._patch(email, {"hubspot_owner_id": owner_id, "lead_call_at": call_at})
+        try:
+            self._patch(email, {"hubspot_owner_id": owner_id, "lead_call_at": call_at})
+        except Permanent as exc:
+            if "(404)" not in str(exc):  # someone deleted the contact there, so there is nothing to keep up to date
+                raise
 
     def _patch(self, email: str, properties: dict[str, str]) -> None:
         data = call(self.client, "The CRM", "PATCH", f"{self.base}/{quote(email, safe='')}?idProperty=email", self.headers, {"properties": properties})

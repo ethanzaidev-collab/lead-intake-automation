@@ -18,6 +18,7 @@ create table if not exists leads (
     scorecard            jsonb,
     suspicious           boolean not null default false,
     crm_id               text,
+    crm_due              timestamptz,                         -- since when the CRM lacks a new owner or call time; null: it is up to date
     received_at          timestamptz not null default now(),  -- of the current version
     routed_at            timestamptz,                         -- when automatic handling of it was finished
     rules_version        integer,                             -- the scoring rules in force when it was scored

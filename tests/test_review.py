@@ -12,6 +12,7 @@ from test_followup import hot, lead_row, look, send_in, take
 from test_web import client, csrf, hot_lead, sign_in  # noqa: F401  (client is a fixture)
 
 from leadflow import booking, draft, steps
+from leadflow.adapters.hubspot import HubSpotCRM
 from leadflow.config import ROOT
 from leadflow.llm import TIMEOUT_SECONDS
 from leadflow.web import Throttle
@@ -76,6 +77,65 @@ def test_the_news_reaches_sales_while_the_crm_is_down(pipeline, outside):
     outside.fail = {"update": [Permanent("no such contact")]}
     assert not run_steps(pipeline, lead, FOLLOW_UP)
     assert outside.posts[-1]["title"].startswith("Call booked")
+
+
+def test_the_crm_hears_about_a_call_even_if_the_service_is_killed_after_the_message(pipeline, outside):
+    """The first fix for the test above lost this. Random histories found it."""
+
+    class Killed(BaseException):
+        pass
+
+    lead = hot(pipeline)
+    take(pipeline, lead)
+    outside.fail = {"update": [Killed()]}
+    with pytest.raises(Killed):
+        run_steps(pipeline, lead, FOLLOW_UP)
+    assert outside.posts[-1]["title"].startswith("Call booked") and not outside.contacts["imogen@jackdawprint.example"].get("call_at")
+    with pipeline.db.tx() as cur:
+        cur.execute("update steps set lease_until=now() - interval '1 second' where state='running'")
+        cur.execute("update leads set updated_at=now() - interval '1 hour'")
+    assert [job["resume"] for job in pipeline.unfinished()] == ["follow_up"]
+    assert run_steps(pipeline, lead, FOLLOW_UP) and outside.contacts["imogen@jackdawprint.example"]["call_at"]
+    with pipeline.db.tx() as cur:
+        cur.execute("update leads set updated_at=now() - interval '1 hour'")
+    assert pipeline.unfinished() == [] and sum(p["title"].startswith("Call booked") for p in outside.posts) == 1
+
+
+def test_a_replay_that_got_lost_is_picked_up_even_if_nothing_is_left_to_do(pipeline, outside):
+    lead = hot(pipeline)
+    take(pipeline, lead)
+    outside.fail = {"update": [Permanent("down")]}
+    assert not run_steps(pipeline, lead, FOLLOW_UP)
+    failed = row(pipeline.db, "dead_letters", lead)[0]
+    assert pipeline.prepare_replay(str(failed["id"]), "dana")["resume"] == "follow_up"  # n8n dies before it does anything
+    with pipeline.db.tx() as cur:
+        cur.execute("update leads set crm_due=null, updated_at=now() - interval '1 hour'")  # and the CRM was brought up to date in another way
+    assert [job["resume"] for job in pipeline.unfinished()] == ["follow_up"]
+    assert run_steps(pipeline, lead, FOLLOW_UP) and row(pipeline.db, "dead_letters", lead)[0]["state"] == "resolved"
+
+
+def test_a_change_during_the_update_of_the_crm_is_not_forgotten(pipeline, outside, monkeypatch):
+    lead = hot(pipeline)
+    take(pipeline, lead)
+    real = outside.update
+
+    def slow(*args):
+        monkeypatch.undo()
+        real(*args)
+        assert booking.cancel(pipeline, lead["lead_id"], lead["version"], datetime.now(UTC))
+
+    monkeypatch.setattr(outside, "update", slow)
+    run_steps(pipeline, lead, FOLLOW_UP)
+    assert lead_row(pipeline, lead)["crm_due"] is not None
+    assert run_steps(pipeline, lead, FOLLOW_UP) and lead_row(pipeline, lead)["crm_due"] is None
+    assert outside.contacts["imogen@jackdawprint.example"]["call_at"] == ""
+
+
+def test_a_contact_deleted_in_the_crm_by_hand_does_not_block_the_news():
+    gone = HubSpotCRM("https://x", "t", httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(404, json={"message": "resource not found"}))))
+    gone.update("sam@firm.example", "501", "")
+    with pytest.raises(Permanent):
+        gone.mark_contacted("sam@firm.example", "2027-01-05T10:00:00Z")
 
 
 def test_a_name_in_a_greeting_typed_by_a_colleague_is_not_sent_to_the_model(pipeline, llm):
