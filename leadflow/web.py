@@ -7,9 +7,10 @@ renders Markdown or HTML from data, and the content security policy allows no sc
 from __future__ import annotations
 
 import hmac
+import json
 import time
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from urllib.parse import quote
 
 import httpx
@@ -158,6 +159,16 @@ def logout(request: Request, csrf: str = Form("")) -> Response:
     return response
 
 
+def blind_test() -> dict | None:
+    """The figures of the last blind test, written by eval/replay_eval.py. The board does without them if they are missing."""
+    try:
+        found = json.loads((ROOT / "eval" / "results.json").read_text(encoding="utf-8"))
+        day = date.fromisoformat(found["about"]["date"])
+    except (OSError, ValueError, KeyError):
+        return None
+    return found | {"day": f"{day.day} {day:%B %Y}"}
+
+
 @router.get("/")
 def board(request: Request, user: str = Depends(current_user)) -> Response:
     with request.app.state.pipeline.db.tx() as cur:
@@ -195,7 +206,7 @@ def board(request: Request, user: str = Depends(current_user)) -> Response:
     secret = request.app.state.pipeline.settings.link_secret
     for draft in waiting:
         draft["link"] = f"/drafts/{draft['id']}?k={link_token(secret, str(draft['id']))}"
-    return page(request, "board.html", today=today, waiting=waiting, failures=failures, leads=leads, notice=request.query_params.get("done", ""))
+    return page(request, "board.html", today=today, waiting=waiting, failures=failures, leads=leads, test=blind_test(), notice=request.query_params.get("done", ""))
 
 
 @router.get("/leads/{lead_id}")

@@ -19,7 +19,6 @@ from psycopg.types.json import Jsonb
 from . import draft as drafting
 from . import extract as extraction
 from .adapters import CRM, Chat, Mailer
-from .adapters.mail import MaybeSent
 from .config import Settings
 from .db import Database, audit
 from .enrich import SiteReader
@@ -259,12 +258,13 @@ class Pipeline:
             raise Permanent("An earlier attempt broke off while sending. Check the mailbox before sending again")
         try:
             self.mailer.send(lead["email"], draft["subject"], draft["body"], f"<{draft['id']}@quillmarsh.example>")
-        except MaybeSent as exc:
-            self._draft_state(draft["id"], "unclear")
-            raise Permanent("The connection broke while sending. Check the mailbox before sending again") from exc
-        except StepError:
+        except StepError:  # it certainly did not go out
             self._draft_state(draft["id"], "approved")
             raise
+        except Exception as exc:  # MaybeSent, or something nobody thought of: then assume the worst
+            log.error("sending broke off: %s", type(exc).__name__)
+            self._draft_state(draft["id"], "unclear")
+            raise Permanent("The connection broke while sending. Check the mailbox before sending again") from exc
         with self.db.tx() as cur:
             cur.execute("update drafts set state='sent', sent_at=now() where id=%s", (draft["id"],))
         return {"lead": {"status": "contacted"}, "audit": {"approved_by": draft["decided_by"], "edited": draft["edited"]}}
@@ -413,14 +413,18 @@ class Pipeline:
             cur.execute("update dead_letters set state='open', updated_at=now() where id=%s and state='replaying'", (dead_letter_id,))
 
     def unfinished(self, limit: int = 20) -> list[dict]:
-        """Work that was accepted but is not moving: n8n was down, or a message between the two was lost."""
+        """Work that was accepted but is not moving: n8n was down, or a message between the two was lost.
+
+        That includes a reply whose sending was cut short. It is not sent again: the step then marks it as unclear and
+        a person is asked to look into the mailbox.
+        """
         with self.db.tx() as cur:
             cur.execute(
                 """select l.id, l.version, d.state as draft from leads l
                    left join drafts d on d.lead_id = l.id and d.version = l.version
                    where l.updated_at < now() - make_interval(secs => %(age)s)
                      and ((l.routed_at is null and l.status in ('received', 'judged', 'awaiting_approval') and coalesce(d.state, 'pending') = 'pending')
-                          or d.state = 'approved'
+                          or d.state in ('approved', 'sending')
                           or (l.status = 'contacted' and not exists (select 1 from steps s where s.lead_id = l.id and s.version = l.version
                                                                       and s.step = 'crm_contacted' and s.state = 'done')))
                      and not exists (select 1 from dead_letters x where x.lead_id = l.id and x.version = l.version and x.state = 'open')
@@ -432,7 +436,7 @@ class Pipeline:
             for row in rows:
                 cur.execute("update leads set updated_at=now() where id=%s", (row["id"],))
                 audit(cur, row["id"], row["version"], "picked_up_again", {"after_seconds": self.settings.stalled_after})
-            return [self._resume(r["id"], r["version"], "send_reply" if r["draft"] in ("approved", "sent") else "enrich") for r in rows]
+            return [self._resume(r["id"], r["version"], "send_reply" if r["draft"] in ("approved", "sending", "sent") else "enrich") for r in rows]
 
     @staticmethod
     def _resume(lead_id, version: int, step: str) -> dict:

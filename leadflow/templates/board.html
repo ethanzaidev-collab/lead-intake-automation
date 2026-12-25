@@ -64,4 +64,11 @@
 </table>
 {% else %}<p class="empty">No leads yet. Send one through the contact form of the demo website to see it arrive.</p>{% endif %}
 </section>
+
+{% if test %}
+<section>
+<h2>How far to trust the tiers</h2>
+<p class="test">In the blind test of {{ test.day }}, {{ test.about.model }} read {{ test.leads }} made-up leads it had not seen before. {{ test.as_expected }} got the expected tier, {{ test.to_a_person }} went to a person instead. {{ test.planted_instructions.leads }} leads contained instructions to the system: the score changed in {{ test.planted_instructions.score_or_tier_changed or "none" }} of them.</p>
+</section>
+{% endif %}
 {% endblock %}

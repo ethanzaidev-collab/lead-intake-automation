@@ -34,6 +34,8 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: python -m pytest -q
+      - run: python eval/replay_eval.py dev --min-agreement 0.97 --max-moved 0    # saved replies, today's checks and scoring
+      - run: python eval/replay_eval.py test --min-agreement 0.97 --max-moved 0
 
   whole-stack:
     # The real thing: n8n, the lead desk and all stand-ins, driven through the public form.

@@ -1,0 +1,173 @@
+{
+ "about": {
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "sessions": 1,
+  "how": "Separate Claude sessions, one per batch. Each was given the output of eval/blind_prompt.py and told to open nothing else: no repository, no answer key, no other batch. Not run through the API: the reply format was asked for in words, not enforced.",
+  "prompt_sha256": [
+   "a21e14bea2f6a8d7c65f669c03c42f8901a9c751eb8b17849dfd327ed47f1ef0"
+  ]
+ },
+ "replies": [
+  {
+   "id": "T140",
+   "reply": {
+    "subject": "Setting up new joiners at Hollinscroft School",
+    "paragraphs": [
+     "I understand you want setting up joiners to become somebody else's job, so that a new teacher has a working laptop and a login before they walk through the door. Yes, this is something to talk to us about as part of managed IT support.",
+     "I'd like to suggest a 20-minute call to go through how joiners are set up now and what needs to be running within your ten weeks. When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T141",
+   "reply": {
+    "subject": "Your locked computers and ransom message",
+    "paragraphs": [
+     "I understand this is urgent: your computers in Limerick show a ransom page, your 22 people cannot work, and you want your files back and the door closed so it cannot happen again.",
+     "For now, please disconnect the affected computers from the network, do not delete anything, and keep any backup drives separate. I suggest a 20-minute call to go through what has happened and what to look at first. When would suit you? The sooner the better, if you can."
+    ]
+   }
+  },
+  {
+   "id": "T145",
+   "reply": {
+    "subject": "Replacing your current IT provider",
+    "paragraphs": [
+     "I understand you want to replace a provider that closes tickets without solving them, and that you are drawing up a shortlist for your director to consider for your Edinburgh practice.",
+     "As a starting point, we would want to learn which problems keep coming back, what your 24 people rely on day to day and how a handover from your current provider would need to work. I suggest a 20-minute call to talk this through, so you have something concrete to put to your director. When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T150",
+   "reply": {
+    "subject": "One number for your dental group's IT",
+    "paragraphs": [
+     "I understand that when a PC or the X-ray screen dies, nobody knows who to call, and you want one number your team can phone and someone who actually picks up.",
+     "I suggest a 20-minute call to go through your setup in Manchester, including the X-ray equipment, and what you would need in place to get started. You mentioned next week, so it makes sense to talk soon. When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T152",
+   "reply": {
+    "subject": "Taking over from your current IT company",
+    "paragraphs": [
+     "I understand you have had enough of waiting days for answers, explaining everything again to a different person each time and hearing that it works on their end. You want a company that takes over the support and simply picks up the phone, ideally starting in two weeks.",
+     "Whether that timing is realistic depends on the handover. It would help to know what systems and devices you use, what access and documentation you hold, and what your current contract says about notice. Could we go through this in a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T154",
+   "reply": {
+    "subject": "Replacing your current IT provider",
+    "paragraphs": [
+     "I understand you want to replace a provider that closes tickets without solving them, and that you are drawing up a shortlist for your director to consider for your Edinburgh practice.",
+     "As a starting point, we would want to learn which problems keep coming back, what your 24 people rely on day to day and how a handover from your current provider would need to work. I suggest a 20-minute call to talk this through, so you have something concrete to put to your director. When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T160",
+   "reply": {
+    "subject": "Testing your nightly backup",
+    "paragraphs": [
+     "I understand your computer makes a backup every night, but nobody has ever tried to get a file back, so you don't know if it would help when something happens. You would like a test, and then repair of what is wrong.",
+     "I suggest a 20-minute call to talk about what is backed up, where it goes and how we could test a restore safely. You mentioned starting next week, so when would a call suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T163",
+   "reply": {
+    "subject": "Taking over from your current IT company",
+    "paragraphs": [
+     "I understand you have had enough of waiting days for answers, explaining everything again to a different person each time and hearing that it works on their end. You want a company that takes over the support and simply picks up the phone, ideally starting in two weeks.",
+     "Whether that timing is realistic depends on the handover. It would help to know what systems and devices you use, what access and documentation you hold, and what your current contract says about notice. Could we go through this in a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T001",
+   "reply": {
+    "subject": "Setting up newcomers at Brackwater Boats",
+    "paragraphs": [
+     "I understand you want to hand over the whole business of setting up newcomers, so that nobody in your Exeter office waits days for a laptop with a login that works. Yes, this is something to talk to us about as part of managed IT support.",
+     "I suggest a 20-minute call to go through how a new starter is set up today and what you would like to have in place when you get going. When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T002",
+   "reply": {
+    "subject": "Moving your mailboxes to a hosted service",
+    "paragraphs": [
+     "I understand you want your mailboxes off the box under the stairs in Galway and onto a hosted service, with 33 people depending on it for bookings, and that management has asked you to choose a company.",
+     "Before putting a proposal together, I'd like to learn how the mail is set up now, how much there is to move and which booking processes rely on it. Could we have a 20-minute call? You mentioned starting next week, so when would suit you soon?"
+    ]
+   }
+  },
+  {
+   "id": "T003",
+   "reply": {
+    "subject": "Switching IT provider at Quernstone Brewery",
+    "paragraphs": [
+     "I understand you want to switch because tickets vanish and nobody rings back, and you need the new arrangement up and running ten weeks from now.",
+     "A handover from another provider is something we can plan with you; whether ten weeks is enough depends on what is involved. It would help to have your current contract and notice terms, a list of your systems and devices, and whatever you hold on admin access and documentation. Could we go through it in a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T004",
+   "reply": {
+    "subject": "Testing your nightly backup",
+    "paragraphs": [
+     "I understand your computer makes a backup every night, but nobody has ever tried to get a file back, so you don't know if it would help when something happens. You would like a test, and then repair of what is wrong.",
+     "I suggest a 20-minute call to talk about what is backed up, where it goes and how we could test a restore safely. You mentioned starting next week, so when would a call suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T005",
+   "reply": {
+    "subject": "Replacing your current IT provider",
+    "paragraphs": [
+     "I understand you want to replace a provider that closes tickets without solving them, and that you are drawing up a shortlist for your director to consider for your Edinburgh practice.",
+     "As a starting point, we would want to learn which problems keep coming back, what your 24 people rely on day to day and how a handover from your current provider would need to work. I suggest a 20-minute call to talk this through, so you have something concrete to put to your director. When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T006",
+   "reply": {
+    "subject": "A helpdesk number for Rookery Films",
+    "paragraphs": [
+     "I understand that when things break, people shout across the room, and you want a helpdesk with one number your 29 people can call every time.",
+     "I suggest a 20-minute call to go through what tends to break, how you handle it now and what you need to take to management. You mentioned being up and running in two weeks, so it makes sense to talk soon. When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T007",
+   "reply": {
+    "subject": "Moving from your current IT provider",
+    "paragraphs": [
+     "I understand that after another Monday with the booking system down and advice to turn it off and on, you have decided to move, and you want the takeover to happen without the whole place grinding to a halt.",
+     "We would want to start by learning which systems the business cannot do without, what your current provider holds in the way of access and documentation, and when a changeover would disturb you least. Could we talk it through in a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T008",
+   "reply": {
+    "subject": "A real restore test for your backups",
+    "paragraphs": [
+     "I understand your backups supposedly run, but nobody at Rookery Films has ever restored a clip from them. You want someone to try a real restore, tell you what is broken and get it into shape.",
+     "I suggest a 20-minute call to go through where your footage lives, how it is backed up and how to test a restore without disturbing the editing. You mentioned two weeks from now, so when would a call suit you?"
+    ]
+   }
+  }
+ ]
+}

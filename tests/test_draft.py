@@ -35,7 +35,7 @@ BAD = {
     "a price": "This would cost £900 for you.", "a currency word": "That comes to nine hundred pounds.", "a percentage": "You get 15% off.", "a discount": "We can offer a discount.",
     "free": "The first month is free.", "a guarantee": "We guarantee that nothing breaks.", "a certificate": "We are certified for this.", "other customers": "Our clients love us.",
     "a new number": "We have fixed this for 340 companies.", "a phone number": "Call 01632 960999.", "a placeholder": "Best wishes to [Company].", "markup": "Click <b>here</b>.", "a greeting": "Hello Sam, good to hear from you.",
-    "a signature": "Kind regards, the team.",
+    "a signature": "Kind regards, the team.", "a formal signature": "Yours sincerely, the team.",
 }
 
 

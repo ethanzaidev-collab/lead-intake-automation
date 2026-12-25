@@ -326,6 +326,55 @@ def test_after_checking_the_mailbox_a_person_decides(pipeline, outside, was_sent
     assert row(pipeline.db, "leads", lead)[0]["status"] == "contacted" and row(pipeline.db, "dead_letters", lead)[0]["state"] == "resolved"
 
 
+@pytest.mark.parametrize("arrived", [True, False])
+def test_a_service_killed_while_sending_leaves_a_question_for_a_person(pipeline, outside, arrived):
+    """No handler runs when the process dies. The sweep has to notice, and must not send again by itself."""
+
+    class Killed(BaseException):
+        pass
+
+    def send(*mail):
+        if arrived:
+            outside.mails.append(mail)
+        raise Killed
+
+    lead = send_in(pipeline, submission())
+    drive(pipeline, lead)
+    approve(pipeline, lead)
+    outside.send = send
+    with pytest.raises(Killed):
+        pipeline.run(lead["lead_id"], 1, "send_reply")
+    del outside.send
+    with pipeline.db.tx() as cur:
+        cur.execute("update leads set updated_at=now() - interval '1 hour'")
+    assert pipeline.unfinished() == []  # the step may still be running
+    with pipeline.db.tx() as cur:
+        cur.execute("update steps set lease_until=now() - interval '1 second' where state='running'")
+    assert [job["resume"] for job in pipeline.unfinished()] == ["send"]
+    assert not pipeline.run(lead["lead_id"], 1, "send_reply")["ok"]
+    assert "mailbox" in row(pipeline.db, "dead_letters", lead)[0]["error"] and draft_of(pipeline, lead)["state"] == "unclear"
+    assert len(outside.mails) == arrived
+
+
+def test_an_unknown_error_while_sending_counts_as_perhaps_sent(pipeline, outside):
+    outside.fail = {"send": [RuntimeError("odd")]}
+    lead = send_in(pipeline, submission())
+    drive(pipeline, lead)
+    approve(pipeline, lead)
+    assert not pipeline.run(lead["lead_id"], 1, "send_reply")["ok"]
+    assert draft_of(pipeline, lead)["state"] == "unclear" and outside.mails == []
+
+
+def test_deciding_on_the_board_settles_a_message_that_never_reached_the_chat(pipeline, outside):
+    outside.fail = {"post": [Permanent("no such channel")]}
+    lead = send_in(pipeline, submission())
+    drive(pipeline, lead)
+    assert row(pipeline.db, "dead_letters", lead)[0]["step"] == "notify"
+    approve(pipeline, lead)
+    assert row(pipeline.db, "dead_letters", lead)[0]["state"] == "resolved" and row(pipeline.db, "leads", lead)[0]["routed_at"]
+    assert pipeline.run(lead["lead_id"], 1, "notify")["ok"] and outside.posts == []
+
+
 def test_only_a_send_that_broke_off_can_be_settled(pipeline):
     lead = send_in(pipeline, submission())
     drive(pipeline, lead)

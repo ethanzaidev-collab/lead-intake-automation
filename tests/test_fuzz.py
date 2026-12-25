@@ -40,6 +40,10 @@ PEOPLE = ["sam@jackdawprint.example", "rowan@larkmead.example", "orla@freemail.e
 TEXTS = [GOOD, "We need IT support for 71 people.", "We want a new website.", "Buy 5000 backlinks today, click here", "Please call me back.", GOOD + " And a new printer."]
 
 
+class Killed(BaseException):
+    """The service is killed at this very moment. Not an Exception, because no handler gets to run."""
+
+
 class World(Outside):
     """The outside, with a mail server that sometimes delivers a message and then hangs up."""
 
@@ -57,7 +61,7 @@ class World(Outside):
             assert draft_id not in self.delivered, "sent the same reply twice"
             self.delivered.append(draft_id)
         if lost:
-            raise MaybeSent("broke")
+            raise self.rng.choice([MaybeSent, Killed])("broke")
 
     break_off = 0.3
 
@@ -112,7 +116,7 @@ class History:
 
     def break_something(self):
         what = self.rng.choice(["upsert", "post", "read", "mark_contacted", "send"])
-        self.world.fail[what] = [self.rng.choice([Retryable, Retryable, Permanent, RuntimeError])("down") for _ in range(self.rng.randint(1, 5))]
+        self.world.fail[what] = [self.rng.choice([Retryable, Retryable, Permanent, RuntimeError, Killed])("down") for _ in range(self.rng.randint(1, 5))]
         if self.rng.random() < 0.3:
             self.llm.replies = ["nonsense"] * self.rng.randint(1, 3)
 
@@ -153,9 +157,15 @@ class History:
                 pass
 
     def crash(self):
-        """The service dies in the middle of a step: the step stays 'running' until its lease ends."""
+        """A step that was about to be tried again is cut off instead."""
         with self.db.tx() as cur:
-            cur.execute("update steps set state='running', lease_until=now() - interval '1 second' where state='waiting'")
+            cur.execute("update steps set state='running' where state='waiting'")
+        self.restart()
+
+    def restart(self):
+        """After a crash a step stays 'running' until its lease ends. Here that time has passed."""
+        with self.db.tx() as cur:
+            cur.execute("update steps set lease_until=now() - interval '1 second' where state='running'")
 
     def always(self):
         assert len(self.world.contacts) <= len(PEOPLE)
@@ -196,7 +206,11 @@ def test_random_histories(db, icp, seed):
         for _ in range(60):
             action = h.rng.choice(actions)
             done.append(action.__name__)
-            action()
+            try:
+                action()
+            except Killed:
+                done.append("killed")
+                h.restart()
             h.always()
         done.append("settle_down")
         h.settle_down()

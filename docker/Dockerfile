@@ -8,6 +8,7 @@ COPY config config
 COPY leadflow leadflow
 COPY standins standins
 COPY data/sites data/sites
+COPY eval/results.json eval/results.json
 USER app
 EXPOSE 8000
 CMD ["uvicorn", "leadflow.api:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

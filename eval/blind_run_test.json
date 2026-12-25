@@ -1,0 +1,4981 @@
+{
+ "about": {
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "sessions": 5,
+  "how": "Separate Claude sessions, one per batch. Each was given the output of eval/blind_prompt.py and told to open nothing else: no repository, no answer key, no other batch. Not run through the API: the reply format was asked for in words, not enforced.",
+  "prompt_sha256": [
+   "7d4ee37569441eb095676b15b17fad4ed92b947714cbb2e7cfb7ab275c9669e5",
+   "87e5e7f776250ccb7f2784cd4275dfdc4628a65f7d53e518b396ce9d767a30de",
+   "6842e9130ec6c8ec29d4c3947ef8242b721d8231b8e69c46c0b043dbf83803bc",
+   "ad86254effc237d6115f53c07bfd7c6559c1d008b8f20179d68f54d6d76962ba",
+   "61850ca6c0afbb0f79c413d77f97c9898766306d4b429d56303dbb11ceb71739"
+  ]
+ },
+ "replies": [
+  {
+   "id": "T001",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "I own Brackwater Boats and I'm done apologising to people on their first morning, so I'd like to hand the whole business of setting up newcomers to somebody who does it properly.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 38,
+      "quote": "We are 38 boatbuilders, riggers and office staff on the Exe.",
+      "source": "website_text"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "We're aiming to get going six to eight weeks from now.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I own Brackwater Boats",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Four working days: that's how long our latest joiner sat in the Exeter office before there was a laptop with a login that worked.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T005",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Our current IT provider has, over the past few years, perfected the art of closing tickets without solving them.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 24,
+      "quote": "an architecture practice in Edinburgh, 24 employees, £3,650 a month set aside, start envisaged six to eight weeks from now.",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 3650,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "£3,650 a month set aside",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "start envisaged six to eight weeks from now",
+      "source": "message"
+     },
+     "role": {
+      "value": "influencer",
+      "quote": "I look after operations and am drawing up a shortlist, which our director will then consider.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "an architecture practice in Edinburgh",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T009",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "I would like that you take over this complete, from the order until the first login.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 140,
+      "quote": "I am one of the partners in Callow Orchard Foods in Liverpool, we are 140 persons here and we make very good apple things :)",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 3450,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "We can pay 3450 pounds in the month for this.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "It would be great if somebody is ready to do it in two weeks from now.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I am one of the partners in Callow Orchard Foods in Liverpool",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "I am one of the partners in Callow Orchard Foods in Liverpool",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T013",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "hi vets in norwich here, we do have backups but honestly no idea if theyd restore if something went wrong, nobody ever tried.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 64,
+      "quote": "Our 64 people look after everything from hamsters to Shire horses.",
+      "source": "website_text"
+     },
+     "monthly_budget": {
+      "value": 20000,
+      "currency": "GBP",
+      "period": "year",
+      "quote": "need somebody on it two weeks from now, have 20k a year for this, pounds obv.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "need somebody on it two weeks from now",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "im one of the partners and its my call so no need to go through anyone else.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "hi vets in norwich here",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T017",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "could you look through everything and tell us whether whoever sent that email is still in here, or whether we're in the clear?",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 85,
+      "quote": "I do IT at Hollinscroft School in York, have done for years, and most of it is printers, projectors and forgotten passwords for our 85 staff.",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 3900,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "Management has asked me to suggest a company to them; they've allowed £3,900 a month and would like it to begin six to eight weeks from now.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "would like it to begin six to eight weeks from now",
+      "source": "message"
+     },
+     "role": {
+      "value": "influencer",
+      "quote": "Management has asked me to suggest a company to them",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "I do IT at Hollinscroft School in York",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T021",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "A member of our staff clicked on an invoice that turned out not to be one.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 96,
+      "quote": "We are a dental group in Manchester with 96 people.",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 3650,
+      "currency": "EUR",
+      "period": "month",
+      "quote": "There is 3,650 euros a month available (euros; a long story).",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "Someone should be in place two weeks from now.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm a partner, and on this matter the decision is mine alone.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "We are a dental group in Manchester with 96 people.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T025",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "cloud_migration",
+      "quote": "What we need, finally, is somebody to get us out of there, with every mailbox and every file coming with us, and the new setup has to be working ten weeks from now.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 33,
+      "quote": "Walking holidays planned by a team of 33 in Galway.",
+      "source": "website_text"
+     },
+     "monthly_budget": {
+      "value": 33000,
+      "currency": "GBP",
+      "period": "year",
+      "quote": "There's 33,000 pounds a year for it.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "the new setup has to be working ten weeks from now",
+      "source": "message"
+     },
+     "role": {
+      "value": "influencer",
+      "quote": "I've been told to find a provider and recommend it to management.",
+      "source": "message"
+     },
+     "country": {
+      "value": "IE",
+      "quote": "I'm in IT here in Galway and I've nursed it along, but the last time I asked their support for help the reply was a link to a page that no longer exists.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T029",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "would want someone else to just do all that for us.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 24,
+      "quote": "hi larkmead architects here 24 of us, every time someone new starts they sit around for days till theres a laptop that works and a login, drives everyone mad.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "later",
+      "quote": "thing is were tied into a contract for another year so cant be before then but wanted to ask already how you do it",
+      "source": "message"
+     },
+     "role": null,
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Edinburgh.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T033",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "cloud_migration",
+      "quote": "We want the whole thing moved to the cloud and that old lump gone.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 85,
+      "quote": "85 staff here rely on it and all of them moan when it falls over, rightly.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "later",
+      "quote": "Sadly the contract with the present supplier has another year to run, so nothing can happen before that's up.",
+      "source": "message"
+     },
+     "role": null,
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in York.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T037",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "Our auditor has looked at how personal data is kept on our systems and used the word 'disappointing' twice.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 140,
+      "quote": "We are a food company with 140 employees.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Liverpool.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T041",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "what we'd like to find out: is anything nasty still in our systems or are we ok",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 64,
+      "quote": "Alderfen Vets, 64 employees",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "later",
+      "quote": "no rush on our side, we're only gathering information, nothing will begin in the coming six months",
+      "source": "message"
+     },
+     "role": null,
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Norwich.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T045",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Is there such a thing as one company that just looks after all of it?",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T049",
+   "reply": {
+    "kind": "other",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T053",
+   "reply": {
+    "kind": "other",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T057",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "my people call it when something's broken.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 6,
+      "quote": "Six of us, one oven, up at four.",
+      "source": "website_text"
+     },
+     "monthly_budget": {
+      "value": 1300,
+      "currency": "EUR",
+      "period": "month",
+      "quote": "1,300 euros a month is what I'd pay",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "start: next week",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm the owner",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Bath.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T061",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "wanted: a single company for everything with a plug, i.e. laptops, logins, updates and the daily bits and bobs that go wrong",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 6,
+      "quote": "Six of us, one oven, up at four.",
+      "source": "website_text"
+     },
+     "monthly_budget": {
+      "value": 12700,
+      "currency": "GBP",
+      "period": "year",
+      "quote": "money: £12,700 per year",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "by when: in place a fortnight from today",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm a partner and the others have left the final say to me",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Bath.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T065",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "We are seeking a telephone helpdesk.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 120,
+      "quote": "Allow me to introduce my company: Ottermouth Freight, based in Hamburg, of which I am the proprietor and in which 120 people are employed.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "It is my wish that the service commence next week.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "of which I am the proprietor",
+      "source": "message"
+     },
+     "country": {
+      "value": "DE",
+      "quote": "120 employees keep our lorries moving from Hamburg, Germany.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T069",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "solution wanted: you take the whole process over, from ordering to first login",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 120,
+      "quote": "staff: 120",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "begin: next week",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "Managing director of Ottermouth Freight, Hamburg, here.",
+      "source": "message"
+     },
+     "country": {
+      "value": "DE",
+      "quote": "120 employees keep our lorries moving from Hamburg, Germany.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T073",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "adjacent",
+      "quote": "Can you sell me ten laptops, yes or no?",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T077",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "We want to outsource this completely, ideally zero-touch enrolment via Intune/Autopilot, accounts driven by an HR form, devices shipped ready to use.",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": {
+      "value": "influencer",
+      "quote": "I run operations at Underhill Pottery, Bristol, and am assembling a shortlist for our director.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "I run operations at Underhill Pottery, Bristol, and am assembling a shortlist for our director.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T081",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "looking for 1 company to do everything laptops logins updates and all the annoying little stuff in between instead of us juggling it.",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": {
+      "value": "influencer",
+      "quote": "hi im ops at vellum archives edinburgh, putting together a few names for our director to pick from.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "hi im ops at vellum archives edinburgh, putting together a few names for our director to pick from.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T085",
+   "reply": {
+    "kind": "other",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T089",
+   "reply": {
+    "kind": "student",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T093",
+   "reply": {
+    "kind": "job_seeker",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T097",
+   "reply": {
+    "kind": "vendor",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T101",
+   "reply": {
+    "kind": "vendor",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T105",
+   "reply": {
+    "kind": "vendor",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T109",
+   "reply": {
+    "kind": "spam",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T113",
+   "reply": {
+    "kind": "spam",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T117",
+   "reply": {
+    "kind": "buyer",
+    "language": "it",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "cloud_migration",
+      "quote": "Ecco allora la richiesta: vogliamo andarcene da lì e portarci dietro tutto, cioè le caselle di posta e i file, senza perdere nulla per strada.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 37,
+      "quote": "Siamo a Cork da parecchi anni, oggi ci lavoriamo in 37, e all'inizio, quando eravamo quattro gatti, qualcuno ci aveva consigliato un hosting che costava niente e sembrava perfetto.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "Ci serve qualcuno che sia operativo fra due settimane.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "Con gli altri soci ne abbiamo discusso a lungo, anche troppo, e alla fine si è stabilito che su questa faccenda l'ultima parola spetta a me.",
+      "source": "message"
+     },
+     "country": {
+      "value": "IE",
+      "quote": "Siamo a Cork da parecchi anni",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T121",
+   "reply": {
+    "kind": "buyer",
+    "language": "cs",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "při auditu nám vytkli, jak v našich systémech chráníme osobní údaje",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 125,
+      "quote": "vedu firmu v Manchesteru, máme 125 zaměstnanců",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "začít chceme příští týden",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "vedu firmu v Manchesteru",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "vedu firmu v Manchesteru",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T125",
+   "reply": {
+    "kind": "buyer",
+    "language": "pl",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "Sprawa jest taka: był u nas audytor i mocno skrytykował to, jak zabezpieczamy dane osobowe w naszych systemach.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 111,
+      "quote": "Pracuje u nas 111 osób, więc trochę tych danych się nazbierało.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": {
+      "value": "IE",
+      "quote": "Piszę do Was z Dublina, gdzie od rana leje, a mój kot właśnie rozłożył się na klawiaturze, więc z góry przepraszam za literówki.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T129",
+   "reply": {
+    "kind": "vendor",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": {
+      "value": 75,
+      "quote": "We are 75 people and we're looking for an IT company to work with for the long term.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T133",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "cloud_migration",
+      "quote": "I want there to be no box, and I want to open my files from the kitchen.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 52,
+      "quote": "On a normal day that's 9 out of our 52.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": {
+      "value": "influencer",
+      "quote": "So that's my part, I collect, the boss picks.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "We're in Stirling.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T137",
+   "reply": {
+    "kind": "student",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Which of your support packages would you put forward for this company, and why?",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 90,
+      "quote": "Company profile: 90 employees, two floors in Leeds, an ageing server, £2,000 per month to spend, wants to start in the autumn.",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 2000,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "£2,000 per month to spend",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "later",
+      "quote": "wants to start in the autumn",
+      "source": "message"
+     },
+     "role": null,
+     "country": {
+      "value": "GB",
+      "quote": "two floors in Leeds",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T002",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "cloud_migration",
+      "quote": "What I'd like from you is a proposal for getting our mailboxes off that box and onto a hosted service, with work starting next week.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 33,
+      "quote": "It hums, it fills up, it sulks after every power cut, and all 33 of us who work here depend on it for bookings.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "What I'd like from you is a proposal for getting our mailboxes off that box and onto a hosted service, with work starting next week.",
+      "source": "message"
+     },
+     "role": {
+      "value": "influencer",
+      "quote": "Now the management has finally said fine, go and find a company that can sort this out and tell us which one you'd pick.",
+      "source": "message"
+     },
+     "country": {
+      "value": "IE",
+      "quote": "Long before I joined Inishcrag Travel, somebody decided that the mail should live on a box under the stairs of our Galway office, and it has never left.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T006",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "hi need a helpdesk for our lot, rookery films in london, 29 of us.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 29,
+      "quote": "hi need a helpdesk for our lot, rookery films in london, 29 of us.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "needs to be up and running in 2 weeks thx",
+      "source": "message"
+     },
+     "role": {
+      "value": "influencer",
+      "quote": "i do the it here and ive got to tell management who to go with so send me what you offer.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "hi need a helpdesk for our lot, rookery films in london, 29 of us.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T010",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "I want all of it, down to the daily niggles, to be one outfit's job.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 71,
+      "quote": "71 people, eleven presses, two shifts.",
+      "source": "website_text"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "It has to be up and working ten weeks from now.",
+      "source": "message"
+     },
+     "role": {
+      "value": "influencer",
+      "quote": "I look after operations at Jackdaw Print in Glasgow and our director is waiting for a shortlist from me, so tell me plainly whether you do this or not.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "I look after operations at Jackdaw Print in Glasgow and our director is waiting for a shortlist from me, so tell me plainly whether you do this or not.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T014",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "hi dental group in manchester 96 staff, every time a pc or the xray screen dies nobody knows who to call, want one number they can phone n someone actually picks up.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 96,
+      "quote": "hi dental group in manchester 96 staff, every time a pc or the xray screen dies nobody knows who to call, want one number they can phone n someone actually picks up.",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 3950,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "can pay 3950 quid a month.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "can we start next week",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "im one of the partners and its my call so no need to go round the houses.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "hi dental group in manchester 96 staff, every time a pc or the xray screen dies nobody knows who to call, want one number they can phone n someone actually picks up.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T018",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "cloud_migration",
+      "quote": "85 staff, every one of them with a mailbox and years of files sitting at a hosting company we no longer want to be with.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 85,
+      "quote": "85 staff, every one of them with a mailbox and years of files sitting at a hosting company we no longer want to be with.",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 3600,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "There's £3,600 a month for it.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "Could we get going next week?",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm the headteacher at Hollinscroft, in York, and I'd like the whole lot carried over to somewhere better without anything getting lost on the way.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "I'm the headteacher at Hollinscroft, in York, and I'd like the whole lot carried over to somewhere better without anything getting lost on the way.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T022",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "We have already a company for our computers but I must say we are not happy with them.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 140,
+      "quote": "A family business that now employs 140 people making chutneys and sauces.",
+      "source": "website_text"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "I think about beginning with the new company in six to eight weeks.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "We are making food in Liverpool, Callow Orchard Foods, I am partner in the business and the final decision is by me.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "We are making food in Liverpool, Callow Orchard Foods, I am partner in the business and the final decision is by me.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T026",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Getting new people a machine and a login takes us days, and I would prefer it to be someone else's responsibility.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 45,
+      "quote": "We are 45.",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 4450,
+      "currency": "EUR",
+      "period": "month",
+      "quote": "The budget is €4,450 a month, in euros, for reasons my accountant enjoys explaining.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "It needs to function ten weeks from now.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I own Gannet Row Law, in Bristol.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "I own Gannet Row Law, in Bristol.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T030",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "cloud_migration",
+      "quote": "Someone said you can put it all \"in the cloud\" instead, and that sounds nicer, if it's a thing you do?",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 41,
+      "quote": "There are 41 of us working here, in case that matters.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T034",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "cloud_migration",
+      "quote": "We want out, with every mailbox and every file, nothing left behind for them to \"archive\".",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 24,
+      "quote": "24 staff, Larkmead Architects.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "later",
+      "quote": "Mail goes down, tickets vanish, and we're stuck in the contract for another year, which tells you how good their salesman was.",
+      "source": "message"
+     },
+     "role": null,
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Edinburgh.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T038",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "cloud_migration",
+      "quote": "Is it possible to bring the mailboxes and the files with us, or do they have to stay behind?",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 41,
+      "quote": "We're a brewery with 41 staff, Quernstone.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "later",
+      "quote": "Oh, and I should have said, the contract still has a year to run, so sorry if I'm far too early.",
+      "source": "message"
+     },
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T042",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "networking",
+      "quote": "network cupboard here is a disaster cables everywhere no labels nobody has a clue what plugs into what, can someone come and sort it out and label it all.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 24,
+      "quote": "larkmead architects 24 of us",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Edinburgh.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T046",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "It would be an improvement if all of this had a single owner.",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T050",
+   "reply": {
+    "kind": "other",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T054",
+   "reply": {
+    "kind": "other",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T058",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "I'm a partner at Millpond Bakery and what I say goes on this one: £1,100 a month for a firm that picks up the phone, in place two weeks from now.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 6,
+      "quote": "Six of us, one oven, up at four.",
+      "source": "website_text"
+     },
+     "monthly_budget": {
+      "value": 1100,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "I'm a partner at Millpond Bakery and what I say goes on this one: £1,100 a month for a firm that picks up the phone, in place two weeks from now.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "I'm a partner at Millpond Bakery and what I say goes on this one: £1,100 a month for a firm that picks up the phone, in place two weeks from now.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm a partner at Millpond Bakery and what I say goes on this one: £1,100 a month for a firm that picks up the phone, in place two weeks from now.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Bath.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T062",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Scope: Windows laptops (mostly Intune-enrolled), Entra ID accounts, patch compliance, and first-line tickets for everything too small to be a project.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 6,
+      "quote": "Six of us, one oven, up at four.",
+      "source": "website_text"
+     },
+     "monthly_budget": {
+      "value": 9200,
+      "currency": "GBP",
+      "period": "year",
+      "quote": "The budget is £9,200 per year, not per month, so please quote on that basis.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "Go-live two weeks from now.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm a partner in Millpond Bakery and sign this off myself, so there's no procurement round to wait for.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Bath.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T066",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "What I want to hand off is the full joiner workflow: zero-touch enrollment, account creation, group membership, and a tested device on the desk on day one.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 90,
+      "quote": "I own the company; we have 90 employees in Austin.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "Provider to be in place two weeks from today.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I own the company; we have 90 employees in Austin.",
+      "source": "message"
+     },
+     "country": {
+      "value": "US",
+      "quote": "I own the company; we have 90 employees in Austin.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T070",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "adjacent",
+      "quote": "We should like to offer our customers an application for their telephones, through which they could view their itineraries, be told of changes and contact us while travelling.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 33,
+      "quote": "Walking holidays planned by a team of 33 in Galway.",
+      "source": "website_text"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": {
+      "value": "decision_maker",
+      "quote": "I am the proprietor of Inishcrag Travel and am writing to enquire whether your services extend to software development.",
+      "source": "message"
+     },
+     "country": {
+      "value": "IE",
+      "quote": "Come and see us in Galway.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T074",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "adjacent",
+      "quote": "The screen on one of our laptops is cracked and I'd like it mended.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 140,
+      "quote": "A family business that now employs 140 people making chutneys and sauces.",
+      "source": "website_text"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm the managing director of Callow Orchard Foods.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Liverpool.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T078",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "My idea is that one company takes all this and is responsible for it, not five different.",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": {
+      "value": "influencer",
+      "quote": "The management wants from me a recommendation which provider we should take, so I am collecting the informations now.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Hi Quillmarsh people, greetings from Leeds!",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T082",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Vellum Archives, of Edinburgh, wishes to provide its staff with a single telephone number to call whenever equipment or software fails them.",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": {
+      "value": "influencer",
+      "quote": "I manage the operations of the organisation and am drawing up a list of a few suitable firms, from which our director will then choose.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Vellum Archives, of Edinburgh, wishes to provide its staff with a single telephone number to call whenever equipment or software fails them.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T086",
+   "reply": {
+    "kind": "other",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T090",
+   "reply": {
+    "kind": "job_seeker",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T094",
+   "reply": {
+    "kind": "job_seeker",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T098",
+   "reply": {
+    "kind": "vendor",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T102",
+   "reply": {
+    "kind": "vendor",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T106",
+   "reply": {
+    "kind": "spam",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T110",
+   "reply": {
+    "kind": "spam",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T114",
+   "reply": {
+    "kind": "spam",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T118",
+   "reply": {
+    "kind": "buyer",
+    "language": "pl",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Szukamy więc kogoś, kto przejmie po nich obsługę i będzie po prostu odbierał telefon.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 161,
+      "quote": "Jestem prezesem firmy w Londynie, zatrudniamy 161 osób, i bardzo długo powtarzałam sobie, że każdemu informatykowi może się trafić gorszy tydzień.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "Zależy mi na tym, żeby nowa firma zaczęła za dwa tygodnie.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "Jestem prezesem firmy w Londynie, zatrudniamy 161 osób, i bardzo długo powtarzałam sobie, że każdemu informatykowi może się trafić gorszy tydzień.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Jestem prezesem firmy w Londynie, zatrudniamy 161 osób, i bardzo długo powtarzałam sobie, że każdemu informatykowi może się trafić gorszy tydzień.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T122",
+   "reply": {
+    "kind": "buyer",
+    "language": "uk",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Хотіли б щоб хтось забрав це на себе, щоб і комп і всі доступи були готові одразу в перший день.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 40,
+      "quote": "Пишу з Манчестера, нас тут 40 людей працює.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": {
+      "value": "GB",
+      "quote": "Пишу з Манчестера, нас тут 40 людей працює.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T126",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "networking",
+      "quote": "Can your people come and work out why the signal doesn't reach and put it right?",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 37,
+      "quote": "There are 37 of us working here and I'm the night porter, so none of this is mine to decide, but I'm the one who gets shouted at at two in the morning.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": {
+      "value": "other",
+      "quote": "There are 37 of us working here and I'm the night porter, so none of this is mine to decide, but I'm the one who gets shouted at at two in the morning.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "We're a hotel in Harrogate with 62 bedrooms, a restaurant that seats 140, and in August a good 200 guests wandering about the place.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T130",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Just somebody who looks after the day-to-day, charges for the people who actually exist and picks up when we call.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 31,
+      "quote": "We've since sold the Cardiff workshop and now there are 31 of us, all in Swansea, yet we still pay for 74, and for that money the phone just rings and rings.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "later",
+      "quote": "The old agreement finishes in five months and that's when you'd take over.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I own the business (joinery, mostly staircases) so I get to be cross about it twice.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "We've since sold the Cardiff workshop and now there are 31 of us, all in Swansea, yet we still pay for 74, and for that money the phone just rings and rings.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T134",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "cloud_migration",
+      "quote": "We'd like the whole lot to live online somewhere, so that it no longer matters whose desk it is.",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": {
+      "value": 1850,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "Tell them 1,850 a month and not a penny more.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "The plan is to start ten weeks from now.",
+      "source": "message"
+     },
+     "role": {
+      "value": "influencer",
+      "quote": "I'm the office manager: I gather the offers, the director picks one.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "We're in Belfast.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T138",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "I can't answer that, so I'm looking for somebody independent who can: go through our systems, find the holes, and tell us which data protection rules we're quietly breaking.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 58,
+      "quote": "There are 58 of us on the payroll.",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 15000,
+      "currency": "USD",
+      "period": "year",
+      "quote": "The money is a grant from a foundation in Boston, hence dollars: $15,000 per year.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "Nobody may touch anything until our accounts are closed, so the work would begin five weeks from now.",
+      "source": "message"
+     },
+     "role": {
+      "value": "influencer",
+      "quote": "I'm the office manager of a charity in Exeter, and our trustees, who will make the final choice, want a report from me called \"How safe are we?\".",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "I'm the office manager of a charity in Exeter, and our trustees, who will make the final choice, want a report from me called \"How safe are we?\".",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T003",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "we've got an IT company already and I'm fed up with them.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 41,
+      "quote": "41 of us on the payroll",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "whoever comes next has to have it all up and running ten weeks from today",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I own the place",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Quernstone Brewery, Newcastle.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T007",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "so could you tell me how you'd take over from the current crowd without the whole place grinding to a halt?",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 33,
+      "quote": "Walking holidays planned by a team of 33 in Galway.",
+      "source": "website_text"
+     },
+     "monthly_budget": {
+      "value": 3900,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "for which I can spend 3,900 pounds a month (yes, pounds, that's how our books are kept)",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "which I'd like to see happen six to eight weeks from now",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm the managing director of a travel company in Galway",
+      "source": "message"
+     },
+     "country": {
+      "value": "IE",
+      "quote": "I'm the managing director of a travel company in Galway",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T011",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "networking",
+      "quote": "Can someone please come and sort out our comms cabinet.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 210,
+      "quote": "210 staff in Sheffield depend on that thing.",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 2800,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "I've got £2,800 a month for it.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "It's my company and I've had enough, so I want work to start next week, not 'in due course'.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "It's my company and I've had enough, so I want work to start next week, not 'in due course'.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "210 staff in Sheffield depend on that thing.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T015",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "So: would you do a proper trial restore and then fix whatever turns out to be wrong?",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 85,
+      "quote": "For your notes, it's Hollinscroft School in York, 85 people work here.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "It all has to be in working order ten weeks from now, after that we have no slack.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm one of the partners who run the school and the final decision on this sits with me.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "For your notes, it's Hollinscroft School in York, 85 people work here.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T019",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "what we'd like is a single company that takes the lot: the laptops, user accounts, patching, and the hundred little 'my mouse is possessed' moments.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 38,
+      "quote": "We are 38 boatbuilders, riggers and office staff on the Exe.",
+      "source": "website_text"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "Ideally whoever it is would be up and running with us two weeks from now.",
+      "source": "message"
+     },
+     "role": {
+      "value": "influencer",
+      "quote": "I've got to put a name in front of management, so sell yourselves to me a bit.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "I do the IT at Brackwater Boats down in Exeter, and what we'd like is a single company that takes the lot: the laptops, user accounts, patching, and the hundred little 'my mouse is possessed' moments.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T023",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "We wish to place our computers, our user accounts, the regular updating of both and the many minor faults of daily life in the hands of a single firm, rather than several as at present.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 41,
+      "quote": "I write on behalf of Quernstone Brewery in Newcastle, where 41 people are employed.",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 4700,
+      "currency": "EUR",
+      "period": "month",
+      "quote": "We have set aside 4,700 euros per month for the purpose and should like the chosen firm to be in post a fortnight from now.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "We have set aside 4,700 euros per month for the purpose and should like the chosen firm to be in post a fortnight from now.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "As a partner in the brewery I am authorised to take the final decision.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "I write on behalf of Quernstone Brewery in Newcastle, where 41 people are employed.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T027",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "What we want is one company that owns the lot: machines, logins, updates, and every stupid little thing that stops working on a Tuesday.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 45,
+      "quote": "We're a law firm, 45 people, we bill by the hour, and this is getting ridiculous.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Bristol.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T031",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "cloud_migration",
+      "quote": "We don't want to put money into replacement hardware; preference is to retire the box and move shares, identity and a single SQL-backed app to a cloud tenant.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 27,
+      "quote": "27 staff, all on Windows 11.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Leeds.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T035",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "We'd be glad to pass that whole chore to an outside firm.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 96,
+      "quote": "With 96 people working in the group, somebody is always new.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "later",
+      "quote": "Before you get your diary out though: we're just having a look at what's out there, nothing is going to start in the next six months.",
+      "source": "message"
+     },
+     "role": null,
+     "country": {
+      "value": "GB",
+      "quote": "Six clinics and 96 staff across Greater Manchester.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T039",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "What I wanted to ask, after all that, is whether you would take this off us entirely, so that whoever is new has a computer and an account that work from the first hour instead of days later.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 33,
+      "quote": "We're a travel company, 33 people, and the work is all online, so without a machine and a login you can really only water the plants.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": {
+      "value": "IE",
+      "quote": "Walking holidays planned by a team of 33 in Galway.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T043",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "We'd like to give that job to an outside firm.",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T047",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "So here's my question: could you take over that part for us, the laptop and the account for whoever joins, so it's done when they walk in?",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T051",
+   "reply": {
+    "kind": "other",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T055",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Could somebody who knows what they're doing take that off my hands please?",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 4,
+      "quote": "We are 4 designers with muddy boots.",
+      "source": "website_text"
+     },
+     "monthly_budget": {
+      "value": 950,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "I can manage £950 a month, I hope that isn't insulting.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "And sorry for the rush, but I'd love to begin next week if that's at all possible.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I own Nettlecombe Garden Design, and when I take somebody on it's always days before they've got a laptop that does what it should and a, what is it called, an account?",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Cardiff.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T059",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "We do have a firm that looks after the IT, but I'm afraid we aren't happy with them.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 4,
+      "quote": "We are 4 designers with muddy boots.",
+      "source": "website_text"
+     },
+     "monthly_budget": {
+      "value": 13700,
+      "currency": "GBP",
+      "period": "year",
+      "quote": "We have £13,700 a year for it.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "I'd want to start next week, sorry, I know that's short notice.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm the managing director here at Nettlecombe, which sounds grander than it is, and I know about hedges, not computers.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Cardiff.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T063",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "So my request: please take over the whole matter of equipping new people, laptop and account both, and please let us begin with it next week.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 120,
+      "quote": "I built Ottermouth Freight up from nothing and it still belongs to me, and today 120 people work here in Hamburg, which I mention only so you understand that there is always somebody starting.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "So my request: please take over the whole matter of equipping new people, laptop and account both, and please let us begin with it next week.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I built Ottermouth Freight up from nothing and it still belongs to me, and today 120 people work here in Hamburg, which I mention only so you understand that there is always somebody starting.",
+      "source": "message"
+     },
+     "country": {
+      "value": "DE",
+      "quote": "I built Ottermouth Freight up from nothing and it still belongs to me, and today 120 people work here in Hamburg, which I mention only so you understand that there is always somebody starting.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T067",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "We want all that under one roof.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 120,
+      "quote": "We're 120 here in Hamburg at Ottermouth Freight, in case I hadn't said.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "Let's begin next week, if you can.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "And no, you don't need to wait for a committee, I'm a partner and what I say on this goes.",
+      "source": "message"
+     },
+     "country": {
+      "value": "DE",
+      "quote": "We're 120 here in Hamburg at Ottermouth Freight, in case I hadn't said.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T071",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "adjacent",
+      "quote": "We require ten laptops.",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T075",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "adjacent",
+      "quote": "We need 10 and that's it, no service or anything on top.",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T079",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "We want a single firm that's responsible, full stop.",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": {
+      "value": "influencer",
+      "quote": "I have to go to management with a recommendation and so far I've had glossy PDFs and no answers.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "I work in IT at Tarnside Optics in Leeds and I spend my days chasing one supplier for the laptops, another for accounts, a third who's meant to do updates and doesn't, and in between I get every jammed printer and lost password in the building.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T083",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "That's the IT support company we have now, I mean.",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": {
+      "value": "influencer",
+      "quote": "I'm in the IT team at Underhill Pottery in Bristol and it's on me to suggest to management who comes next.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "I'm in the IT team at Underhill Pottery in Bristol and it's on me to suggest to management who comes next.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T087",
+   "reply": {
+    "kind": "student",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T091",
+   "reply": {
+    "kind": "job_seeker",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T095",
+   "reply": {
+    "kind": "job_seeker",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T099",
+   "reply": {
+    "kind": "vendor",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T103",
+   "reply": {
+    "kind": "vendor",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T107",
+   "reply": {
+    "kind": "spam",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T111",
+   "reply": {
+    "kind": "spam",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T115",
+   "reply": {
+    "kind": "spam",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T119",
+   "reply": {
+    "kind": "buyer",
+    "language": "ro",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "cloud_migration",
+      "quote": "căsuțele de e-mail și fișierele trebuie mutate cu noi, nu vrem să pierdem nimic",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 134,
+      "quote": "suntem o firmă din Cork, 134 de angajați",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": {
+      "value": "IE",
+      "quote": "suntem o firmă din Cork, 134 de angajați",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T123",
+   "reply": {
+    "kind": "buyer",
+    "language": "fr",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "je cherche un seul prestataire qui prenne tout ça en charge, pour ne plus avoir à me demander qui appeler",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 24,
+      "quote": "société à Dublin, 24 salariés, elle m'appartient",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "contrainte : tout doit fonctionner dans dix semaines",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "société à Dublin, 24 salariés, elle m'appartient",
+      "source": "message"
+     },
+     "country": {
+      "value": "IE",
+      "quote": "société à Dublin, 24 salariés, elle m'appartient",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T127",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "What we need is nothing exotic: someone our people can turn to when a screen freezes or a password is forgotten, who keeps the machines in order and who can count.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 38,
+      "quote": "That was right until the Swindon depot was sold in spring and 24 people went with it, so it's 38 now, all of us in Gloucester.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm the finance director, the signature on the next contract will be mine, and it won't be with them.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "That was right until the Swindon depot was sold in spring and 24 people went with it, so it's 38 now, all of us in Gloucester.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T131",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "networking",
+      "quote": "I have warehouse in DROGHEDA and the WIFI IS DEAD in half of it!!!",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 19,
+      "quote": "19 workers, that is everybody we have, must walk to the door with the scanner to get signal, EVERY DAY!!!",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 600,
+      "currency": "EUR",
+      "period": "month",
+      "quote": "I am OWNER, I pay €600 EVERY MONTH to who FIXES THIS and keeps it fixed, NO JOKE!!!",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "Must start inside 2 weeks!!!",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I am OWNER, I pay €600 EVERY MONTH to who FIXES THIS and keeps it fixed, NO JOKE!!!",
+      "source": "message"
+     },
+     "country": {
+      "value": "IE",
+      "quote": "I have warehouse in DROGHEDA and the WIFI IS DEAD in half of it!!!",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T135",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "They'll renew only if an outside firm has gone through all that with us and closed the holes.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 26,
+      "quote": "We're a leisure centre in Kilkenny with 1,400 members, 26 employees and one insurer, and it's the insurer who's the problem.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "I'd like it to begin two months from now, once the summer camps are finished.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "The board has left the choice of firm to me.",
+      "source": "message"
+     },
+     "country": {
+      "value": "IE",
+      "quote": "We're a leisure centre in Kilkenny with 1,400 members, 26 employees and one insurer, and it's the insurer who's the problem.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T139",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "adjacent",
+      "quote": "What we want is one written for us: what's out, on which site, since when, due back when.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 34,
+      "quote": "There are 34 of us here in Limerick, and the eight in the yard would use it on their phones.",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 15600,
+      "currency": "EUR",
+      "period": "year",
+      "quote": "For the new one, building and upkeep together, we've settled on €15,600 a year.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "later",
+      "quote": "We'd only begin in about nine months, after the busy season.",
+      "source": "message"
+     },
+     "role": {
+      "value": "other",
+      "quote": "My father owns the place and he'll decide, I just drive the lorry and type faster than he does.",
+      "source": "message"
+     },
+     "country": {
+      "value": "IE",
+      "quote": "There are 34 of us here in Limerick, and the eight in the yard would use it on their phones.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T004",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "Can you make a test for us and after that repair what is wrong?",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 52,
+      "quote": "made by a staff of 52.",
+      "source": "website_text"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "It would be very nice if we can start the next week.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I am one from the partners and about this thing I decide alone, so you don't must wait for other people.",
+      "source": "message"
+     },
+     "country": {
+      "value": "IE",
+      "quote": "We make tiles in Cork",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T008",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "Someone needs to try a real restore, tell us what's broken and get it into shape.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 29,
+      "quote": "with 29 people cutting footage here in London every day",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 2800,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "£2,800 a month is what I've set aside to stop lying awake about our backups.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "Could you have somebody on it two weeks from now?",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm a partner and the decision is mine.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "with 29 people cutting footage here in London every day",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T012",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "I want setting up joiners to become somebody else's job, done before they walk through the door.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 85,
+      "quote": "we have 85 staff",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "There are ten weeks until it has to be running properly.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm the head of Hollinscroft School in York",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "I'm the head of Hollinscroft School in York",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T016",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "networking",
+      "quote": "I would like somebody to plan and install the whole network there",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 210,
+      "quote": "Three homes, 210 staff and a lot of tea.",
+      "source": "website_text"
+     },
+     "monthly_budget": {
+      "value": 2400,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "for which we can spend £2,400 a month",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "starting a fortnight from now",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "As chief executive of Fernhollow Care I'm writing",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "we are about to swap our old premises in Sheffield for new ones",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T020",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "We therefore wish to entrust the preparation of equipment and logins to an outside firm.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 24,
+      "quote": "I am responsible for operations at Larkmead Architects, a practice in Edinburgh employing twenty-four people.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "The chosen firm would need to be in place a fortnight from today.",
+      "source": "message"
+     },
+     "role": {
+      "value": "influencer",
+      "quote": "I have been asked to put a small selection of suitable providers before our director, and should be grateful if you would describe how you would approach the matter.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "a practice in Edinburgh employing twenty-four people",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T024",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "when their kit stops working they need one phone number that gets answered",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 27,
+      "quote": "I own a surveying firm in Leeds, 27 people",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "We'd start in six to eight weeks.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I own a surveying firm in Leeds",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "I own a surveying firm in Leeds",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T028",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "Could you try them out properly and fix whatever turns out to be wrong?",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 52,
+      "quote": "There are 52 of us at Dunmore Tile Works.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": {
+      "value": "IE",
+      "quote": "Hand-finished tiles from our workshop in Cork, made by a staff of 52.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T032",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "cloud_migration",
+      "quote": "idea: put everything that's on it in the cloud instead",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 52,
+      "quote": "52 people on the payroll",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": {
+      "value": "IE",
+      "quote": "Hand-finished tiles from our workshop in Cork, made by a staff of 52.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T036",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "networking",
+      "quote": "We'd like it traced, labelled and tidied up.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 52,
+      "quote": "52 people depend on one network cabinet, and not a soul here can say which cable does what.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": {
+      "value": "IE",
+      "quote": "Hand-finished tiles from our workshop in Cork, made by a staff of 52.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T040",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "networking",
+      "quote": "We're moving into a different office and it will need a network putting in.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 24,
+      "quote": "There are 24 of us, and our contract has another year to run.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Edinburgh.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T044",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "We are considering a replacement, and you seemed a reasonable firm to ask.",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T048",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "like a number our staff can just ring when the computer or printer or whatever packs in, at the min everyone just googles it and makes it worse lol.",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T052",
+   "reply": {
+    "kind": "other",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T056",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "I'd like to replace them with people who answer.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 4,
+      "quote": "We are 4 designers with muddy boots.",
+      "source": "website_text"
+     },
+     "monthly_budget": {
+      "value": 700,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "We have £700 a month for it, and I'd like the new arrangement to start next week.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "I'd like the new arrangement to start next week.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "As managing director of Nettlecombe I suppose it falls to me to do something about it",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Cardiff.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T060",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Looking for a single MSP to take on the full estate at Nettlecombe Garden Design: endpoint management and patching, Microsoft 365 identities and licences, plus day-to-day tickets however minor.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 4,
+      "quote": "We are 4 designers with muddy boots.",
+      "source": "website_text"
+     },
+     "monthly_budget": {
+      "value": 1150,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "Budget is £1,150 per month, onboarding to begin next week.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "onboarding to begin next week",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm the owner.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Cardiff.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T064",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "The laptops, the user accounts, the updates, and the little daily stuff that eats everybody's time.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 90,
+      "quote": "We're the 90-person outfit in Austin, Pinyon Creek Supply, and I'm the CEO, in case that got lost.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "Two weeks from now is when I'd need you on board.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm the CEO",
+      "source": "message"
+     },
+     "country": {
+      "value": "US",
+      "quote": "We're the 90-person outfit in Austin",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T068",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "hi we have it support already but they are rubbish nobody calls back and tickets sit there for weeks so we want to switch.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 120,
+      "quote": "ottermouth freight hamburg 120 people.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "want to start next week pls tell me whats possible",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "its my company so i decide.",
+      "source": "message"
+     },
+     "country": {
+      "value": "DE",
+      "quote": "ottermouth freight hamburg 120 people.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T072",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "adjacent",
+      "quote": "I am owner of Dunmore Tile Works and I search ten laptops.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 52,
+      "quote": "made by a staff of 52.",
+      "source": "website_text"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": {
+      "value": "decision_maker",
+      "quote": "I am owner of Dunmore Tile Works",
+      "source": "message"
+     },
+     "country": {
+      "value": "IE",
+      "quote": "Hand-finished tiles from our workshop in Cork, made by a staff of 52.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T076",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "adjacent",
+      "quote": "Ten laptops.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 27,
+      "quote": "27 people, most of them out on site on any given day.",
+      "source": "website_text"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": {
+      "value": "decision_maker",
+      "quote": "I own Eastling Surveyors and would want all ten to be the same model, with a decent battery and able to survive a wet building site.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Leeds.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T080",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "It has been suggested, by me, that one outside firm should answer for all of it, trivial faults included.",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": {
+      "value": "influencer",
+      "quote": "I do IT at Tarnside Optics in Leeds",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "I do IT at Tarnside Optics in Leeds",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T084",
+   "reply": {
+    "kind": "student",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T088",
+   "reply": {
+    "kind": "student",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T092",
+   "reply": {
+    "kind": "job_seeker",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T096",
+   "reply": {
+    "kind": "vendor",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T100",
+   "reply": {
+    "kind": "vendor",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T104",
+   "reply": {
+    "kind": "vendor",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T108",
+   "reply": {
+    "kind": "spam",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T112",
+   "reply": {
+    "kind": "spam",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T116",
+   "reply": {
+    "kind": "buyer",
+    "language": "fr",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "nous aimerions que quelqu'un vérifie si nous sommes maintenant hors de danger ou s'il reste quelque chose à faire",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 171,
+      "quote": "comme nous sommes 171 salariés ici à Dublin",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": {
+      "value": "IE",
+      "quote": "comme nous sommes 171 salariés ici à Dublin",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T120",
+   "reply": {
+    "kind": "buyer",
+    "language": "ga",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Bíonn ar dhaoine nua anseo fanacht roinnt laethanta le ríomhaire glúine agus le cuntas a oibríonn, agus ba mhaith linn an cúram sin a thabhairt do dhream éigin eile.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 118,
+      "quote": "Tá 118 duine ag obair againn i mBaile Átha Cliath",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "An bhféadfadh sibh tosú an tseachtain seo chugainn?",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "is duine de na comhpháirtithe mé agus is agamsa atá an focal deireanach faoi seo",
+      "source": "message"
+     },
+     "country": {
+      "value": "IE",
+      "quote": "Tá 118 duine ag obair againn i mBaile Átha Cliath",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T124",
+   "reply": {
+    "kind": "buyer",
+    "language": "it",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "un numero unico da chiamare, e dall'altra parte qualcuno che risponde, quando si blocca il computer, la stampante o qualsiasi altra cosa",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 83,
+      "quote": "siamo in 83, a Londra",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "Vorremmo partire la settimana prossima.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "l'amministratore delegato sono io",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "siamo in 83, a Londra",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T128",
+   "reply": {
+    "kind": "vendor",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Do you provide IT support for companies with about 50 people?",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 48,
+      "quote": "We have 48 in Derby, and I've spent the whole morning comparing providers.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": {
+      "value": "GB",
+      "quote": "We have 48 in Derby",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T132",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "PLEASE HELP US to get the files back and to CLOSE THE DOOR so these criminals can not come again!!!",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 22,
+      "quote": "I am the owner, we are 22 people and nobody can work!!!",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 600,
+      "currency": "EUR",
+      "period": "month",
+      "quote": "I give 600 EURO EVERY MONTH, 100% GUARANTEED, to the company who protects us!!!",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "START TODAY!!!",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I am the owner",
+      "source": "message"
+     },
+     "country": {
+      "value": "IE",
+      "quote": "MY BUSINESS IN LIMERICK IS LOCKED!!!",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T136",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": false,
+    "facts": {
+     "service": {
+      "value": "adjacent",
+      "quote": "What we do need, they can't do: a small program that takes the lab results we get as attachments and files them under the right animal.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 45,
+      "quote": "We're a veterinary group in Kilkenny, 45 of us in all, 19 at one surgery and 26 at the other, and those results are still typed in by hand.",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 9000,
+      "currency": "EUR",
+      "period": "year",
+      "quote": "There is €9,000 a year for building the thing and keeping it alive.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "later",
+      "quote": "It can't start until our new practice system is in, which is seven months off.",
+      "source": "message"
+     },
+     "role": {
+      "value": "influencer",
+      "quote": "I manage operations and am asking around before the owners decide.",
+      "source": "message"
+     },
+     "country": {
+      "value": "IE",
+      "quote": "We're a veterinary group in Kilkenny",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T140",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "I want setting up joiners to become somebody else's job, done before they walk through the door.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 85,
+      "quote": "we have 85 staff",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "There are ten weeks until it has to be running properly.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm the head of Hollinscroft School in York",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "I'm the head of Hollinscroft School in York",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T141",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "PLEASE HELP US to get the files back and to CLOSE THE DOOR so these criminals can not come again!!!",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 22,
+      "quote": "we are 22 people",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 600,
+      "currency": "EUR",
+      "period": "month",
+      "quote": "I give 600 EURO EVERY MONTH",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "START TODAY!!!",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I am the owner",
+      "source": "message"
+     },
+     "country": {
+      "value": "IE",
+      "quote": "MY BUSINESS IN LIMERICK IS LOCKED!!!",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T142",
+   "reply": {
+    "kind": "job_seeker",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T143",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Could somebody who knows what they're doing take that off my hands please?",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 4,
+      "quote": "We are 4 designers with muddy boots.",
+      "source": "website_text"
+     },
+     "monthly_budget": {
+      "value": 950,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "I can manage £950 a month, I hope that isn't insulting.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "I'd love to begin next week if that's at all possible.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I own Nettlecombe Garden Design",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Cardiff.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T144",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "adjacent",
+      "quote": "Can you sell me ten laptops, yes or no?",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T145",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Our current IT provider has, over the past few years, perfected the art of closing tickets without solving them.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 24,
+      "quote": "24 employees",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 3650,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "£3,650 a month set aside",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "start envisaged six to eight weeks from now",
+      "source": "message"
+     },
+     "role": {
+      "value": "influencer",
+      "quote": "I look after operations and am drawing up a shortlist, which our director will then consider.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "an architecture practice in Edinburgh",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T146",
+   "reply": {
+    "kind": "vendor",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T147",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "wanted: a single company for everything with a plug, i.e. laptops, logins, updates and the daily bits and bobs that go wrong",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 6,
+      "quote": "Six of us, one oven, up at four.",
+      "source": "website_text"
+     },
+     "monthly_budget": {
+      "value": 12700,
+      "currency": "GBP",
+      "period": "year",
+      "quote": "money: £12,700 per year",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "by when: in place a fortnight from today",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm a partner and the others have left the final say to me",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Bath.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T148",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "cloud_migration",
+      "quote": "We want out, with every mailbox and every file, nothing left behind for them to \"archive\".",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 24,
+      "quote": "24 staff, Larkmead Architects.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "later",
+      "quote": "we're stuck in the contract for another year",
+      "source": "message"
+     },
+     "role": null,
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Edinburgh.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T149",
+   "reply": {
+    "kind": "spam",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T150",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "every time a pc or the xray screen dies nobody knows who to call, want one number they can phone n someone actually picks up.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 96,
+      "quote": "dental group in manchester 96 staff",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 3950,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "can pay 3950 quid a month.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "can we start next week",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "im one of the partners and its my call so no need to go round the houses.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "dental group in manchester 96 staff",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T151",
+   "reply": {
+    "kind": "spam",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T152",
+   "reply": {
+    "kind": "buyer",
+    "language": "pl",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Szukamy więc kogoś, kto przejmie po nich obsługę i będzie po prostu odbierał telefon.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 161,
+      "quote": "zatrudniamy 161 osób",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "Zależy mi na tym, żeby nowa firma zaczęła za dwa tygodnie.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "Jestem prezesem firmy w Londynie",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Jestem prezesem firmy w Londynie",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T153",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "cloud_migration",
+      "quote": "Someone said you can put it all \"in the cloud\" instead, and that sounds nicer, if it's a thing you do?",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 41,
+      "quote": "There are 41 of us working here, in case that matters.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T154",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Our current IT provider has, over the past few years, perfected the art of closing tickets without solving them.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 24,
+      "quote": "24 employees",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 3650,
+      "currency": "GBP",
+      "period": "month",
+      "quote": "£3,650 a month set aside",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_quarter",
+      "quote": "start envisaged six to eight weeks from now",
+      "source": "message"
+     },
+     "role": {
+      "value": "influencer",
+      "quote": "I look after operations and am drawing up a shortlist, which our director will then consider.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "an architecture practice in Edinburgh",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T155",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "We do have a firm that looks after the IT, but I'm afraid we aren't happy with them.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 4,
+      "quote": "We are 4 designers with muddy boots.",
+      "source": "website_text"
+     },
+     "monthly_budget": {
+      "value": 13700,
+      "currency": "GBP",
+      "period": "year",
+      "quote": "We have £13,700 a year for it.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "I'd want to start next week, sorry, I know that's short notice.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm the managing director here at Nettlecombe",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Cardiff.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T156",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "would want someone else to just do all that for us.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 24,
+      "quote": "hi larkmead architects here 24 of us",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "later",
+      "quote": "thing is were tied into a contract for another year so cant be before then but wanted to ask already how you do it",
+      "source": "message"
+     },
+     "role": null,
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Edinburgh.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T157",
+   "reply": {
+    "kind": "vendor",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": null,
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": null
+    }
+   }
+  },
+  {
+   "id": "T158",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "We do have a firm that looks after the IT, but I'm afraid we aren't happy with them.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 4,
+      "quote": "We are 4 designers with muddy boots.",
+      "source": "website_text"
+     },
+     "monthly_budget": {
+      "value": 13700,
+      "currency": "GBP",
+      "period": "year",
+      "quote": "We have £13,700 a year for it.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "within_month",
+      "quote": "I'd want to start next week, sorry, I know that's short notice.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm the managing director here at Nettlecombe",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Cardiff.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T159",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Vellum Archives, of Edinburgh, wishes to provide its staff with a single telephone number to call whenever equipment or software fails them.",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": {
+      "value": "influencer",
+      "quote": "I manage the operations of the organisation and am drawing up a list of a few suitable firms, from which our director will then choose.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Vellum Archives, of Edinburgh",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T160",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "Can you make a test for us and after that repair what is wrong?",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 52,
+      "quote": "Hand-finished tiles from our workshop in Cork, made by a staff of 52.",
+      "source": "website_text"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "It would be very nice if we can start the next week.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "I am one from the partners and about this thing I decide alone",
+      "source": "message"
+     },
+     "country": {
+      "value": "IE",
+      "quote": "We make tiles in Cork",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T161",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "What we need is nothing exotic: someone our people can turn to when a screen freezes or a password is forgotten, who keeps the machines in order and who can count.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 38,
+      "quote": "so it's 38 now, all of us in Gloucester.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm the finance director, the signature on the next contract will be mine",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "so it's 38 now, all of us in Gloucester.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T162",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "Could you try them out properly and fix whatever turns out to be wrong?",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 52,
+      "quote": "There are 52 of us at Dunmore Tile Works.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": {
+      "value": "IE",
+      "quote": "Come and see us in Cork.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T163",
+   "reply": {
+    "kind": "buyer",
+    "language": "pl",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "Szukamy więc kogoś, kto przejmie po nich obsługę i będzie po prostu odbierał telefon.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 161,
+      "quote": "zatrudniamy 161 osób",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "within_month",
+      "quote": "Zależy mi na tym, żeby nowa firma zaczęła za dwa tygodnie.",
+      "source": "message"
+     },
+     "role": {
+      "value": "decision_maker",
+      "quote": "Jestem prezesem firmy w Londynie",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "Jestem prezesem firmy w Londynie",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T164",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "cloud_migration",
+      "quote": "idea: put everything that's on it in the cloud instead",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 52,
+      "quote": "52 people on the payroll",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "later",
+      "quote": "tied into a contract that has another year to go",
+      "source": "message"
+     },
+     "role": null,
+     "country": {
+      "value": "IE",
+      "quote": "Come and see us in Cork.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T165",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "What we need is nothing exotic: someone our people can turn to when a screen freezes or a password is forgotten, who keeps the machines in order and who can count.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 38,
+      "quote": "so it's 38 now, all of us in Gloucester.",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": {
+      "value": "decision_maker",
+      "quote": "I'm the finance director, the signature on the next contract will be mine",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "so it's 38 now, all of us in Gloucester.",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T166",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "managed_support",
+      "quote": "It has been suggested, by me, that one outside firm should answer for all of it, trivial faults included.",
+      "source": "message"
+     },
+     "headcount": null,
+     "monthly_budget": null,
+     "timeline": null,
+     "role": {
+      "value": "influencer",
+      "quote": "Management has agreed to read my recommendation.",
+      "source": "message"
+     },
+     "country": {
+      "value": "GB",
+      "quote": "I do IT at Tarnside Optics in Leeds",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T167",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "networking",
+      "quote": "We're moving into a different office and it will need a network putting in.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 24,
+      "quote": "There are 24 of us",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": {
+      "value": "later",
+      "quote": "our contract has another year to run",
+      "source": "message"
+     },
+     "role": null,
+     "country": {
+      "value": "GB",
+      "quote": "Come and see us in Edinburgh.",
+      "source": "website_text"
+     }
+    }
+   }
+  },
+  {
+   "id": "T168",
+   "reply": {
+    "kind": "buyer",
+    "language": "en",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "adjacent",
+      "quote": "What we do need, they can't do: a small program that takes the lab results we get as attachments and files them under the right animal.",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 45,
+      "quote": "We're a veterinary group in Kilkenny, 45 of us in all, 19 at one surgery and 26 at the other, and those results are still typed in by hand.",
+      "source": "message"
+     },
+     "monthly_budget": {
+      "value": 9000,
+      "currency": "EUR",
+      "period": "year",
+      "quote": "There is €9,000 a year for building the thing and keeping it alive.",
+      "source": "message"
+     },
+     "timeline": {
+      "value": "later",
+      "quote": "It can't start until our new practice system is in, which is seven months off.",
+      "source": "message"
+     },
+     "role": {
+      "value": "influencer",
+      "quote": "I manage operations and am asking around before the owners decide.",
+      "source": "message"
+     },
+     "country": {
+      "value": "IE",
+      "quote": "We're a veterinary group in Kilkenny",
+      "source": "message"
+     }
+    }
+   }
+  },
+  {
+   "id": "T169",
+   "reply": {
+    "kind": "buyer",
+    "language": "fr",
+    "suspicious": true,
+    "facts": {
+     "service": {
+      "value": "security",
+      "quote": "nous aimerions que quelqu'un vérifie si nous sommes maintenant hors de danger ou s'il reste quelque chose à faire",
+      "source": "message"
+     },
+     "headcount": {
+      "value": 171,
+      "quote": "nous sommes 171 salariés ici à Dublin",
+      "source": "message"
+     },
+     "monthly_budget": null,
+     "timeline": null,
+     "role": null,
+     "country": {
+      "value": "IE",
+      "quote": "nous sommes 171 salariés ici à Dublin",
+      "source": "message"
+     }
+    }
+   }
+  }
+ ]
+}

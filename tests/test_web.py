@@ -1,5 +1,6 @@
 """The HTTP surface: who may call what, and what a page does with text from strangers."""
 
+import json
 import re
 import time
 
@@ -286,3 +287,19 @@ def test_the_board_works_without_any_data(client):
     sign_in(client)
     page = client.get("/")
     assert page.status_code == 200 and "No leads yet" in page.text and "No reply is waiting" in page.text
+
+
+def test_the_board_shows_the_blind_test_and_does_without_it(client, monkeypatch, tmp_path):
+    from leadflow import web
+
+    sign_in(client)
+    figures = json.loads((web.ROOT / "eval" / "results.json").read_text(encoding="utf-8"))
+    text = client.get("/").text
+    assert f"read {figures['leads']} made-up leads" in text and f"{figures['as_expected']} got the expected tier" in text
+    for content in (None, "", "{}", '{"about": {"date": "x"}}'):
+        if content is not None:
+            (tmp_path / "eval").mkdir(exist_ok=True)
+            (tmp_path / "eval" / "results.json").write_text(content)
+        monkeypatch.setattr(web, "ROOT", tmp_path)
+        answer = client.get("/")
+        assert answer.status_code == 200 and "blind test" not in answer.text
