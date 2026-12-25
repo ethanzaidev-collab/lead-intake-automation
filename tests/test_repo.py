@@ -145,3 +145,18 @@ def test_the_example_settings_hold_no_real_values():
     text = (ROOT / ".env.example").read_text(encoding="utf-8")
     for name in re.findall(r"^(\w*(?:SECRET|TOKEN|PASSWORD|KEY))=(\S*)", text, re.M):
         assert name[1] == "generate-me" or (name[0].endswith("_API_KEY") and name[1] == ""), name
+
+
+def test_what_the_readme_and_the_video_script_point_to_is_in_the_repository():
+    for name in ("README.md", "docs/demo_video_script.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        local = re.findall(r"\]\((?!https?://)([^)#]+)\)", text) + re.findall(r"`((?:docs|tools|eval|config|leadflow|scripts|workflows|tests|data)/[\w./-]+\.\w+)`", text)
+        assert local, name
+        for target in local:
+            assert (ROOT / target).exists(), f"{name} points to {target}"
+
+
+def test_the_readme_has_the_sections_a_reader_looks_for_in_this_order():
+    headings = re.findall(r"(?m)^## (.+)$", (ROOT / "README.md").read_text(encoding="utf-8"))
+    assert headings == ["Demo", "What it does", "How it works", "Safety", "Results", "What is sent to the model", "Run it", "Tests",
+                        "Known limits", "Adapting it to your business", "Project layout", "License"]
