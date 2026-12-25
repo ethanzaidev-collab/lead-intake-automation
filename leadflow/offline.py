@@ -1,7 +1,7 @@
 """Keyword rules that answer the extraction prompt in offline mode.
 
 They only know plain English phrasings and miss a lot. That is acceptable: this exists so the demo, the tests
-and CI run without a key, and its accuracy is never quoted as a result.
+and CI run without a key. The README quotes its accuracy once, as the figure to compare the model with.
 """
 
 from __future__ import annotations

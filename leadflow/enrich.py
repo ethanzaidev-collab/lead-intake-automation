@@ -32,7 +32,11 @@ MAX_REDIRECTS = 3
 TOTAL_SECONDS = 8.0
 USER_AGENT = "leadflow-demo/1.0"
 
-_EMBEDS_V4 = [ipaddress.ip_network(n) for n in ("64:ff9b::/96", "64:ff9b:1::/48", "2002::/16", "2001::/32")]
+# IPv6: only global unicast space (2000::/3) without the parts that carry or tunnel IPv4 or are set aside. Spelled out,
+# because Python's own idea of a global address differs between versions and lets the old site-local range through.
+_V6_PUBLIC = ipaddress.ip_network("2000::/3")
+_V6_RESERVED = [ipaddress.ip_network(n) for n in ("2001::/23", "2001:db8::/32", "2002::/16", "3fff::/20")]
+_V4_RESERVED = [ipaddress.ip_network(n) for n in ("192.88.99.0/24", "192.0.0.0/24")]
 
 
 class Blocked(Exception):
@@ -60,8 +64,10 @@ def is_public(address: str) -> bool:
     if isinstance(ip, ipaddress.IPv6Address):
         if ip.ipv4_mapped:
             ip = ip.ipv4_mapped
-        elif any(ip in net for net in _EMBEDS_V4):
+        elif ip not in _V6_PUBLIC or any(ip in net for net in _V6_RESERVED):
             return False
+    if ip.version == 4 and any(ip in net for net in _V4_RESERVED):
+        return False
     return ip.is_global and not ip.is_multicast and not ip.is_reserved
 
 

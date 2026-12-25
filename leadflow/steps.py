@@ -217,6 +217,8 @@ class Pipeline:
 
     def _notify(self, lead: dict) -> dict:
         draft = self._draft_row(lead)
+        if draft["state"] != "pending":
+            return {"lead": {"routed_at": datetime.now(UTC)}, "audit": {"note": "had already been decided on the board"}}
         url = f"{self.settings.public_url}/drafts/{draft['id']}?k={link_token(self.settings.link_secret, str(draft['id']))}"
         who = f"{lead['name']}, {lead['company']}" if lead["company"] else lead["name"]
         lines = [f"Score {lead['score']} of 100"] if lead["score"] is not None else []
@@ -312,6 +314,9 @@ class Pipeline:
                 cur.execute("update drafts set state='declined', decided_by=%s, decided_at=now() where id=%s", (user, draft_id))
                 cur.execute("update leads set status='declined', updated_at=now() where id=%s", (draft["lead_id"],))
                 audit(cur, draft["lead_id"], draft["version"], "reply_declined", {"by": user})
+            # Whoever decided has seen the draft, so a message that could not be posted about it is no longer needed.
+            cur.execute("update dead_letters set state='resolved', updated_at=now() where lead_id=%s and version=%s and step='notify'", (draft["lead_id"], draft["version"]))
+            cur.execute("update leads set routed_at=coalesce(routed_at, now()) where id=%s", (draft["lead_id"],))
             return {"lead_id": str(draft["lead_id"]), "version": draft["version"]}
 
     def prepare_replay(self, dead_letter_id: str, user: str) -> dict | None:

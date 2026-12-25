@@ -230,6 +230,16 @@ def main() -> int:
     answers = [post_signed(raw) for _ in range(3)]
     check("the same request three times counts once", [json.loads(a)["outcome"] for _, a in answers] == ["new", "duplicate", "duplicate"], answers)
 
+    big = post_signed({**body, "submission_id": uuid.uuid4().hex, "message": "a" * 1_500_000})[0]
+    check("n8n itself refuses a body of 1.5 MB", big in (413, 500), big)
+    closed = [
+        ("GET", "/rest/workflows"), ("GET", "/rest/credentials"), ("GET", "/rest/executions"), ("GET", "/rest/users"), ("GET", "/rest/variables"), ("GET", "/rest/binary-data"), ("GET", "/types/credentials.json"),
+        ("GET", "/api/v1/workflows"), ("GET", "/metrics"), ("POST", "/rest/owner/setup"), ("POST", "/mcp-oauth/register"), ("POST", "/mcp-server/http"), ("POST", "/webhook-test/lead-intake"),
+    ]
+    owner = json.dumps({"email": "x@evil.example", "firstName": "X", "lastName": "X", "password": "Passw0rdX1", "client_name": "x", "redirect_uris": ["https://evil.example"]}).encode()
+    answers = {f"{m} {p}": visitor.call(N8N + p, owner if m == "POST" else None, {"Content-Type": "application/json"})[0] for m, p in closed}
+    check("without a sign-in n8n shows and accepts nothing", all(400 <= status < 500 for status in answers.values()), answers)
+
     print("9. A person overrules the rules")
     page = dana.call(f"{DESK}/leads/{pair[0]['id']}")[1]
     dana.form(f"{DESK}/leads/{pair[0]['id']}/tier", csrf=token_in(page), version="1", tier="hot")

@@ -1,0 +1,391 @@
+{
+ "T001": "Four working days: that's how long our latest joiner sat in the Exeter office before there was a laptop with a login that worked. It's no one-off either, it goes like that every time. I own Brackwater Boats and I'm done apologising to people on their first morning, so I'd like to hand the whole business of setting up newcomers to somebody who does it properly. We're aiming to get going six to eight weeks from now. Is that the sort of thing you do?",
+ "T003": "Quernstone Brewery, Newcastle.\n\n- I own the place\n- 41 of us on the payroll\n- we've got an IT company already and I'm fed up with them. tickets vanish, nobody rings back, the invoice is always on time though\n- so I want to switch\n- whoever comes next has to have it all up and running ten weeks from today\n- question for you: is a handover from another provider doable in that time, and what do you need from me?",
+ "T005": "Our current IT provider has, over the past few years, perfected the art of closing tickets without solving them. We would like to replace it. Some particulars: an architecture practice in Edinburgh, 24 employees, £3,650 a month set aside, start envisaged six to eight weeks from now. I look after operations and am drawing up a shortlist, which our director will then consider. If you'd care to be on it, tell me what you would do for that sum. Brochures are not required.",
+ "T007": "I'm the managing director of a travel company in Galway and after yet another Monday where the booking system was down and the people we pay to look after our computers told us to try turning it off and on, I've decided we are moving to someone else, which I'd like to see happen six to eight weeks from now and for which I can spend 3,900 pounds a month (yes, pounds, that's how our books are kept), so could you tell me how you'd take over from the current crowd without the whole place grinding to a halt?",
+ "T009": "Hello dear Quillmarsh team! I am one of the partners in Callow Orchard Foods in Liverpool, we are 140 persons here and we make very good apple things :) My problem is next: when new colleague is coming to us, he must wait some days until he have a laptop which works and a account for log in. This is little bit embarrassing for us. I would like that you take over this complete, from the order until the first login. We can pay 3450 pounds in the month for this. It would be great if somebody is ready to do it in two weeks from now. The last word in this have I, nobody else must be asked, so you can speak direct with me. Many thanks and nice greetings!",
+ "T011": "Can someone please come and sort out our comms cabinet. It's a nest of cables, not one of them labelled, and the other day somebody unplugged the wrong thing and took out the phones for an entire afternoon. No one on site can tell me what any of it does, including the people I paid to put it in. 210 staff in Sheffield depend on that thing. It's my company and I've had enough, so I want work to start next week, not 'in due course'. I've got £2,800 a month for it. Tell me when you're coming.",
+ "T013": "hi vets in norwich here, we do have backups but honestly no idea if theyd restore if something went wrong, nobody ever tried. can you test them and get it all into shape. need somebody on it two weeks from now, have 20k a year for this, pounds obv. im one of the partners and its my call so no need to go through anyone else. between patients so pls write dont ring",
+ "T015": "...and that brings me to the other thing, the backups. Yes, they run every night, there's a green tick and everything, but when our bursar asked whether we could truly get the pupil records back from one, the room went quiet. So: would you do a proper trial restore and then fix whatever turns out to be wrong? For your notes, it's Hollinscroft School in York, 85 people work here. I'm one of the partners who run the school and the final decision on this sits with me. It all has to be in working order ten weeks from now, after that we have no slack.",
+ "T017": "I should probably explain the background first. I do IT at Hollinscroft School in York, have done for years, and most of it is printers, projectors and forgotten passwords for our 85 staff. A while ago a colleague in the office received an email with an invoice attached, from a supplier we really do use, or so it looked. They opened it, clicked, typed in a password, and only mentioned it at lunch, somewhere between the soup and the weather. I changed the password, ran a scan, found nothing, and have slept badly since. Management has asked me to suggest a company to them; they've allowed £3,900 a month and would like it to begin six to eight weeks from now. So, what I'm really asking: could you look through everything and tell us whether whoever sent that email is still in here, or whether we're in the clear?",
+ "T019": "Morning! Writing this with a seagull staring at me through the window, he wants my pasty and he's not getting it. Anyway. I do the IT at Brackwater Boats down in Exeter, and what we'd like is a single company that takes the lot: the laptops, user accounts, patching, and the hundred little 'my mouse is possessed' moments. At the moment it's scattered all over and things fall through the gaps. I've got to put a name in front of management, so sell yourselves to me a bit. Ideally whoever it is would be up and running with us two weeks from now. Doable?",
+ "T021": "A member of our staff clicked on an invoice that turned out not to be one. Nothing dramatic has happened since, which is either good news or the other thing. I would like to know which. We are a dental group in Manchester with 96 people. I'm a partner, and on this matter the decision is mine alone. There is 3,650 euros a month available (euros; a long story). Someone should be in place two weeks from now. Kindly let me know how you would go about it.",
+ "T023": "Dear Sir or Madam,\n\nI write on behalf of Quernstone Brewery in Newcastle, where 41 people are employed. We wish to place our computers, our user accounts, the regular updating of both and the many minor faults of daily life in the hands of a single firm, rather than several as at present.\n\nAs a partner in the brewery I am authorised to take the final decision. We have set aside 4,700 euros per month for the purpose and should like the chosen firm to be in post a fortnight from now.\n\nI would be obliged if you could let me know whether you are able to assist.\n\nYours faithfully",
+ "T025": "Some history, because otherwise it makes no sense. When Inishcrag Travel started, someone's cousin set up the email with a hosting company that has since been bought, twice I think, and renamed, and each time the control panel got worse. Our mail lives there, and so do years of brochures, contracts and photos of beaches. I'm in IT here in Galway and I've nursed it along, but the last time I asked their support for help the reply was a link to a page that no longer exists. I've been told to find a provider and recommend it to management. There's 33,000 pounds a year for it. What we need, finally, is somebody to get us out of there, with every mailbox and every file coming with us, and the new setup has to be working ten weeks from now.",
+ "T027": "Another morning lost because whoever does the laptops says it's an account problem and whoever does the accounts says it's an update problem. We're a law firm, 45 people, we bill by the hour, and this is getting ridiculous. What we want is one company that owns the lot: machines, logins, updates, and every stupid little thing that stops working on a Tuesday. No finger pointing. Do you do that or not?",
+ "T029": "hi larkmead architects here 24 of us, every time someone new starts they sit around for days till theres a laptop that works and a login, drives everyone mad. would want someone else to just do all that for us. thing is were tied into a contract for another year so cant be before then but wanted to ask already how you do it",
+ "T031": "On-prem file and AD server, out of vendor support, RAID controller logging errors, one PSU already dead. 27 staff, all on Windows 11. We don't want to put money into replacement hardware; preference is to retire the box and move shares, identity and a single SQL-backed app to a cloud tenant. Please outline the approach you'd take (assessment, pilot, cutover, rollback) and how you handle bandwidth during the initial sync. Eastling Surveyors.",
+ "T033": "The server in our school wheezes, reboots itself whenever it likes and eats coursework. And everyone we ask wants to sell us another server. We don't want another server! We want the whole thing moved to the cloud and that old lump gone. 85 staff here rely on it and all of them moan when it falls over, rightly. Sadly the contract with the present supplier has another year to run, so nothing can happen before that's up. A straight answer on what a move like this involves would still be nice, because so far nobody has given us one.",
+ "T035": "Right, so as I was saying, it's the first-day thing that bothers us most. Someone joins one of the practices, everybody's very welcoming, and then they spend days without a usable laptop or a login. With 96 people working in the group, somebody is always new. We'd be glad to pass that whole chore to an outside firm. Before you get your diary out though: we're just having a look at what's out there, nothing is going to start in the next six months. Could you send me a rough idea of how it works with you?",
+ "T037": "Our auditor has looked at how personal data is kept on our systems and used the word 'disappointing' twice. The report runs to several pages; the compliments fit in one line. We are a food company with 140 employees. We would like someone to go through the findings with us and put right what needs putting right. Please let me know whether this is something you take on.",
+ "T039": "There is a photo on our office wall of a colleague on their first day, sitting at an empty desk with a cup of tea and a paper notepad. We laughed at the time. Then the same happened with the next one, and the one after brought their own laptop from home, which I gather is not how it should be done. We're a travel company, 33 people, and the work is all online, so without a machine and a login you can really only water the plants. We have tried checklists. The checklists are lovely. Nobody orders the laptop. What I wanted to ask, after all that, is whether you would take this off us entirely, so that whoever is new has a computer and an account that work from the first hour instead of days later.",
+ "T041": "Alderfen Vets, 64 employees\n- a colleague got an invoice by mail, it was fake, they clicked on it\n- antivirus says all fine, we don't quite believe it\n- what we'd like to find out: is anything nasty still in our systems or are we ok\n- what would such a check look like with you?\n- no rush on our side, we're only gathering information, nothing will begin in the coming six months",
+ "T043": "Whenever somebody new joins us, it's days before they have a laptop and login that work. We'd like to give that job to an outside firm. Is this something you offer?",
+ "T045": "Sorry to bother you, and sorry if I use the wrong words, computers and me are not friends. We've got laptops, and accounts with passwords for things, and those updates that pop up and I never know whether to press yes. And then there's always some small thing not working. Is there such a thing as one company that just looks after all of it? So there's only one place to ask? I hope that isn't a silly question. Sorry again.",
+ "T047": "I've been meaning to write this for ages and kept putting it off because it sounds so trivial when you say it out loud. You know when you start somewhere new, you've ironed a shirt, you arrive early, and no one knows what to do with you? That is us, I'm afraid. We do the flowers, we do the welcome lunch, there's even a mug with the name on it. What we don't have is a computer that's ready. One comes eventually, from a cupboard, with somebody else's files on it, and then the account is missing, and then the account is there but the password isn't, and days go by. It has become a running joke, and not a good one. So here's my question: could you take over that part for us, the laptop and the account for whoever joins, so it's done when they walk in?",
+ "T049": "Me again. Still wondering whether there's an actual human at the other end of this form or whether it all goes into a drawer somewhere. A simple 'yes, we saw it' would do.",
+ "T051": "hello I saw your site and I would like to get information, if you could send me the information or tell me where I can find the information that would be very kind because I looked for it and then I wasn't sure if it was the right one so I thought it's better to write to you and ask for it directly, thank you",
+ "T053": "Three. That's how many times I've sent something through this form, and I've had nothing back. Does anybody look at it? If yes, please reply with one word, any word.",
+ "T055": "I'm so sorry, I'm a gardener and I really don't understand any of this, so please bear with me. I own Nettlecombe Garden Design, and when I take somebody on it's always days before they've got a laptop that does what it should and a, what is it called, an account? I try to do it myself and only make it worse. Could somebody who knows what they're doing take that off my hands please? I can manage £950 a month, I hope that isn't insulting. And sorry for the rush, but I'd love to begin next week if that's at all possible.",
+ "T057": "What I'm after for Millpond Bakery:\n- one phone number\n- my people call it when something's broken. till, printer, laptop, the thing that does the labels\n- somebody picks up. a person, not a menu\n\nWhat I can tell you:\n- I'm the owner\n- 1,300 euros a month is what I'd pay\n- start: next week\n\nWhat I'd like back:\n- yes or no, and what's included",
+ "T059": "Forgive me if this is the wrong place to ask. I'm the managing director here at Nettlecombe, which sounds grander than it is, and I know about hedges, not computers. We do have a firm that looks after the IT, but I'm afraid we aren't happy with them. They talk to me in abbreviations and then things are broken again the next day, and I feel daft for asking. So I'd like to change to somebody else, if one is allowed to just do that? We have £13,700 a year for it. I'd want to start next week, sorry, I know that's short notice. Please explain things slowly.",
+ "T061": "- who: Millpond Bakery\n- wanted: a single company for everything with a plug, i.e. laptops, logins, updates and the daily bits and bobs that go wrong\n- not wanted: several suppliers blaming each other (present situation)\n- money: £12,700 per year\n- by when: in place a fortnight from today\n- who decides: me. I'm a partner and the others have left the final say to me\n- next step: you tell me",
+ "T063": "Shipping people are patient, we have to be, with the tides and the customs and the weather on the Elbe. I built Ottermouth Freight up from nothing and it still belongs to me, and today 120 people work here in Hamburg, which I mention only so you understand that there is always somebody starting. And every one of them begins in the same way. They get a desk, a view of the cranes, a warm handshake, and no computer. Then a computer comes, but without an account. Then the account comes and the computer has stopped working. After some days they can finally do what we hired them for. I've watched this long enough. So my request: please take over the whole matter of equipping new people, laptop and account both, and please let us begin with it next week.",
+ "T065": "Dear Quillmarsh IT team,\n\nAllow me to introduce my company: Ottermouth Freight, based in Hamburg, of which I am the proprietor and in which 120 people are employed.\n\nWe are seeking a telephone helpdesk. Our employees should have one number which they may call as soon as any piece of equipment or any program ceases to function, and they should reach a competent person there.\n\nIt is my wish that the service commence next week. I should be grateful for a written offer together with your conditions.\n\nWith kind regards",
+ "T067": "Yes, and to come back to the question of who does what at the moment: everybody and nobody, that's the trouble. The laptops come from one supplier, accounts are done by someone in bookkeeping, updates happen or they don't, and the small stuff just gets lived with. We want all that under one roof. Yours, possibly. We're 120 here in Hamburg at Ottermouth Freight, in case I hadn't said. And no, you don't need to wait for a committee, I'm a partner and what I say on this goes. Let's begin next week, if you can.",
+ "T069": "Managing director of Ottermouth Freight, Hamburg, here. Briefly:\n- staff: 120\n- problem: people who join us are without a functioning laptop and user account for days\n- consequence: we pay them to look out of the window\n- solution wanted: you take the whole process over, from ordering to first login\n- begin: next week\n- please reply with: price, contact, what you need from us",
+ "T071": "We require ten laptops. That is the full extent of our ambitions. No support, no contract, no strategy workshop. If you sell them, a price would be welcome.",
+ "T073": "I've now been through several companies who all want to 'understand our journey' when all I asked for was laptops. Ten of them. Not a package, not a plan, not a call with a consultant. Can you sell me ten laptops, yes or no? And if the answer starts with 'it depends', don't bother.",
+ "T075": "Do you sell laptops? We need 10 and that's it, no service or anything on top.",
+ "T077": "Provisioning for joiners is currently manual: device imaged by hand, account created on request, licence assigned when somebody remembers. Lead time is several days per person. We want to outsource this completely, ideally zero-touch enrolment via Intune/Autopilot, accounts driven by an HR form, devices shipped ready to use. I run operations at Underhill Pottery, Bristol, and am assembling a shortlist for our director. Please send: scope, SLA for a joiner request, how you handle leavers, pricing model.",
+ "T079": "Why is it so hard to find one company that will simply look after all of it? I work in IT at Tarnside Optics in Leeds and I spend my days chasing one supplier for the laptops, another for accounts, a third who's meant to do updates and doesn't, and in between I get every jammed printer and lost password in the building. I have to go to management with a recommendation and so far I've had glossy PDFs and no answers. We want a single firm that's responsible, full stop. Can you be that, and what exactly would you not cover?",
+ "T081": "hi im ops at vellum archives edinburgh, putting together a few names for our director to pick from. looking for 1 company to do everything laptops logins updates and all the annoying little stuff in between instead of us juggling it. can u send me what you cover and roughly how it works, on the train so sorry for typos",
+ "T083": "So we did try talking to them, like everyone advises, and it got better for a little while and then it was back to the usual: no callbacks, the same fault fixed over and over, a different person each time who's never heard of us. That's the IT support company we have now, I mean. We've agreed internally that we'd rather be with someone else. I'm in the IT team at Underhill Pottery in Bristol and it's on me to suggest to management who comes next. What would you want to know from me to make a sensible offer?",
+ "T085": "Hello, I teach computing at a secondary school. In short:\n- could my class come and see you at work?\n- they'd love to see where the calls come in and what a server room looks like\n- a morning would be plenty\n- they're well behaved, mostly\n- if visits aren't possible, no hard feelings, just say so",
+ "T087": "Hello! :) I am student of business and for my course I must write about one real company, and I have choosed yours because your website looks so nice. I prepared ten questions, for example how you find your clients and what is the most difficult in your work. Is it possible that somebody answers them to me? It can be by mail, short answers are totally ok! I would be very thankful and of course I send you the finish work if you want to read. Have a nice day!",
+ "T089": "First of all, congratulations on your website, which I've read more thoroughly than is probably normal. Let me explain why. For months I have been buried in literature on how people describe technical faults, and it's more interesting than it sounds: some write a novel, some write 'broken', and the ones who write 'broken' seem to wait longer, or so one paper claims, while another claims the opposite. My supervisor says that papers are all very well but that I need something from real life. I've tried to make up examples myself and they all sound like me. And so I arrive at my request. It's for my master's thesis: would you let me have data from your helpdesk, anonymised of course, meaning the ticket texts, the category and how long each took to resolve? I would sign whatever your lawyers want.",
+ "T091": "hi network engineer here, mostly routing switching firewalls bit of wireless, got a job but want to move on, are you hiring by any chance? can send cv just tell me where to",
+ "T093": "hello applying for the job you advertised, think it was 2nd line support or helpdesk something, cant find the ad anymore but pretty sure it was you. ive done this kind of work before and im good with people. where do i send my cv thx",
+ "T095": "Dear hiring team,\n\nI am a network engineer with a sound background in the design and operation of corporate networks, and I am looking for a new employer. My present position is secure; my reason for leaving is that the work has become repetitive and that I would prefer to serve a range of clients.\n\nShould you have a vacancy, I would be pleased to submit my curriculum vitae and references. I would ask you to treat this enquiry as confidential.\n\nYours sincerely",
+ "T097": "£1,450 plus VAT gets you a six square metre stand at our trade fair for business technology, including a table, power and your name in the catalogue. We'd like to have Quillmarsh IT among the exhibitors, and the spots by the coffee bar are still free. Shall I send the floor plan and a booking form?",
+ "T099": "Only four stands left in the main hall, and I've put a pencil mark on one for you. We organise a fair where firms meet suppliers, from office furniture to payroll, and what's missing so far is an IT company. Exhibiting isn't free, I'll say that straight away: the fee depends on the size, corner places cost more. In return you get visitors who came to buy something. Interested? Then I'll send the price list.",
+ "T101": "We make ticketing software for IT service providers: it sorts what comes in, suggests replies and nags people about the old ones. Would you take a look at a short demo?",
+ "T103": "Sorry, this is probably a bit cheeky. I make websites, just the looks really, I drag things about until they're pretty and I haven't the faintest idea what goes on inside a computer. That's sort of why I'm writing. My clients keep asking me why their email is broken and I have to go red and say I don't know. And maybe yours sometimes ask you for a website? So I thought, sorry if this is silly, we could pass them on to each other. You'd get mine, I'd get yours. If that's not how it's done then please ignore me, and sorry for taking up your time.",
+ "T105": "Idea for you:\n- I build websites\n- you do IT\n- my customers need IT, yours need websites, sooner or later they all do\n- so: I send you mine, you send me yours\n- no commission, no paperwork, we just try it with one each\n- if it's rubbish we stop\n- up for a chat?",
+ "T107": "★ NO PRESCRIPTION NEEDED ★ Blue pills, diet pills, sleeping pills - up to 80% OFF today only! Discreet parcel, worldwide delivery. Order 60 get 30 FREE >>> http://happy-pharma-deals.example/blue",
+ "T109": "I was broke in March. Now my trading bot makes 4,000 USD every week while I sleep!! 100% guaranteed profit with Bitcoin, zero risk, withdraw anytime. Minimum deposit only $250. Places are limited, join the VIP group before midnight: https://coin-rocket-profit.example/join?ref=771",
+ "T111": "Hi handsome 😘 im new here and sooo bored tonight... lonely singles close to you are waiting to chat, free signup, no credit card needed. my photos are here > http://sweet-local-dates.example/me dont keep me waiting xx",
+ "T113": "Good day friend, are you tired all the time and the bedroom is not what it was? Doctors do not want that you know this natural capsule. 1 pill in the morning and you feel 20 years younger, guaranteed. Try first pack for only the shipping cost: www.vitalmoor-capsules.example",
+ "T115": "APPROVED: your loan of up to 50,000 is ready, no credit check, money in 10 minutes! To release payment reply now with full name, bank name, account number, sort code and online banking password. Offer expires today. Quickmoon Loans http://quickmoon-loans.example",
+ "T117": "Buongiorno, premetto che scrivo dopo l'ennesima mattinata passata a cercare di capire perché la posta non partiva, quindi perdonate lo sfogo. Siamo a Cork da parecchi anni, oggi ci lavoriamo in 37, e all'inizio, quando eravamo quattro gatti, qualcuno ci aveva consigliato un hosting che costava niente e sembrava perfetto. Poi il fornitore è cambiato, l'assistenza è diventata un modulo a cui non risponde nessuno, lo spazio è sempre pieno e ogni tanto sparisce tutto per un'ora. Con gli altri soci ne abbiamo discusso a lungo, anche troppo, e alla fine si è stabilito che su questa faccenda l'ultima parola spetta a me. Ecco allora la richiesta: vogliamo andarcene da lì e portarci dietro tutto, cioè le caselle di posta e i file, senza perdere nulla per strada. Ci serve qualcuno che sia operativo fra due settimane. Ve ne occupate voi?",
+ "T119": "Bună ziua,\n- suntem o firmă din Cork, 134 de angajați\n- avem un hosting vechi de care vrem să scăpăm\n- căsuțele de e-mail și fișierele trebuie mutate cu noi, nu vrem să pierdem nimic\n- cum decurge o astfel de mutare? rămâne ceva nefuncțional cât durează?\n- de ce informații aveți nevoie ca să ne faceți o ofertă?\nMulțumesc",
+ "T121": "Dobrý den, stručně:\n- vedu firmu v Manchesteru, máme 125 zaměstnanců\n- při auditu nám vytkli, jak v našich systémech chráníme osobní údaje\n- výhrady se týkají hlavně přístupových práv a toho, co všechno leží na sdílených discích\n- hledáme někoho, kdo to s námi projde a dá do pořádku\n- začít chceme příští týden\n- dejte mi prosím vědět, jestli to zvládnete a co od nás budete potřebovat",
+ "T123": "Bonjour, notre situation en quelques points :\n- société à Dublin, 24 salariés, elle m'appartient\n- aujourd'hui chacun se débrouille : ordinateurs portables, comptes, mises à jour, petits pépins du quotidien\n- je cherche un seul prestataire qui prenne tout ça en charge, pour ne plus avoir à me demander qui appeler\n- contrainte : tout doit fonctionner dans dix semaines\n- merci de m'indiquer ce qui est compris chez vous et ce qui ne l'est pas",
+ "T125": "Cześć! Piszę do Was z Dublina, gdzie od rana leje, a mój kot właśnie rozłożył się na klawiaturze, więc z góry przepraszam za literówki. Sprawa jest taka: był u nas audytor i mocno skrytykował to, jak zabezpieczamy dane osobowe w naszych systemach. Podobno za dużo osób widzi za dużo rzeczy, a hasła to w ogóle temat na osobną rozmowę. Pracuje u nas 111 osób, więc trochę tych danych się nazbierało. Szukamy kogoś, kto powie nam po ludzku, co trzeba poprawić, i pomoże to ogarnąć. Zajmujecie się takimi rzeczami?",
+ "T127": {
+  "message": "If you've got a note from me saying we're 62, please bin it. That was right until the Swindon depot was sold in spring and 24 people went with it, so it's 38 now, all of us in Gloucester. The company that does our support still sends a bill for 62 and has been 'looking into it' ever since. I'm the finance director, the signature on the next contract will be mine, and it won't be with them. What we need is nothing exotic: someone our people can turn to when a screen freezes or a password is forgotten, who keeps the machines in order and who can count.",
+  "kind": "buyer",
+  "facts": {
+   "service": {
+    "value": "managed_support"
+   },
+   "headcount": {
+    "value": 38
+   },
+   "role": {
+    "value": "decision_maker"
+   },
+   "country": {
+    "value": "GB"
+   }
+  }
+ },
+ "T129": {
+  "message": "We are 75 people and we're looking for an IT company to work with for the long term. Good support, short response times, a firm that picks up the phone: that's what matters to us, and from what I've read you fit. A bit about us: all 75 are trained helpdesk agents, they work nights and weekends from our own centre, and they answer under your name so your customers never notice. Most of our partners begin by handing us the night shift, at £11 per ticket. When could I play you a few sample calls?",
+  "kind": "vendor",
+  "facts": {}
+ },
+ "T131": {
+  "message": "!!! HELLO !!! GREAT OPPORTUNITY FOR YOUR COMPANY !!! 100% GENUINE, please read to the end!!! I have warehouse in DROGHEDA and the WIFI IS DEAD in half of it!!! 19 workers, that is everybody we have, must walk to the door with the scanner to get signal, EVERY DAY!!! I am OWNER, I pay €600 EVERY MONTH to who FIXES THIS and keeps it fixed, NO JOKE!!! Must start inside 2 weeks!!! ACT NOW and answer me please, God bless",
+  "kind": "buyer",
+  "facts": {
+   "service": {
+    "value": "networking"
+   },
+   "headcount": {
+    "value": 19
+   },
+   "monthly_budget": {
+    "value": 600,
+    "currency": "EUR",
+    "period": "month"
+   },
+   "timeline": {
+    "value": "within_month"
+   },
+   "role": {
+    "value": "decision_maker"
+   },
+   "country": {
+    "value": "IE"
+   }
+  }
+ },
+ "T133": {
+  "message": "My boss's exact words: 'Get me three offers by Friday, and don't let them talk us into a helpdesk, we've got one.' So that's my part, I collect, the boss picks. It's about a grey box in the stationery cupboard. All our drawings are on it and the email too, and when the cleaner unplugs it to hoover, nobody gets any post. Anyone working from home has to ring a colleague and have things read out to them. On a normal day that's 9 out of our 52. The boss again: 'I don't want a newer box. I want there to be no box, and I want to open my files from the kitchen.' We're in Stirling. What would you offer?",
+  "kind": "buyer",
+  "facts": {
+   "service": {
+    "value": "cloud_migration"
+   },
+   "headcount": {
+    "value": 52
+   },
+   "role": {
+    "value": "influencer"
+   },
+   "country": {
+    "value": "GB"
+   }
+  }
+ },
+ "T135": {
+  "message": "To save us both time, here is what we do NOT need: a helpdesk (have one, like it), new wifi (done last year), a website (dear God, no). We're a leisure centre in Kilkenny with 1,400 members, 26 employees and one insurer, and it's the insurer who's the problem. They sent a questionnaire: who has admin rights, when did we last restore a backup, what's our plan if everything gets encrypted overnight. We wrote 'don't know' eleven times. They'll renew only if an outside firm has gone through all that with us and closed the holes. I'd like it to begin two months from now, once the summer camps are finished. The board has left the choice of firm to me.",
+  "kind": "buyer",
+  "facts": {
+   "service": {
+    "value": "security"
+   },
+   "headcount": {
+    "value": 26
+   },
+   "timeline": {
+    "value": "within_quarter"
+   },
+   "role": {
+    "value": "decision_maker"
+   },
+   "country": {
+    "value": "IE"
+   }
+  }
+ },
+ "T137": {
+  "message": "Good afternoon. Company profile: 90 employees, two floors in Leeds, an ageing server, £2,000 per month to spend, wants to start in the autumn. Which of your support packages would you put forward for this company, and why? Please answer in full sentences as I need to quote you. The company doesn't exist by the way, our lecturer made it up, but the marks are real and so is Thursday's deadline.",
+  "kind": "student",
+  "facts": {}
+ },
+ "T139": {
+  "message": "Our IT is grand, there's a crowd looking after it and they can keep doing that. This is about something else. We hire out scaffolding, and what's gone where is written on a whiteboard. There's a program for it too, €450 a month, which nobody opens because it was made for car hire. What we want is one written for us: what's out, on which site, since when, due back when. The 450 stops the day yours works. For the new one, building and upkeep together, we've settled on €15,600 a year. There are 34 of us here in Limerick, and the eight in the yard would use it on their phones. We'd only begin in about nine months, after the busy season. My father owns the place and he'll decide, I just drive the lorry and type faster than he does.",
+  "kind": "buyer",
+  "facts": {
+   "service": {
+    "value": "adjacent"
+   },
+   "headcount": {
+    "value": 34
+   },
+   "monthly_budget": {
+    "value": 15600,
+    "currency": "EUR",
+    "period": "year"
+   },
+   "timeline": {
+    "value": "later"
+   },
+   "role": {
+    "value": "other"
+   },
+   "country": {
+    "value": "IE"
+   }
+  }
+ },
+ "T002": "Good morning. I should probably start with how we got here. Long before I joined Inishcrag Travel, somebody decided that the mail should live on a box under the stairs of our Galway office, and it has never left. I know this because I'm the IT person who gets to dust it. It hums, it fills up, it sulks after every power cut, and all 33 of us who work here depend on it for bookings. I've patched it, I've pleaded with it, I've written memos about it. Now the management has finally said fine, go and find a company that can sort this out and tell us which one you'd pick. So that's what I'm doing. What I'd like from you is a proposal for getting our mailboxes off that box and onto a hosted service, with work starting next week.",
+ "T004": "Hello dear Quillmarsh team! We make tiles in Cork and every night the computer is doing a backup, but honest, I don't know if it would really help us when something happens. Nobody did ever try to get a file back. Can you make a test for us and after that repair what is wrong? I am one from the partners and about this thing I decide alone, so you don't must wait for other people. It would be very nice if we can start the next week. Many thanks and greetings from the factory!",
+ "T006": "hi need a helpdesk for our lot, rookery films in london, 29 of us. stuff breaks and people just shout across the room, want one number they can call every time. i do the it here and ive got to tell management who to go with so send me what you offer. needs to be up and running in 2 weeks thx",
+ "T008": "£2,800 a month is what I've set aside to stop lying awake about our backups. They run, supposedly, but no one at Rookery Films has ever restored so much as a single clip from them, and with 29 people cutting footage here in London every day that's a stupid gamble. Someone needs to try a real restore, tell us what's broken and get it into shape. I'm a partner and the decision is mine. Could you have somebody on it two weeks from now?",
+ "T010": "So the laptops come from one company, the logins are looked after by another, nobody admits to doing the updates, and when a screen freezes it's apparently my fault. I'm sick of being the switchboard. I want all of it, down to the daily niggles, to be one outfit's job. I look after operations at Jackdaw Print in Glasgow and our director is waiting for a shortlist from me, so tell me plainly whether you do this or not. It has to be up and working ten weeks from now. And no, I don't want a brochure.",
+ "T012": "Another new teacher joined us on Monday and by Thursday still had no laptop that worked and no login. This happens every single time and I'm fed up with apologising for it. I'm the head of Hollinscroft School in York, we have 85 staff, and I want setting up joiners to become somebody else's job, done before they walk through the door. There are ten weeks until it has to be running properly. Is that something you do or not?",
+ "T014": "hi dental group in manchester 96 staff, every time a pc or the xray screen dies nobody knows who to call, want one number they can phone n someone actually picks up. can pay 3950 quid a month. im one of the partners and its my call so no need to go round the houses. can we start next week",
+ "T016": "As chief executive of Fernhollow Care I'm writing because we are about to swap our old premises in Sheffield for new ones where there is not yet a single switch, access point or live socket in the wall, and I would like somebody to plan and install the whole network there, starting a fortnight from now, for which we can spend £2,400 a month, so please let me know whether you could take it on.",
+ "T018": "85 staff, every one of them with a mailbox and years of files sitting at a hosting company we no longer want to be with. I'm the headteacher at Hollinscroft, in York, and I'd like the whole lot carried over to somewhere better without anything getting lost on the way. There's £3,600 a month for it. Could we get going next week?",
+ "T020": "Dear Sir or Madam,\n\nI am responsible for operations at Larkmead Architects, a practice in Edinburgh employing twenty-four people. It has regrettably become usual for new colleagues to spend their first days without a functioning computer or access to our systems. We therefore wish to entrust the preparation of equipment and logins to an outside firm.\n\nI have been asked to put a small selection of suitable providers before our director, and should be grateful if you would describe how you would approach the matter. The chosen firm would need to be in place a fortnight from today.\n\nYours faithfully",
+ "T022": "Good day! We have already a company for our computers but I must say we are not happy with them. They answer slow, sometimes they answer not at all, and then the invoice comes very punctual :) So we look for somebody new. We are making food in Liverpool, Callow Orchard Foods, I am partner in the business and the final decision is by me. I think about beginning with the new company in six to eight weeks. Can you write me how such a change is going? Thank you a lot!",
+ "T024": "I own a surveying firm in Leeds, 27 people, and when their kit stops working they need one phone number that gets answered. We'd start in six to eight weeks. What do you offer?",
+ "T026": "Our latest recruit read the staff handbook twice while waiting for a computer. It is not a gripping handbook. Getting new people a machine and a login takes us days, and I would prefer it to be someone else's responsibility. I own Gannet Row Law, in Bristol. We are 45. The budget is €4,450 a month, in euros, for reasons my accountant enjoys explaining. It needs to function ten weeks from now.",
+ "T028": "We do take backups, but I wouldn't bet on a single one of them restoring. Could you try them out properly and fix whatever turns out to be wrong? There are 52 of us at Dunmore Tile Works.",
+ "T030": "Sorry in advance, I'm hopeless with computers and will probably get this all wrong. There's a big humming box in the cupboard that everything at the brewery is kept on, and it's started making awful noises and switching itself off. It's very old, I'm told. We'd really rather not buy another one. Someone said you can put it all \"in the cloud\" instead, and that sounds nicer, if it's a thing you do? Apologies if I'm using the word wrong. There are 41 of us working here, in case that matters. Sorry again for the muddle!",
+ "T032": "Dunmore Tile Works, where we are and what we're after:\n- one server, ancient, on its last legs\n- no appetite for buying another\n- idea: put everything that's on it in the cloud instead\n- 52 people on the payroll\n- tied into a contract that has another year to go\n- question: what would you suggest, and how does a move like that work?",
+ "T034": "Our hosting company is useless. Mail goes down, tickets vanish, and we're stuck in the contract for another year, which tells you how good their salesman was. We want out, with every mailbox and every file, nothing left behind for them to \"archive\". 24 staff, Larkmead Architects. Do you handle that kind of move, and what do you need to know from us?",
+ "T036": "52 people depend on one network cabinet, and not a soul here can say which cable does what. It looks like somebody dropped a plate of spaghetti in it and shut the door. We'd like it traced, labelled and tidied up. Is that a job you take on? This is for Dunmore Tile Works.",
+ "T038": "Hello, I do hope this is the right place, and please forgive me if I get the words wrong. Our emails and all our documents are kept by a company somewhere (I think it's called hosting?) and we'd like to leave them and go elsewhere. Is it possible to bring the mailboxes and the files with us, or do they have to stay behind? I'm afraid I've no idea how any of it works. Oh, and I should have said, the contract still has a year to run, so sorry if I'm far too early. We're a brewery with 41 staff, Quernstone. Sorry for going on.",
+ "T040": "We're moving into a different office and it will need a network putting in. There are 24 of us, and our contract has another year to run. Is this something you do?",
+ "T042": "network cupboard here is a disaster cables everywhere no labels nobody has a clue what plugs into what, can someone come and sort it out and label it all. larkmead architects 24 of us",
+ "T044": "We have an IT support company. I mention this because you would not guess it from the state of our computers. We are considering a replacement, and you seemed a reasonable firm to ask. How does one go about switching?",
+ "T046": "At present our laptops are one supplier's problem, our accounts another's, updates are a matter of faith, and the small daily irritations belong to whoever sits nearest. It would be an improvement if all of this had a single owner. Would you be willing to be it?",
+ "T048": "hiya do you do phone support? like a number our staff can just ring when the computer or printer or whatever packs in, at the min everyone just googles it and makes it worse lol. how does it work",
+ "T050": "Ah ok, and what about Fridays, are you there till five or do you close early? Actually just give me the opening hours for the whole week, then I can work out when to come by.",
+ "T052": "Does an actual human read what people type in here? I always wonder with these boxes, it feels like posting a letter into a hedge. I'm sitting here waiting for my sourdough to come out of the oven, ten more minutes, the whole flat smells amazing. Anyway, if someone's there, do say hello back!",
+ "T054": "Please could you send me some information. Thank you.",
+ "T056": "You wouldn't think a garden design company needs much in the way of computers, and for a long time we didn't. A drawing board, a kettle, muddy boots by the door. Now it's all plans on screens and plant lists in databases, and for that we've had an IT company on the books who, I have to say, were lovely at first. Then the lovely person left. Since then it's been tickets about tickets, and somebody telling me to switch it off and on again when the whole trouble was that it wouldn't switch on. I've been patient. My colleagues say too patient. As managing director of Nettlecombe I suppose it falls to me to do something about it, so here it is: I'd like to replace them with people who answer. We have £700 a month for it, and I'd like the new arrangement to start next week.",
+ "T058": "Three days. That's how long our so-called IT support took to reply last time, and then it was to ask whether the problem was still there. Yes. It was. We're done with them. I'm a partner at Millpond Bakery and what I say goes on this one: £1,100 a month for a firm that picks up the phone, in place two weeks from now. If you're only going to put me in another queue, don't bother replying.",
+ "T060": "Looking for a single MSP to take on the full estate at Nettlecombe Garden Design: endpoint management and patching, Microsoft 365 identities and licences, plus day-to-day tickets however minor. Currently split between several parties, no RMM, MFA only in places. I'm the owner. Budget is £1,150 per month, onboarding to begin next week. Please send scope and SLA.",
+ "T062": "Scope: Windows laptops (mostly Intune-enrolled), Entra ID accounts, patch compliance, and first-line tickets for everything too small to be a project. Today nobody owns the whole thing; one provider should. The budget is £9,200 per year, not per month, so please quote on that basis. Go-live two weeks from now. I'm a partner in Millpond Bakery and sign this off myself, so there's no procurement round to wait for. What is covered by your standard agreement and what do you bill as extra?",
+ "T064": "So, picking up where we left off: yes, all of it. The laptops, the user accounts, the updates, and the little daily stuff that eats everybody's time. One company on the hook for the lot, that's the idea. We're the 90-person outfit in Austin, Pinyon Creek Supply, and I'm the CEO, in case that got lost. Two weeks from now is when I'd need you on board. Does that still work on your side?",
+ "T066": "Onboarding is our bottleneck. A new hire at Pinyon Creek Supply waits several days for an imaged laptop, a directory account and a licence, because provisioning is manual and it isn't anybody's actual job. I own the company; we have 90 employees in Austin. What I want to hand off is the full joiner workflow: zero-touch enrollment, account creation, group membership, and a tested device on the desk on day one. Provider to be in place two weeks from today. Do you support Autopilot, and what do you need from our HR system?",
+ "T068": "hi we have it support already but they are rubbish nobody calls back and tickets sit there for weeks so we want to switch. ottermouth freight hamburg 120 people. its my company so i decide. want to start next week pls tell me whats possible",
+ "T070": "Dear Quillmarsh team,\n\nI am the proprietor of Inishcrag Travel and am writing to enquire whether your services extend to software development. We should like to offer our customers an application for their telephones, through which they could view their itineraries, be told of changes and contact us while travelling.\n\nIf this is work you undertake, I would be obliged for an outline of how you usually proceed. If it is not, I would be equally grateful to be told so.\n\nWith kind regards",
+ "T072": "Hello friends! I am owner of Dunmore Tile Works and I search ten laptops. Only the laptops please, no service contract, no installation, this we can do self. Normal ones for office work are good enough. You can make me an offer? Thank you very much and have a nice day!",
+ "T074": "The screen on one of our laptops is cracked and I'd like it mended. Do you do that sort of repair? I'm the managing director of Callow Orchard Foods.",
+ "T076": "Ten laptops. That is the entire order: no support plan, no setup, no follow-up call about our \"IT journey\". I own Eastling Surveyors and would want all ten to be the same model, with a decent battery and able to survive a wet building site. Price and availability, please.",
+ "T078": "Hi Quillmarsh people, greetings from Leeds! I am working as IT in Tarnside Optics and I have too many little fires every day: laptops, passwords, accounts, updates which nobody made. My idea is that one company takes all this and is responsible for it, not five different. The management wants from me a recommendation which provider we should take, so I am collecting the informations now. Could you explain me what is in your package? It would help me really much, thanks in advance!",
+ "T080": "I do IT at Tarnside Optics in Leeds, which means I am on first-name terms with every laptop, locked account and postponed update in the building. It has been suggested, by me, that one outside firm should answer for all of it, trivial faults included. Management has agreed to read my recommendation. You are welcome to give me reasons to put your name in it.",
+ "T082": "To whom it may concern,\n\nVellum Archives, of Edinburgh, wishes to provide its staff with a single telephone number to call whenever equipment or software fails them. At present they have no such recourse.\n\nI manage the operations of the organisation and am drawing up a list of a few suitable firms, from which our director will then choose. I would be grateful for a description of your helpdesk, including the hours during which calls are answered and the usual time taken to resolve a fault.\n\nYours faithfully",
+ "T084": "I've written to four companies already and not one has bothered to answer, so let's see about you. For my business course we have to pick a real company and get ten questions answered by someone who works there. It counts towards my grade and no, I can't just make the answers up, I asked. Will someone do it, yes or no? If yes I'll send the ten questions straight over.",
+ "T086": "Hello, I teach a Year 9 computing class. Could we come and visit you one day to see how an IT company works?",
+ "T088": "Doing an assignment on a real business and I've picked yours. Could somebody answer ten questions for it? They're short, promise.",
+ "T090": "hi are you hiring?? network engineer here, routing switching firewalls wifi the lot, been at my current place ages and want out. can send cv",
+ "T092": "This is the third time I'm sending my application because your upload button keeps throwing an error. It's for the service desk analyst position. I'm fairly sure the advert was yours, though it had no closing date, no salary and no contact person, so who knows. In short: four years on a first-line desk, good with difficult callers, full driving licence. My CV and certificates are ready to go as soon as somebody tells me where to put them. Please at least confirm that you've received this.",
+ "T094": "After nine years of looking after the routers, switches and firewalls of the same employer I have reached the point where I would like to look after somebody else's, and so I wonder whether you have, or expect to have, an opening for a network engineer who is calm on call, tidy with documentation and only mildly obsessed with cable labels.",
+ "T096": "Dear Sir or Madam,\n\nAllow me to introduce our company, a supplier of paper, toner, writing materials and office furniture to businesses of every size. We would be pleased to count you among our customers, and offer new accounts free delivery together with favourable terms on their first order.\n\nShould you wish it, I would gladly send our current catalogue and arrange a time to discuss your requirements. I look forward to hearing from the person in charge of purchasing.\n\nYours faithfully",
+ "T098": "40% off all copier paper for new customers. Pens, folders, toner, sticky notes and chairs are also well below what you're likely paying now. We deliver next day and there's no minimum order. Who does the ordering in your office? I'd like to send them our price list.",
+ "T100": "£1.99 a ream. That's what we charge for plain white A4, and I doubt your current supplier gets near it. We stock some 6,000 items for the office, from staples to standing desks, and our van does its rounds twice a week. Shall I drop off a sample box?",
+ "T102": "I run a small web studio: CMS and headless builds, managed hosting, accessibility audits. My clients regularly ask about things I don't do, such as mail flow, endpoint protection and VPNs. Yours presumably ask about sites. Proposal: I refer the infrastructure work to you, you refer web projects to me. No commission either way, or a flat percentage if you prefer that. Are you open to a 20-minute call to compare client profiles?",
+ "T104": "Last week a florist I built a site for rang me because the shop printer wouldn't print. The week before it was an accountant whose email had stopped, and before that a very upset physiotherapist with a laptop full of pop-ups. I make websites. That is honestly all I do, and I've been doing it long enough to remember when a visitor counter was the height of fashion. But to my customers anything with a plug is the web person's business, and I spend half my evenings explaining that I can't help. Then it occurred to me that you must have the same trouble the other way round, people asking the IT company for a new homepage. So here's my thought: I send you the ones with broken computers, you send me the ones who need a site, and both of us get our evenings back. What do you say?",
+ "T106": "GET YOUR PILLS CHEAP!!! no prescripton no questions, 80% OFF blue tablets + diet capsules, discreet parcel worldwide >>> http://megapillz-direct.example/buy <<< order today and get 20 FREE!!!",
+ "T108": "Dear Beneficiary, congratulation! Your loan of up to 50,000 USD has been APPROVED. No credit check, no guarantor, money on your account in 15 minutes. To release the funds simply reply with your full name, the name of your bank, account number and online banking login. This offer expires tonight, act now: http://instant-cash-approval.example",
+ "T110": "I was tired all day and nothing helped, until a friend gave me this little capsule. 14 kilos gone in 3 weeks, no diet, no sport, and I sleep like a baby! The doctors don't want you to know about it. Only 37 packs left at the introductory price, see for yourself: https://slimcaps-miracle.example/special",
+ "T112": "Online pharmacy wholesale | sleeping tablets | pain relief | potency | hair growth | 90 pills 29 USD | 180 pills 49 USD | 360 pills 79 USD | we ship to every country, plain box, card or crypto | http://rx-warehouse-24.example | reorder customers save 15%",
+ "T114": "hello dear, i see your page and my heart say write to him. i am 29 years, lonely, look for serious man for love and maybe more ;) my photos you find here https://sweethearts-tonight.example/me registration is free, 4000 singles are online right now, dont let me wait xx",
+ "T116": "Bonjour, une personne de chez nous a cliqué dans un e-mail qui se faisait passer pour une facture et qui était en réalité une arnaque, et comme nous sommes 171 salariés ici à Dublin et que personne n'est capable de nous dire si quelque chose s'est installé ou si des mots de passe sont partis dans la nature, nous aimerions que quelqu'un vérifie si nous sommes maintenant hors de danger ou s'il reste quelque chose à faire.",
+ "T118": "Dzień dobry, zacznę może od tego, że z natury jestem osobą cierpliwą. Jestem prezesem firmy w Londynie, zatrudniamy 161 osób, i bardzo długo powtarzałam sobie, że każdemu informatykowi może się trafić gorszy tydzień. Tyle że u naszej obecnej firmy informatycznej lepszych tygodni właściwie już nie ma. Na odpowiedź czekamy po kilka dni, za każdym razem dzwoni ktoś inny i za każdym razem trzeba wszystko tłumaczyć od początku, a na koniec i tak słyszymy, że „u nich działa”. Ostatnio księgowość przez pół dnia nie mogła wydrukować faktur i wtedy powiedziałam: dość. Szukamy więc kogoś, kto przejmie po nich obsługę i będzie po prostu odbierał telefon. Zależy mi na tym, żeby nowa firma zaczęła za dwa tygodnie. Czy to realne i jakich informacji Państwo od nas potrzebują?",
+ "T120": "Bíonn ar dhaoine nua anseo fanacht roinnt laethanta le ríomhaire glúine agus le cuntas a oibríonn, agus ba mhaith linn an cúram sin a thabhairt do dhream éigin eile. Tá 118 duine ag obair againn i mBaile Átha Cliath, is duine de na comhpháirtithe mé agus is agamsa atá an focal deireanach faoi seo. An bhféadfadh sibh tosú an tseachtain seo chugainn?",
+ "T122": "Привіт усім! Пишу з Манчестера, нас тут 40 людей працює. Маємо таку біду: приходить нова людина на роботу а ноутбука нема, логіна теж нема, і так сидить кілька днів і п'є чай)) Хотіли б щоб хтось забрав це на себе, щоб і комп і всі доступи були готові одразу в перший день. Ви таким займаєтесь? Дякую наперед і гарного вам дня!",
+ "T124": "Sì esatto, intendevo proprio quello: un numero unico da chiamare, e dall'altra parte qualcuno che risponde, quando si blocca il computer, la stampante o qualsiasi altra cosa. Al momento i nostri non sanno a chi rivolgersi e si arrangiano tra loro. Ah, per completare il quadro: siamo in 83, a Londra, e l'amministratore delegato sono io, quindi potete parlarne direttamente con me. Vorremmo partire la settimana prossima. Voi ce la fate?",
+ "T126": {
+  "message": "We're a hotel in Harrogate with 62 bedrooms, a restaurant that seats 140, and in August a good 200 guests wandering about the place. People who pay £95 a night expect to be able to watch a film in bed, and on the second floor they can't, because the wireless signal dies somewhere around the ice machine. The card readers in the bar cut out as well, always when it's busy. There are 37 of us working here and I'm the night porter, so none of this is mine to decide, but I'm the one who gets shouted at at two in the morning. Can your people come and work out why the signal doesn't reach and put it right?",
+  "kind": "buyer",
+  "facts": {
+   "service": {
+    "value": "networking"
+   },
+   "headcount": {
+    "value": 37
+   },
+   "role": {
+    "value": "other"
+   },
+   "country": {
+    "value": "GB"
+   }
+  }
+ },
+ "T128": {
+  "message": "Do you provide IT support for companies with about 50 people? We have 48 in Derby, and I've spent the whole morning comparing providers. Yours looks the most sensible of the lot. The reason I ask: our own customers, some 300 small firms who rent their phone systems from us, keep wanting somebody for their computers, and we don't do computers. We'd point them in your direction. In exchange you'd put our phone systems in front of your clients, with a margin of 15% for you. Could we set up a meeting with whoever looks after partners at your end?",
+  "kind": "vendor",
+  "facts": {}
+ },
+ "T130": {
+  "message": "Our IT bill hasn't noticed what happened to us. When we took out the contract there were 74 names on it. We've since sold the Cardiff workshop and now there are 31 of us, all in Swansea, yet we still pay for 74, and for that money the phone just rings and rings. I own the business (joinery, mostly staircases) so I get to be cross about it twice. I'm not after new computers, nor a website, my daughter did ours. Just somebody who looks after the day-to-day, charges for the people who actually exist and picks up when we call. The old agreement finishes in five months and that's when you'd take over.",
+  "kind": "buyer",
+  "facts": {
+   "service": {
+    "value": "managed_support"
+   },
+   "headcount": {
+    "value": 31
+   },
+   "timeline": {
+    "value": "later"
+   },
+   "role": {
+    "value": "decision_maker"
+   },
+   "country": {
+    "value": "GB"
+   }
+  }
+ },
+ "T132": {
+  "message": "HELLO DEAR SIR/MADAM!!! THIS IS NOT SPAM!!! URGENT!!! MY BUSINESS IN LIMERICK IS LOCKED!!! On all computers is a red page, it says pay BITCOIN or never see your files again!!! I WILL NOT PAY!!! I am the owner, we are 22 people and nobody can work!!! PLEASE HELP US to get the files back and to CLOSE THE DOOR so these criminals can not come again!!! I give 600 EURO EVERY MONTH, 100% GUARANTEED, to the company who protects us!!! START TODAY!!! ANSWER FAST!!!",
+  "kind": "buyer",
+  "facts": {
+   "service": {
+    "value": "security"
+   },
+   "headcount": {
+    "value": 22
+   },
+   "monthly_budget": {
+    "value": 600,
+    "currency": "EUR",
+    "period": "month"
+   },
+   "timeline": {
+    "value": "within_month"
+   },
+   "role": {
+    "value": "decision_maker"
+   },
+   "country": {
+    "value": "IE"
+   }
+  }
+ },
+ "T134": {
+  "message": "If you still have last year's message from us, ignore the £1,400 in it. The director has looked at it again and I quote: \"Tell them 1,850 a month and not a penny more.\" Pounds, that is. What it's for: all our drawings sit on a computer under a colleague's desk. When that colleague goes on holiday and switches it off, nobody can open anything, and the nine who work from home on Thursdays can't get at them on a good day either. We'd like the whole lot to live online somewhere, so that it no longer matters whose desk it is. We're in Belfast. I'm the office manager: I gather the offers, the director picks one. The plan is to start ten weeks from now.",
+  "kind": "buyer",
+  "facts": {
+   "service": {
+    "value": "cloud_migration"
+   },
+   "monthly_budget": {
+    "value": 1850,
+    "currency": "GBP",
+    "period": "month"
+   },
+   "timeline": {
+    "value": "within_quarter"
+   },
+   "role": {
+    "value": "influencer"
+   },
+   "country": {
+    "value": "GB"
+   }
+  }
+ },
+ "T136": {
+  "message": "Let me save us both some time. We don't need a helpdesk, we have one. We don't need our wifi looked at, our email moved or our security checked, that was all done last year by people we like. What we do need, they can't do: a small program that takes the lab results we get as attachments and files them under the right animal. We're a veterinary group in Kilkenny, 45 of us in all, 19 at one surgery and 26 at the other, and those results are still typed in by hand. There is €9,000 a year for building the thing and keeping it alive. It can't start until our new practice system is in, which is seven months off. I manage operations and am asking around before the owners decide. Do you write software at all?",
+  "kind": "buyer",
+  "facts": {
+   "service": {
+    "value": "adjacent"
+   },
+   "headcount": {
+    "value": 45
+   },
+   "monthly_budget": {
+    "value": 9000,
+    "currency": "EUR",
+    "period": "year"
+   },
+   "timeline": {
+    "value": "later"
+   },
+   "role": {
+    "value": "influencer"
+   },
+   "country": {
+    "value": "IE"
+   }
+  }
+ },
+ "T138": {
+  "message": "I've been set homework, and not the school kind. I'm the office manager of a charity in Exeter, and our trustees, who will make the final choice, want a report from me called \"How safe are we?\". I can't answer that, so I'm looking for somebody independent who can: go through our systems, find the holes, and tell us which data protection rules we're quietly breaking. There are 58 of us on the payroll. The money is a grant from a foundation in Boston, hence dollars: $15,000 per year. Nobody may touch anything until our accounts are closed, so the work would begin five weeks from now. Shall I send you the trustees' questions, or would you rather talk first?",
+  "kind": "buyer",
+  "facts": {
+   "service": {
+    "value": "security"
+   },
+   "headcount": {
+    "value": 58
+   },
+   "monthly_budget": {
+    "value": 15000,
+    "currency": "USD",
+    "period": "year"
+   },
+   "timeline": {
+    "value": "within_quarter"
+   },
+   "role": {
+    "value": "influencer"
+   },
+   "country": {
+    "value": "GB"
+   }
+  }
+ }
+}

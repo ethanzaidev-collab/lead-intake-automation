@@ -46,7 +46,7 @@ Reply with one JSON object and nothing else:
 - "headcount": number of people in the organisation, as an integer. For a range, the lower number.
 - "monthly_budget": {"value": <number>, "currency": "GBP" | "EUR" | "USD", "period": "month" | "year", "quote": ..., "source": ...}. The amount exactly as stated, without converting it.
 - "timeline": when they want to start. "within_month", "within_quarter" (up to three months) or "later"
-- "role": the sender's part in the decision. "decision_maker" (owner, director, partner, head of the organisation, or says they decide), "influencer" (IT, office or operations manager, or says they are collecting options) or "other"
+- "role": the sender's part in the decision. "decision_maker" (owner, director, partner, head of the organisation, or says they decide), "influencer" (prepares the decision for someone else: an IT, office, finance or operations manager, or anyone who says they collect offers or present them to the people who decide) or "other" (neither of these)
 - "country": two-letter code of the country the organisation is in
 
 Every fact needs "quote", copied character for character from "message" or "website_text" and no longer than one sentence, and "source", which says which of the two it came from. When both state a fact, use the message."""
@@ -183,26 +183,30 @@ _TENS = dict(zip("twenty thirty forty fifty sixty seventy eighty ninety".split()
 
 
 def numbers_in(text: str) -> set[float]:
-    """Every number a quote states, in digits or in English words up to 999."""
+    """Every number a quote states, in digits or in English words below a million."""
     found: set[float] = set()
     for digits, scale in _NUMBER.findall(text):
         value = float(re.sub(r"[ ,.](?=\d{3})", "", digits))
         found.add(value * {"k": 1e3, "t": 1e3, "m": 1e6}.get(scale[:1].lower(), 1))
     total: int | None = None
+    thousands, previous = 0, ""
     for word in [*re.findall(r"[a-z]+", text.lower()), ""]:
         if word in _UNITS:
             total = (total or 0) + _UNITS.index(word)
         elif word in _TENS:
             total = (total or 0) + _TENS[word]
         elif word == "hundred":
-            total = (total or 1) * 100
+            total = min((total or 1) * 100, 10**9)  # "hundred hundred hundred ..." must not grow without end
         elif word == "dozen":
             total = (total or 1) * 12
+        elif word == "thousand" and (total is not None or previous == "a"):  # "5 thousand" was read above
+            thousands, total = (total or 1) * 1000, 0
         elif word == "and" and total is not None:
             continue
         elif total is not None:
-            found.add(float(total))
-            total = None
+            found.add(float(thousands + total))
+            thousands, total = 0, None
+        previous = word
     return found
 
 

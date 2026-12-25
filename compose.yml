@@ -21,6 +21,11 @@ x-n8n-database: &n8n-database
   N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
   N8N_TEMPLATES_ENABLED: "false"
   N8N_PERSONALIZATION_ENABLED: "false"
+  # Nothing here uses these, and some answer without a sign-in: with the defaults, anyone who can reach n8n may
+  # register an OAuth client with it, even while MCP access is switched off.
+  N8N_DISABLED_MODULES: mcp,mcp-discovery,mcp-servers,mcp-registry,mcp-guard,oauth-server,oauth-jwe,community-packages,agents,agent-evals,skills,knowledge,instance-ai,workflow-builder,quick-connect
+  N8N_PUBLIC_API_SWAGGERUI_DISABLED: "true"
+  N8N_COMMUNITY_PACKAGES_ENABLED: "false"
 
 services:
   postgres:
@@ -62,6 +67,7 @@ services:
       N8N_EDITOR_BASE_URL: http://localhost:8220
       N8N_WEBHOOK_URL: http://localhost:8220
       N8N_SECURE_COOKIE: "false"             # plain http on localhost
+      N8N_PAYLOAD_SIZE_MAX: "1"              # MB. A form is far smaller, and the webhook reads the body before it checks who sent it
       GENERIC_TIMEZONE: UTC
       N8N_INSTANCE_OWNER_MANAGED_BY_ENV: "true"
       N8N_INSTANCE_OWNER_EMAIL: ${N8N_OWNER_EMAIL}
