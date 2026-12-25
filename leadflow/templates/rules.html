@@ -19,6 +19,7 @@
 {% elif not result.leads %}<p class="empty">There are no scored leads yet to try the rules on.</p>
 {% else %}
 <p class="tally"><b>{{ result.moved|length }}</b> of {{ result.leads }} leads would get another tier.</p>
+<p class="hint">This compares the rules with each other. A tier that a person has set stays as it is.</p>
 <div class="two">
 <div>
 <svg class="spread" viewBox="-10 0 630 330" role="img" aria-label="How many leads have which score, now and with your changes. The same figures are in the table.">

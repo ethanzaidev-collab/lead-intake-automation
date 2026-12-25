@@ -323,6 +323,10 @@ def main() -> int:
     page = visitor.call(address)[1]
     visitor.form(address, time=re.findall(r'name="time" value="([^"]+)"', page)[0])
     check("the other one had booked again", bool(wait("entry", lambda: entries(booker["name"]))))
+    again = submit(**(booker | {"message": "One more thing: we want managed IT support for our second office too. There are 52 of us, I'm the owner and we need this as soon as possible."}))
+    later = html.unescape(re.search(r'http://localhost:8221/book/[\w.-]+', visitor.last)[0])
+    wait("the second message is handled", lambda: [d["state"] for d in lead(booker["email"])["drafts"]][1:] == ["pending"])
+    check("after a second message the first link still shows the call, the second does not", "Your call is booked" in visitor.call(address)[1] and later != address and "Your call" not in again + visitor.call(later)[1])
     done = compose("exec", "-T", "app", "python", "-m", "leadflow.forget", booker["email"])
     check("the call leaves the calendar too, and the link knows nothing any more", "1 calendar item(s)" in done and not entries(booker["name"]) and "Your call" not in visitor.call(address)[1], done)
     check("n8n deletes its copies of the forms within two minutes", bool(wait("no trace", lambda: not in_n8n(RUN), 120)))

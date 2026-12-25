@@ -47,6 +47,10 @@ class Unreachable(Exception):
     """The site did not give us a readable page."""
 
 
+class NoAnswer(Unreachable):
+    """There is no such domain, or nobody answers there."""
+
+
 @dataclass(frozen=True)
 class Page:
     status: str  # ok | no_website | blocked | unreachable
@@ -75,7 +79,7 @@ def resolve(host: str) -> list[str]:
     try:
         return sorted({info[4][0] for info in socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)})
     except (socket.gaierror, UnicodeError) as exc:
-        raise Unreachable("the domain does not resolve") from exc
+        raise NoAnswer("the domain does not resolve") from exc
 
 
 def check_url(url: str) -> tuple[str, str, str]:
@@ -163,7 +167,13 @@ class SiteReader:
         if not host:
             return Page("no_website", detail="No website given")
         try:
-            title, text = page_text(self._fetch(f"https://{host}/"))
+            try:
+                html = self._fetch(f"https://{host}/")
+            except NoAnswer:
+                if self.mode != "live":
+                    raise
+                html = self._fetch(f"https://www.{host}/")  # "www." was taken off to compare addresses, and some sites need it
+            title, text = page_text(html)
         except Blocked as exc:
             return Page("blocked", host, detail=str(exc))
         except Unreachable as exc:
@@ -196,7 +206,7 @@ class SiteReader:
         try:
             return self.client.send(self.client.build_request("GET", url, headers=headers, extensions=extensions), stream=True)
         except httpx.HTTPError as exc:
-            raise Unreachable("the site did not answer") from exc
+            raise NoAnswer("the site did not answer") from exc
 
     def _robots_allow(self, target: str, extensions: dict, host: str, path: str, deadline: float) -> bool:
         response = self._get(target + "/robots.txt", host, extensions)

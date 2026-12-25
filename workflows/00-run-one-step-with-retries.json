@@ -40,7 +40,7 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ version: $('Step requested').first().json.version }) }}",
         "options": {
-          "timeout": 100000,
+          "timeout": 200000,
           "response": {
             "response": {
               "neverError": true,

@@ -49,13 +49,14 @@ def _look(cur, lead_id: str, version: int, now: datetime, lock: bool = False) ->
     """What the holder of this link may do right now."""
     cur.execute("select * from leads where id=%s" + (" for update" if lock else ""), (lead_id,))
     lead = cur.fetchone()
-    if lead is None or lead["version"] != version:
+    if lead is None:
         return THANKS
     cur.execute("select * from bookings where lead_id=%s and state='booked' and ends_at > %s", (lead_id, now))
     if call := cur.fetchone():
-        # A call from an earlier enquiry stays private: anyone can type someone else's address into the form.
+        # The link it was booked with keeps working after a further message. A newer link says nothing about the call:
+        # anyone can type someone else's address into the form.
         return {"view": "booked", "lead": lead, "call": call} if call["version"] == version else THANKS
-    if now > lead["received_at"] + VALID_FOR:
+    if lead["version"] != version or now > lead["received_at"] + VALID_FOR:
         return THANKS
     undecided = lead["status"] == "received" or (lead["tier"] == "hot" and lead["answer_target"] is None)
     if undecided:
@@ -142,10 +143,12 @@ def book(p: Pipeline, lead_id: str, version: int, start: datetime, now: datetime
                 "insert into bookings (id, lead_id, version, person, starts_at, ends_at) values (%s,%s,%s,%s,%s,%s)",
                 (uuid.uuid4(), lead_id, version, person.id, call["starts_at"], call["ends_at"]),
             )
-            cur.execute("update drafts set state='parked' where lead_id=%s and version=%s and state='pending'", (lead_id, version))
-            parked = cur.rowcount > 0
-            cur.execute("update leads set status='call_booked', answered_at=coalesce(answered_at, %s), updated_at=now() where id=%s", (now, lead_id))
-            p.settled(cur, lead_id, now)
+            parked = False
+            if lead["version"] == version:  # else the call belongs to an earlier message, and the later one still needs its answer
+                cur.execute("update drafts set state='parked' where lead_id=%s and version=%s and state='pending'", (lead_id, version))
+                parked = cur.rowcount > 0
+                cur.execute("update leads set status='call_booked', answered_at=coalesce(answered_at, %s), updated_at=now() where id=%s", (now, lead_id))
+                p.settled(cur, lead_id, now)
             said = "Call moved" if old else "Call booked"
             audit(cur, lead_id, version, "call_moved" if old else "call_booked", {"with": person.name, "when": when(p, call)})
             lines = [when(p, call) + f" ({p.team.zone})", "The drafted reply has been put aside." if parked else ""]
@@ -162,15 +165,21 @@ def cancel(p: Pipeline, lead_id: str, version: int, now: datetime) -> dict | Non
             return None
         lead, call = seen["lead"], seen["call"]
         cur.execute("update bookings set state='cancelled' where id=%s", (call["id"],))
-        cur.execute("update drafts set state='pending' where lead_id=%s and version=%s and state='parked'", (lead_id, version))
-        cur.execute("select state from drafts where lead_id=%s and version=%s", (lead_id, version))
-        draft = (cur.fetchone() or {}).get("state")
-        status = {None: "judged", "pending": "awaiting_approval", "sent": "contacted", "declined": "declined"}.get(draft, "approved")
-        cur.execute("update leads set status=%s, updated_at=now() where id=%s", (status, lead_id))
-        if draft in (None, "pending"):
-            p.start_clock(cur, lead, p.team.people.get(lead["owner"], p.team.lead), now)
+        back = lead["version"] == version and _back_to_waiting(p, cur, lead, now)
         audit(cur, lead_id, version, "call_cancelled", {"was": when(p, call)})
-        return p.tell(cur, lead, f"Call cancelled by {p.who(lead)}", [f"It was planned for {when(p, call)}.", "The drafted reply is waiting for approval again." if draft == "pending" else ""])
+        return p.tell(cur, lead, f"Call cancelled by {p.who(lead)}", [f"It was planned for {when(p, call)}.", "The drafted reply is waiting for approval again." if back else ""])
+
+
+def _back_to_waiting(p: Pipeline, cur, lead: dict, now: datetime) -> bool:
+    """Without the call the enquiry needs an answer again. Was there a draft that is now waiting for approval?"""
+    cur.execute("update drafts set state='pending' where lead_id=%s and version=%s and state='parked'", (lead["id"], lead["version"]))
+    cur.execute("select state from drafts where lead_id=%s and version=%s", (lead["id"], lead["version"]))
+    draft = (cur.fetchone() or {}).get("state")
+    status = {None: "judged", "pending": "awaiting_approval", "sent": "contacted", "declined": "declined"}.get(draft, "approved")
+    cur.execute("update leads set status=%s, updated_at=now() where id=%s", (status, lead["id"]))
+    if draft in (None, "pending"):
+        p.start_clock(cur, lead, p.team.people.get(lead["owner"], p.team.lead), now)
+    return draft == "pending"
 
 
 def ics(p: Pipeline, call: dict, person) -> str:

@@ -58,6 +58,11 @@ FOLLOW_UP = ["calendar", "announce"]
 CHOICES: dict[str, tuple[str, ...]] = {"needs_review": ("hot", "warm", "cold"), "closed": ("hot", "warm"), "nurture": ("hot",)}
 
 
+def lease_of(step: str) -> int:
+    """How many seconds a step may take before someone else may start it. A draft can need four requests to the model."""
+    return 240 if step == "draft" else LEASE_SECONDS
+
+
 def reply_digest(to: str, subject: str, body: str) -> str:
     return hashlib.sha256("\x1f".join((to, subject, body)).encode()).hexdigest()
 
@@ -122,7 +127,7 @@ class Pipeline:
                    values (%s,%s,%s,'running',%s, now() + make_interval(secs => %s))
                    on conflict (lead_id, version, step) do update
                    set state='running', attempts=excluded.attempts, lease_until=excluded.lease_until, updated_at=now()""",
-                (lead_id, version, step, attempt, LEASE_SECONDS),
+                (lead_id, version, step, attempt, lease_of(step)),
             )
             return {"lead": lead, "attempt": attempt}
 
@@ -233,24 +238,36 @@ class Pipeline:
     def _draft(self, lead: dict) -> dict:
         if self._draft_row(lead):  # a crash came between writing the draft and recording the step
             return {"lead": {"status": "awaiting_approval"}, "audit": {"note": "had already been written"}}
-        owner = self.owner(lead)
-        written = drafting.write(self.llm, lead["scorecard"]["facts"], lead["message"], self._reply_language(lead))
-        body = drafting.letter(written, lead["name"], owner.first_name, booking.link(self.settings, lead["id"], lead["version"]))
+        with self.db.tx() as cur:
+            has_call = not self._invitation(cur, lead)
+        written = drafting.write(self.llm, lead["scorecard"]["facts"], lead["message"], self._reply_language(lead), has_call)
         with self.db.tx() as cur:
             cur.execute("select owner from leads where id=%s for update", (lead["id"],))
-            now_owner = self.team.people.get((cur.fetchone() or {}).get("owner") or "", owner)
-            cur.execute("select 1 from bookings where lead_id=%s and version=%s and state='booked'", (lead["id"], lead["version"]))
-            booked = cur.fetchone() is not None  # quicker than the draft: it is kept in case they cancel
+            owner = self.owner(cur.fetchone() or lead)
+            call = self.call_of(cur, lead["id"])
+            booked = call is not None and call["version"] == lead["version"]  # quicker than the draft: it is kept in case they cancel
+            body = drafting.letter(written, lead["name"], owner.first_name, self._invitation(cur, lead))
             cur.execute(
                 """insert into drafts (id, lead_id, version, subject, body, written_by, language, english, state)
                    values (%s,%s,%s,%s,%s,%s,%s,%s,%s) on conflict (lead_id, version) do nothing""",
-                (uuid.uuid4(), lead["id"], lead["version"], written.subject, drafting.resign(body, owner.first_name, now_owner.first_name), written.written_by,
+                (uuid.uuid4(), lead["id"], lead["version"], written.subject, body, written.written_by,
                  written.language, written.english, "parked" if booked else "pending"),
             )
         return {
             "lead": {"status": "awaiting_approval"}, "usage": written.usage,
             "audit": {"written_by": written.written_by, "language": written.language, "not_used_because": written.problems},
         }
+
+    @staticmethod
+    def call_of(cur, lead_id) -> dict | None:
+        """The call this person has booked, with whichever of their messages."""
+        cur.execute("select * from bookings where lead_id=%s and state='booked' and ends_at > now()", (lead_id,))
+        return cur.fetchone()
+
+    def _invitation(self, cur, lead: dict) -> str:
+        """The link for choosing a time. None for someone whose call from an earlier message is still ahead."""
+        call = self.call_of(cur, lead["id"])
+        return "" if call and call["version"] != lead["version"] else booking.link(self.settings, lead["id"], lead["version"])
 
     def _reply_language(self, lead: dict) -> str:
         language = str(lead["scorecard"].get("language") or "en").lower()[:2]
@@ -267,6 +284,8 @@ class Pipeline:
         lines += lead["scorecard"]["reasons"]
         if lead["answer_by"]:
             lines.append(f"With {self.owner(lead).name}. Please answer by {self.clock(lead['answer_by'])}.")
+        if call := self._next_call(lead):
+            lines.append(f"There is already a call booked, on {self.clock(datetime.fromisoformat(call))}.")
         if lead["suspicious"]:
             lines.append("Check with care: the text contains instructions aimed at this system. They were ignored.")
         lines.append(f"Draft reply, waiting for approval:\n{draft['subject']}\n\n{draft['body']}")
@@ -346,25 +365,28 @@ class Pipeline:
             cur.execute("update bookings set calendar=%s where id=%s", (state, booking_id))
 
     def _announce(self, lead: dict) -> dict:
-        """Tell the CRM who looks after the lead and when the call is, then post what sales has not heard yet."""
-        if lead["crm_id"]:
-            self.crm.update(lead["email"], self.owner(lead).crm_owner_id, self._next_call(lead))
+        """Post what sales has not heard yet, then tell the CRM who looks after the lead and when the call is.
+
+        In this order, because a reminder is worthless if it waits until the CRM is back.
+        """
         posted = 0
         while True:
             with self.db.tx() as cur:  # the row stays locked while the message is on its way, so nobody else posts it
                 cur.execute("select * from notices where lead_id=%s and not done order by id limit 1 for update skip locked", (lead["id"],))
                 notice = cur.fetchone()
                 if notice is None:
-                    return {"audit": {"messages": posted}}
+                    break
                 ts = self.chat.post(self.settings.chat_channel, notice["title"], notice["title"], notice["lines"], ("Open the lead", self.page_of(lead["id"])))
                 cur.execute("insert into posts (lead_id, channel, ts) values (%s,%s,%s) on conflict do nothing", (lead["id"], self.settings.chat_channel, ts))
                 cur.execute("update notices set done=true where id=%s", (notice["id"],))
                 posted += 1
+        if lead["crm_id"]:
+            self.crm.update(lead["email"], self.owner(lead).crm_owner_id, self._next_call(lead))
+        return {"audit": {"messages": posted}}
 
     def _next_call(self, lead: dict) -> str:
         with self.db.tx() as cur:
-            cur.execute("select starts_at from bookings where lead_id=%s and state='booked' and ends_at > now()", (lead["id"],))
-            call = cur.fetchone()
+            call = self.call_of(cur, lead["id"])
         return call["starts_at"].astimezone(UTC).isoformat(timespec="seconds") if call else ""
 
     def tell(self, cur, lead: dict, title: str, lines: Iterable[str]) -> dict:
@@ -415,9 +437,11 @@ class Pipeline:
         cur.execute("insert into assignments (lead_id, version, person, detail) values (%s,%s,%s,%s)", (lead["id"], lead["version"], choice.person.id, Jsonb({"why": choice.why, "others": choice.others})))
         cur.execute("update leads set owner=%s where id=%s", (choice.person.id, lead["id"]))
         if lead["owner"] and lead["owner"] != choice.person.id:
-            cur.execute("select id, body from drafts where lead_id=%s and version=%s and state in ('pending', 'parked')", (lead["id"], lead["version"]))
+            names = self.owner(lead).first_name, choice.person.first_name
+            cur.execute("select id, body, previous from drafts where lead_id=%s and version=%s and state in ('pending', 'parked')", (lead["id"], lead["version"]))
             for draft in cur.fetchall():
-                cur.execute("update drafts set body=%s where id=%s", (drafting.resign(draft["body"], self.owner(lead).first_name, choice.person.first_name), draft["id"]))
+                before = draft["previous"] and draft["previous"] | {"body": drafting.resign(draft["previous"]["body"], *names)}
+                cur.execute("update drafts set body=%s, previous=%s where id=%s", (drafting.resign(draft["body"], *names), before and Jsonb(before), draft["id"]))
         return choice
 
     def start_clock(self, cur, lead: dict, person: Person, now: datetime, first: bool = False) -> datetime:
@@ -449,7 +473,7 @@ class Pipeline:
                     cur.execute("update leads set deadline_stage=1 where id=%s", (lead["id"],))
                     audit(cur, lead["id"], lead["version"], "reminded", {"who": owner.name, "answer_by": self.clock(lead["answer_by"])})
                     jobs.append(self.tell(cur, lead, f"Reminder for {owner.first_name}: {who}", [f"This lead is waiting for {what}. Time is up on {self.clock(lead['answer_by'])}."]))
-                elif lead["deadline_stage"] < 2:
+                elif lead["deadline_stage"] < 2 and owner is not self.team.lead:  # there is nobody after the team lead
                     cur.execute("select person from assignments where lead_id=%s and version=%s", (lead["id"], lead["version"]))
                     choice = self._give(cur, lead, now, not_to={r["person"] for r in cur.fetchall()} | {owner.id})
                     answer_by = self.start_clock(cur, lead, choice.person, now)
@@ -459,7 +483,7 @@ class Pipeline:
                 else:
                     cur.execute("update leads set deadline_stage=3 where id=%s", (lead["id"],))
                     audit(cur, lead["id"], lead["version"], "team_lead_told", {"who": self.team.lead.name})
-                    jobs.append(self.tell(cur, lead, f"{self.team.lead.first_name}, please help: {who}", [f"This lead has been handed over once and is still waiting for {what}."]))
+                    jobs.append(self.tell(cur, lead, f"{self.team.lead.first_name}, please help: {who}", [f"This lead {'has been handed over once and' if lead['deadline_stage'] == 2 else 'is with you and'} is still waiting for {what}."]))
         return jobs
 
     def reassign(self, lead_id: str, version: int, to: str, user: str) -> dict | None:
@@ -534,7 +558,7 @@ class Pipeline:
             cur.execute("select owner from leads where id=%s and version=%s for update", (lead["id"], lead["version"]))
             if (now := cur.fetchone()) is None:
                 return None
-            text = drafting.letter(done, lead["name"], self.owner(now).first_name, booking.link(self.settings, lead["id"], lead["version"]))
+            text = drafting.letter(done, lead["name"], self.owner(now).first_name, self._invitation(cur, lead))
             cur.execute(
                 "update drafts set previous=%s, subject=%s, body=%s, english=%s, written_by=%s where id=%s and state='pending'",
                 (Jsonb({"subject": subject, "body": body.replace("\r\n", "\n"), "english": draft["english"]}), done.subject, text, done.english, done.written_by, draft_id),
@@ -616,24 +640,38 @@ class Pipeline:
         The outside goes first. If one of them does not answer, this raises, the lead stays, and the same call can
         simply be made again.
         """
-        address = normalise_email(email)
-        with self.db.tx() as cur:
-            cur.execute("select id, email from leads where dedupe_key=%s", (dedupe_key(address) if address else "",))
-            lead = cur.fetchone()
-            cur.execute("select channel, ts from posts where lead_id=%s", (lead["id"] if lead else None,))
-            posts = cur.fetchall()
-            cur.execute("select id, person from bookings where lead_id=%s and calendar in ('maybe', 'in')", (lead["id"] if lead else None,))
-            calls = cur.fetchall()
-        if lead is None:
-            return {"found": False}
-        in_crm = self.crm.forget(lead["email"])
-        messages = sum(self.chat.delete(p["channel"], p["ts"]) for p in posts)
-        for call in calls:
-            self.calendar.delete(self.team.people.get(call["person"], self.team.lead).email, call["id"].hex)
-        with self.db.tx() as cur:
-            cur.execute("delete from leads where id=%s", (lead["id"],))
-            cur.execute("insert into deletions (reason, leads) values ('request', 1)")
-        return {"found": True, "crm_record": in_crm, "chat_messages": messages, "calendar_entries": len(calls)}
+        address, seen = normalise_email(email), {"crm_record": False, "chat_messages": 0, "calendar_entries": 0}
+        for _ in range(5):
+            with self.db.tx() as cur:
+                cur.execute("select id, email, updated_at from leads where dedupe_key=%s", (dedupe_key(address) if address else "",))
+                if (lead := cur.fetchone()) is None:
+                    return {"found": False}
+                self._nobody_at_work(cur, lead["id"])
+                cur.execute("select channel, ts from posts where lead_id=%s", (lead["id"],))
+                posts = cur.fetchall()
+                cur.execute("select id, person from bookings where lead_id=%s and calendar in ('maybe', 'in')", (lead["id"],))
+                calls = cur.fetchall()
+            seen["crm_record"] |= self.crm.forget(lead["email"])
+            seen["chat_messages"] += sum(self.chat.delete(p["channel"], p["ts"]) for p in posts)
+            for call in calls:
+                self.calendar.delete(self.team.people.get(call["person"], self.team.lead).email, call["id"].hex)
+            seen["calendar_entries"] = max(seen["calendar_entries"], len(calls))
+            with self.db.tx() as cur:
+                cur.execute("select updated_at from leads where id=%s for update", (lead["id"],))
+                now = cur.fetchone()
+                self._nobody_at_work(cur, lead["id"])
+                if now and now["updated_at"] == lead["updated_at"]:  # else something was written meanwhile, here or outside
+                    cur.execute("delete from leads where id=%s", (lead["id"],))
+                    cur.execute("insert into deletions (reason, leads) values ('request', 1)")
+                    return {"found": True, **seen}
+        raise Retryable("The lead keeps changing")
+
+    @staticmethod
+    def _nobody_at_work(cur, lead_id) -> None:
+        """A step that is running could write to the CRM or the chat tool right after they were cleaned."""
+        cur.execute("select 1 from steps where lead_id=%s and state='running' and lease_until > now()", (lead_id,))
+        if cur.fetchone():
+            raise Retryable("The lead is being worked on right now")
 
     def expire(self) -> int:
         """Delete leads nobody has touched for the retention period. Contacts in the CRM follow the CRM's own rules."""

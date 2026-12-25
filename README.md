@@ -110,7 +110,7 @@ n8n decides what happens next and waits between attempts. The lead desk (`leadfl
 
 **By when.** A hot lead should have an answer within 60 minutes of the owner's working time, an unclear one a decision within 240. After two thirds of that the owner is reminded in the chat, at the end the lead goes to a colleague with a new deadline, and if that passes too, the team lead is asked for help. The board shows how quickly hot leads got an answer and how many in time.
 
-**Booking a call.** The form leads to a page with a signed link. As soon as the lead is judged hot, a few seconds in offline mode, the page offers free times from the owner's calendar. Everyone else sees a plain thank-you, and nobody is told a score. The database makes double bookings impossible. The booked call is final at that moment; the calendar entry, the CRM and the message to sales follow, with retries. The drafted reply is put aside, and comes back if the visitor cancels. The visitor gets no email: the page is the confirmation, with a file for their own calendar.
+**Booking a call.** The form leads to a page with a signed link. As soon as the lead is judged hot, a few seconds in offline mode, the page offers free times from the owner's calendar. Everyone else sees a plain thank-you, and nobody is told a score. The database makes double bookings impossible. The booked call is final at that moment; the calendar entry, the CRM and the message to sales follow, with retries. The drafted reply is put aside, and comes back if the visitor cancels. If someone with a booked call writes again, the new reply refers to that call. The visitor gets no email: the page is the confirmation, with a file for their own calendar.
 
 **Trying rules.** On the rules page anyone can change points and limits and see which of the last 500 leads would end up in another tier, and why. Nothing is asked of the model again, because the facts are stored. Only the team lead can publish. Each version is kept, and each lead remembers which one judged it.
 
@@ -133,13 +133,13 @@ Only when a key is set. Up to three requests per lead, or six if every answer ha
 - **To draft a reply, hot leads only:** the cleaned message and the checked facts, without the budget. For a rewrite also the current text and what the colleague asked for.
 - **To translate a reply back:** the reply without greeting and signature.
 
-Not sent: the sender's name, email address and phone number from the form fields. A name written in the message itself is sent. With OpenAI, requests are made with `store: false`. What a provider keeps for abuse monitoring is up to its own terms.
+Not sent: the sender's name, email address and phone number from the form fields. A name written in the message itself is sent, and so is one that a colleague types into the middle of a reply before asking for a rewrite. With OpenAI, requests are made with `store: false`. What a provider keeps for abuse monitoring is up to its own terms.
 
 ## Personal data
 
 - **Where it is:** in the lead desk's database, the CRM, the calendar (name and company), the chat messages and the mail server. n8n only passes lead ids around. The one workflow that sees the form keeps no record of its runs, and what n8n stores meanwhile is removed within about a minute; the end-to-end script searches n8n's database to confirm it. A run cut off by a crash is kept for up to three days.
-- **How long:** leads untouched for 365 days are deleted from the lead desk (`RETENTION_DAYS`). The CRM follows its own rules.
-- **Deleting one person:** `docker compose exec app python -m leadflow.forget sam@firm.example` removes the CRM contact, the calendar entries, the chat messages about the lead and the lead with its history. Sent emails stay in your mail server.
+- **How long:** leads untouched for 365 days are deleted from the lead desk (`RETENTION_DAYS`). CRM, chat, calendar and mail server follow their own rules.
+- **Deleting one person:** `docker compose exec app python -m leadflow.forget sam@firm.example` removes the CRM contact, the calendar entries, the chat messages about the lead and the lead with its history. If the lead is being worked on at that moment, the command says so and nothing is deleted yet. Sent emails stay in your mail server.
 
 ## Reading real websites
 
@@ -156,7 +156,7 @@ The database tests need an empty PostgreSQL in `LEADFLOW_TEST_DSN` and are skipp
 
 Besides ordinary tests there is a review by enumeration in `tests/test_fuzz.py`: random sequences of 70 operations with failures, kills, booked calls and passing days in between, every route with every role, every form field with every hostile text on every page and in every outgoing message, 4,000 mangled model replies, every special-purpose address range, and about 60 ways to write something forbidden into a draft. `FUZZ_SEEDS=600` runs more sequences than the usual 40.
 
-What that review found, all fixed:
+What that and reading the code again found, all fixed:
 
 - A reply cut off while it was being sent stayed "being sent" for good, and nobody was told.
 - A chat message that could not be posted stayed in the failure queue even after someone had decided on the draft.
@@ -165,6 +165,12 @@ What that review found, all fixed:
 - Saving a lead in the CRM a second time erased the time of the booked call there.
 - An unexpected answer from the calendar gave the visitor an error page.
 - An impatient second click on a time told the visitor that someone else had been quicker.
+- After a second message, the link to a booked call no longer worked, and the new reply offered a call to someone who had one.
+- A reminder waited for the CRM: while that was down, sales did not hear about deadlines.
+- A lead with the team lead was handed over from the team lead to the team lead.
+- Someone removed from `config/team.yml` stayed signed in for up to twelve hours.
+- A rewrite passed the lead's name on to the model if a colleague had typed another greeting.
+- Deleting a person could miss what a step wrote to the CRM or the calendar at the same moment.
 - An old range of private IPv6 addresses counted as public.
 - A quote like "two thousand a month" was not understood as a number, and "hundred hundred hundred…" crashed the check.
 - n8n 3.7.6 lets anyone register an OAuth client without signing in, even while MCP access is off. The modules this project does not use are now switched off.
@@ -186,7 +192,7 @@ What that review found, all fixed:
 - Deadlines assume that people work the hours in `config/team.yml`. A day off that is not entered there counts as working time.
 - If the chat tool accepts a message but its answer is lost, the retry posts the message a second time, and only the second one is found when the lead is deleted.
 - Currency conversion for the budget uses fixed rates from `config/icp.yml`.
-- Everyone in the team signs in with their own name but the same password, so the name on an approval is only as reliable as your colleagues. Five wrong passwords block an address for five minutes; the counter lives in memory and does not work across several instances.
+- Everyone in the team signs in with their own name but the same password, so the name on an approval is only as reliable as your colleagues. Five wrong passwords block an address for five minutes. The counter lives in memory, does not work across several instances, and behind a proxy counts everyone as one address.
 
 ## License
 

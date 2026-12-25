@@ -37,7 +37,7 @@ def test_every_request_goes_to_the_lead_desk_with_a_timeout_and_its_token():
     assert len(requests) == 6
     for name, n in requests:
         assert re.match(r"=?http://app:8000/v1/", n["parameters"]["url"]), name
-        assert n["parameters"]["options"]["timeout"] <= 100_000 and n["onError"] == "continueRegularOutput"
+        assert n["parameters"]["options"]["timeout"] <= 200_000 and n["onError"] == "continueRegularOutput"
         assert n["credentials"]["httpHeaderAuth"]["name"] == "Lead desk service"
 
 

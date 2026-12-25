@@ -87,7 +87,7 @@ def test_broken_sites_are_reported_not_raised():
         "huge.example": httpx.Response(200, html="x" * (MAX_BYTES + 1)), "dead.example": httpx.ConnectTimeout("slow"), "loop.example": httpx.Response(302, headers={"location": "https://loop.example/"}),
         "nowhere.example": httpx.Response(302),
     }
-    web = Web(cases)
+    web = Web(cases | {"www.dead.example": httpx.ConnectTimeout("slow")})
     for host in cases:
         assert web.reader().read(host).status == "unreachable", host
     assert sum(r.headers["host"] == "loop.example" for r in web.requests) == MAX_REDIRECTS + 1

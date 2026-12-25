@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import threading
 import time
 import uuid
 from datetime import UTC, date, datetime
@@ -89,20 +90,23 @@ class Throttle:
     """Slows down password guessing. Counts per address, in the memory of this process."""
 
     def __init__(self, limit: int = 5, seconds: int = 300) -> None:
-        self.limit, self.seconds, self.failures = limit, seconds, {}
+        self.limit, self.seconds, self.failures, self.lock = limit, seconds, {}, threading.Lock()
 
     def blocked(self, who: str) -> bool:
-        recent = [t for t in self.failures.get(who, []) if t > time.monotonic() - self.seconds]
-        self.failures = {k: v for k, v in self.failures.items() if k != who and v[-1] > time.monotonic() - self.seconds}
-        if recent:
-            self.failures[who] = recent
-        return len(recent) >= self.limit
+        with self.lock:
+            recent = [t for t in self.failures.get(who, []) if t > time.monotonic() - self.seconds]
+            self.failures = {k: v for k, v in self.failures.items() if k != who and v[-1] > time.monotonic() - self.seconds}
+            if recent:
+                self.failures[who] = recent
+            return len(recent) >= self.limit
 
     def failed(self, who: str) -> None:
-        self.failures.setdefault(who, []).append(time.monotonic())
+        with self.lock:
+            self.failures.setdefault(who, []).append(time.monotonic())
 
     def passed(self, who: str) -> None:
-        self.failures.pop(who, None)
+        with self.lock:
+            self.failures.pop(who, None)
 
 
 def money(amount) -> str:
@@ -115,8 +119,20 @@ def money(amount) -> str:
 templates.env.filters.update(money=money, ago=ago, event=event_label, step=lambda s: STEPS.get(s, s), status=lambda s: STATUS.get(s, s), lasted=lasted, due=due, late=lambda when: when is not None and when <= datetime.now(UTC))
 
 
+def signed_in(request: Request) -> str | None:
+    """A session outlives a change of config/team.yml, so the name is looked up each time."""
+    pipeline = request.app.state.pipeline
+    user = read_session(pipeline.settings.link_secret, request.cookies.get(COOKIE))
+    return user if user in pipeline.team.people else None
+
+
+def typed(text: str) -> str:
+    """PostgreSQL cannot store a null character."""
+    return text.replace("\x00", "")
+
+
 def current_user(request: Request) -> str:
-    user = read_session(request.app.state.pipeline.settings.link_secret, request.cookies.get(COOKIE))
+    user = signed_in(request)
     if not user:
         target = "/" if request.method != "GET" else request.url.path + (f"?{request.url.query}" if request.url.query else "")
         raise HTTPException(303, headers={"Location": "/login?next=" + quote(target, safe="")})
@@ -133,7 +149,7 @@ def page(request: Request, name: str, status: int = 200, **values) -> Response:
     cookie = request.cookies.get(COOKIE, "")
     values |= {
         "people": request.app.state.pipeline.team.people, "zone": request.app.state.pipeline.team.zone,
-        "user": read_session(settings.link_secret, cookie), "csrf": csrf_token(settings.link_secret, cookie),
+        "user": signed_in(request), "csrf": csrf_token(settings.link_secret, cookie),
         "offline": request.app.state.pipeline.llm.offline, "model": request.app.state.pipeline.llm.label,
     }
     return templates.TemplateResponse(request, name, values, status_code=status)
@@ -171,7 +187,7 @@ def login(request: Request, username: str = Form(""), password: str = Form(""), 
         return page(request, "login.html", 401, next=_local(next), error="That name and password do not match.")
     throttle.passed(who)
     response = RedirectResponse(_local(next), 303)
-    response.set_cookie(COOKIE, make_session(settings.link_secret, username), httponly=True, samesite="lax", max_age=12 * 3600)
+    response.set_cookie(COOKIE, make_session(settings.link_secret, username), httponly=True, samesite="lax", max_age=12 * 3600, secure=settings.public_url.startswith("https://"))
     return response
 
 
@@ -217,11 +233,11 @@ def board(request: Request, show: str = "", user: str = Depends(current_user)) -
                from leads where tier='hot' and answer_target is not null and received_at > now() - interval '7 days'""")
         speed = cur.fetchone()
         cur.execute(
-            """select d.id, d.created_at, l.id as lead_id, l.name, l.company, l.score, l.suspicious, l.owner, l.answer_by from drafts d join leads l on l.id = d.lead_id
+            """select count(*) over () as total, d.id, d.created_at, l.id as lead_id, l.name, l.company, l.score, l.suspicious, l.owner, l.answer_by from drafts d join leads l on l.id = d.lead_id
                where d.state='pending' and d.version = l.version and coalesce(l.owner = %(mine)s, true) order by l.answer_by, d.created_at limit 20""", {"mine": mine})
         waiting = cur.fetchall()
         cur.execute(
-            """select x.*, l.name, l.company, exists (select 1 from drafts d where d.lead_id = x.lead_id and d.version = x.version
+            """select count(*) over () as total, x.*, l.name, l.company, exists (select 1 from drafts d where d.lead_id = x.lead_id and d.version = x.version
                                                         and d.state = 'unclear') as unclear
                from dead_letters x join leads l on l.id = x.lead_id
                where x.state <> 'resolved' order by x.created_at limit 50""")
@@ -234,7 +250,7 @@ def board(request: Request, show: str = "", user: str = Depends(current_user)) -
                where coalesce(l.owner = %(mine)s, true) order by l.received_at desc limit 60""", {"mine": mine})
         leads = cur.fetchall()
         cur.execute(
-            """select l.id, l.name, l.company, b.person, b.starts_at from bookings b join leads l on l.id = b.lead_id
+            """select count(*) over () as total, l.id, l.name, l.company, b.person, b.starts_at from bookings b join leads l on l.id = b.lead_id
                where b.state='booked' and b.ends_at > now() and coalesce(b.person = %(mine)s, true) order by b.starts_at limit 12""", {"mine": mine})
         calls = cur.fetchall()
     secret = request.app.state.pipeline.settings.link_secret
@@ -285,9 +301,9 @@ def draft_page(draft_id: uuid.UUID, request: Request, k: str = "", user: str = D
     draft = _draft_or_404(request, draft_id, k)
     with request.app.state.pipeline.db.tx() as cur:
         cur.execute("select * from leads where id=%s", (draft["lead_id"],))
-        lead = cur.fetchone()
+        lead, call = cur.fetchone(), request.app.state.pipeline.call_of(cur, draft["lead_id"])
     usable = draft["state"] == "pending" and draft["version"] == draft["current"]
-    return page(request, "draft.html", draft=draft, lead=lead, card=lead["scorecard"], usable=usable, key=k, error="", change="")
+    return page(request, "draft.html", draft=draft, lead=lead, card=lead["scorecard"], call=call, usable=usable, key=k, error="", change="")
 
 
 @router.post("/drafts/{draft_id}")
@@ -298,13 +314,14 @@ def decide(
     _check_csrf(request, csrf)
     draft = _draft_or_404(request, draft_id, k)
     pipeline = request.app.state.pipeline
+    subject, body, change = typed(subject), typed(body), typed(change)
 
     def again(message: str) -> Response:
         """The same page with what the person had typed, and what went wrong."""
         with pipeline.db.tx() as cur:
             cur.execute("select * from leads where id=%s", (draft["lead_id"],))
-            lead = cur.fetchone()
-        return page(request, "draft.html", 422, draft=draft | {"subject": subject, "body": body}, lead=lead, card=lead["scorecard"], usable=True, key=k, error=message, change=change)
+            lead, call = cur.fetchone(), pipeline.call_of(cur, draft["lead_id"])
+        return page(request, "draft.html", 422, call=call, draft=draft | {"subject": subject, "body": body}, lead=lead, card=lead["scorecard"], usable=True, key=k, error=message, change=change)
 
     here = RedirectResponse(f"/drafts/{draft_id}?k={k}", 303)
     if decision == "undo":
@@ -425,7 +442,7 @@ def _change_rules(request: Request, form: dict[str, str], user: str) -> Response
         return _rules(request, user, number, current, wanted, result=True, one=form.get("one", ""))
     if user != p.team.lead.id:
         raise HTTPException(403, f"Only {p.team.lead.name} can publish rules. You can try them out.")
-    note = " ".join(form.get("note", "").split())[:200]
+    note = " ".join(typed(form.get("note", "")).split())[:200]
     based_on = form.get("based_on", "")
     done = p.rules.publish(wanted, user, note, int(based_on)) if based_on.isascii() and based_on.isdigit() and len(based_on) < 9 else None
     if done is None:

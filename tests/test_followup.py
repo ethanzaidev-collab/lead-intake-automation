@@ -373,7 +373,7 @@ def test_a_link_shows_nothing_about_others(pipeline, llm):
     take(pipeline, victim)
     stranger = send_in(pipeline, GOOD + " This is someone else.")  # types the address of the first
     drive(pipeline, stranger)
-    assert look(pipeline, stranger) == booking.THANKS and look(pipeline, victim) == booking.THANKS
+    assert look(pipeline, stranger) == booking.THANKS and look(pipeline, victim)["view"] == "booked"  # nor can they take the call away
     assert take(pipeline, stranger, datetime.now(UTC) + timedelta(days=1)) == ("closed", None) and cancel(pipeline, stranger) is None
     assert [b["state"] for b in row(pipeline.db, "bookings", victim)] == ["booked"]
 

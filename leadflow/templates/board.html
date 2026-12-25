@@ -19,6 +19,7 @@
   <p>Sorted by the system in {% if today.seconds is not none %}{{ "%.1f"|format(today.seconds) }} seconds{% else %}no time yet{% endif %} on average. Model cost {{ today.cost|money }}{% if today.leads %}, {{ (today.cost / today.leads)|money }} per lead{% endif %}{% if today.unpriced %}, without {{ today.unpriced }} call{{ "" if today.unpriced == 1 else "s" }} of unknown price{% endif %}. {{ today.retries }} retr{{ "y" if today.retries == 1 else "ies" }}, {{ today.replays }} replay{{ "" if today.replays == 1 else "s" }}.</p>
 </section>
 
+{% macro more(rows, what) %}{% if rows and rows[0].total > rows|length %}<p class="hint">The first {{ rows|length }} of {{ rows[0].total }} {{ what }}.</p>{% endif %}{% endmacro %}
 {% if failures %}
 <section>
 <h2>Stuck, nothing lost</h2>
@@ -31,6 +32,7 @@
 {% endfor %}
 </tbody>
 </table>
+{{ more(failures, "failures") }}
 </section>
 {% endif %}
 
@@ -42,6 +44,7 @@
 <li><a href="{{ d.link }}"><b>{{ d.name }}</b>{% if d.company %}, {{ d.company }}{% endif %}</a> <span class="score hot">{{ d.score }}</span> <small>with {{ people[d.owner].first_name if d.owner in people else "nobody" }}{% if d.answer_by %}, <span class="{{ "late" if d.answer_by|late else "" }}">due {{ d.answer_by|due }}</span>{% endif %}</small>{% if d.suspicious %} <span class="flag">Contains instructions to the system</span>{% endif %}</li>
 {% endfor %}
 </ul>
+{{ more(waiting, "replies. The next ones appear as these are decided") }}
 {% else %}<p class="empty">No reply is waiting. When a hot lead comes in, its draft appears here and in the sales channel.</p>{% endif %}
 </section>
 
@@ -52,6 +55,7 @@
 {% for c in calls %}<li><time>{{ c.starts_at.astimezone(zone).strftime("%A %-d %B, %H:%M") }}</time> <a href="/leads/{{ c.id }}"><b>{{ c.name }}</b>{% if c.company %}, {{ c.company }}{% endif %}</a> <small>with {{ people[c.person].first_name if c.person in people else c.person }}</small></li>
 {% endfor %}
 </ul>
+{{ more(calls, "calls") }}
 </section>
 {% endif %}
 

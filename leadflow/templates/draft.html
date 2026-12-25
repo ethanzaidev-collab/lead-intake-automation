@@ -8,6 +8,7 @@
   {% if card %}<p class="verdict">{{ s.tier(lead.tier) }} <b>{{ lead.score }}</b> of 100</p>{% endif %}
 </div>
 {% if lead.suspicious %}<p class="warning">The text of this enquiry contains instructions aimed at this system. Read the reply with extra care.</p>{% endif %}
+{% if call %}<p class="notice">{{ lead.name }} already has a call with {{ people[call.person].first_name if call.person in people else call.person }}, on <b>{{ call.starts_at.astimezone(zone).strftime("%A %-d %B at %H:%M") }}</b>.</p>{% endif %}
 <div class="two">
 <section>
 {% if usable %}

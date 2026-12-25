@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from .errors import StepError
@@ -121,19 +122,25 @@ def _signature(language: str, sender: str) -> str:
 
 
 def letter(draft: Draft, name: str, sender: str, link: str) -> str:
-    """The whole email. Only the paragraphs in the middle come from the model."""
+    """The whole email. Only the paragraphs in the middle come from the model. No link: no line about choosing a time."""
     words, known = LETTERS[draft.language], first_name(name)
     greeting = words.greeting.format(name=known) if known else words.anyone
-    return "\n\n".join([greeting, *draft.paragraphs, words.choose.format(link=link)]) + _signature(draft.language, sender)
+    return "\n\n".join([greeting, *draft.paragraphs, *([words.choose.format(link=link)] if link else [])]) + _signature(draft.language, sender)
 
 
 def middle(body: str, language: str) -> str:
-    """The letter without what code added, for the model to work on."""
-    words, parts = LETTERS[language], body.split("\n\n")
-    if parts[0].startswith((words.greeting.split("{")[0], words.anyone)):
+    """The letter without greeting, link and signature, for the model to work on.
+
+    A colleague may have changed the first and the last. A short line that does not end like a sentence is taken for a
+    greeting, because the lead's name in it must not be sent; several short lines at the end are a signature.
+    """
+    words, parts = LETTERS[language], [p.strip() for p in body.split("\n\n") if p.strip()]
+    if parts and (parts[0].startswith((words.greeting.split("{")[0], words.anyone)) or re.fullmatch(r"[^\n]{0,60}[^\n.?]", parts[0])):
         parts = parts[1:]
-    ends = (words.choose.split("{")[0], words.close)
-    return "\n\n".join(p for p in parts if not p.startswith(ends)).strip()
+    parts = [p for p in parts if not p.startswith((words.choose.split("{")[0], words.close))]
+    if parts and re.fullmatch(r"[^\n]{1,40}(\n[^\n]{1,40}){1,3}", parts[-1]):
+        parts = parts[:-1]
+    return "\n\n".join(parts)
 
 
 def resign(body: str, old: str, new: str) -> str:
@@ -142,8 +149,14 @@ def resign(body: str, old: str, new: str) -> str:
     return body.removesuffix(end) + f"\n{new}\nQuillmarsh IT" if body.endswith(end) else body
 
 
-def template(facts: dict[str, dict]) -> Draft:
+def template(facts: dict[str, dict], has_call: bool = False) -> Draft:
     topic = _TOPIC.get(facts.get("service", {}).get("value"), "your enquiry")
+    if has_call:
+        paragraphs = [
+            f"Thank you for writing again about {topic}.",
+            "We can talk about it in the call you have booked. If it cannot wait until then, tell me and I will write to you before.",
+        ]
+        return Draft(f"Quillmarsh IT: {topic}", paragraphs, "template")
     paragraphs = [
         f"Thank you for getting in touch about {topic}.",
         "Would a 20-minute call in the next few days suit you? I would like to hear how things are set up now and what is getting in your way, and then suggest a next step.",
@@ -159,6 +172,11 @@ def build_input(facts: dict[str, dict], message: str, language: str = "en", chan
     if change:
         parts |= {"current_reply": redact_contacts(current), "change": change}
     return json.dumps(parts, ensure_ascii=False, indent=1)
+
+
+def _bare(numbers: Iterable[str]) -> set[str]:
+    """1.500 in German is 1,500 in English, so only the digits can be compared."""
+    return {re.sub(r"\D", "", n) for n in numbers}
 
 
 def _has_link(text: str) -> bool:
@@ -187,7 +205,7 @@ def check(subject: str, paragraphs: list[str], source: str, english: tuple[str, 
     if english:
         text = "\n\n".join(english[1])
         everything = f"{english[0]}\n{text}"
-        if set(_DIGITS.findall(everything)) != digits or not 0.4 < len(text) / max(1, sum(map(len, paragraphs))) < 2.5:
+        if _bare(_DIGITS.findall(everything)) != _bare(digits) or not 0.4 < len(text) / max(1, sum(map(len, paragraphs))) < 2.5:
             problems.append("the translation does not match")
     problems += [f"it contains {what}" for what, pattern in _FORBIDDEN if re.search(pattern, everything, re.I) or re.search(pattern, text, re.I)]
     if any(n > 20 and n not in said for n in numbers_in(everything)):
@@ -237,10 +255,13 @@ def _compose(llm: LLM, user: str, language: str) -> Draft | tuple[list[str], dic
     return problems, asked.usage
 
 
-def write(llm: LLM, facts: dict[str, dict], message: str, language: str = "en") -> Draft:
-    """A checked text by the model, else the template. Never an error: sales should hear of the lead now."""
-    fallback = template(facts)
-    if llm.offline:
+def write(llm: LLM, facts: dict[str, dict], message: str, language: str = "en", has_call: bool = False) -> Draft:
+    """A checked text by the model, else the template. Never an error: sales should hear of the lead now.
+
+    The model is told to suggest a call, so for someone who has one already it is not asked.
+    """
+    fallback = template(facts, has_call)
+    if llm.offline or has_call:
         return fallback
     done = _compose(llm, build_input(facts, message, language), language)
     if isinstance(done, Draft):
