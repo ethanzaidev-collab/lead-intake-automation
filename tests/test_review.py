@@ -350,4 +350,4 @@ def test_the_board_does_not_call_a_model_free_whose_price_it_does_not_know(clien
     with pipeline.db.tx() as cur:
         cur.execute("update audit set model='chatgpt-plan/x', tokens_in=900, cost_usd=null where event in ('judge', 'draft')")
     page = client.get("/").text
-    assert "Model cost unknown: 2 calls went to a model that is not in the price list." in page and "$0" not in page
+    assert "Model cost unknown: 2 steps used a model that is not in the price list." in page and "$0" not in page

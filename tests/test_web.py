@@ -220,7 +220,7 @@ def test_costs_are_shown_and_an_unknown_price_is_not_called_free(client, pipelin
     assert "$0.0002" in client.get(f"/leads/{known['lead_id']}").text
     assert "price unknown" in client.get(f"/leads/{unknown['lead_id']}").text
     board = client.get("/").text
-    assert "$0.0002" in board and "price unknown" in board and "without 1 call of unknown price" in board
+    assert "$0.0002" in board and "price unknown" in board and "without 1 step of unknown price" in board
 
 
 def test_the_page_says_when_no_model_is_used(client, llm):
