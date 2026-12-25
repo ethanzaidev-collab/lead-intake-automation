@@ -28,7 +28,7 @@ def main(argv: list[str]) -> int:
     if not done["found"]:
         print("There is no lead with this address.")
         return 1
-    print(f"Deleted: the lead with its history, {'the CRM contact' if done['crm_record'] else 'no CRM contact (there was none)'}, {done['chat_messages']} chat message(s), {done['calendar_entries']} calendar entries.")
+    print(f"Deleted: the lead with its history, {'the CRM contact' if done['crm_record'] else 'no CRM contact (there was none)'}, {done['chat_messages']} chat message(s), {done['calendar_entries']} calendar item(s).")
     return 0
 
 

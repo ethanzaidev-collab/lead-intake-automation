@@ -49,12 +49,14 @@ def _look(cur, lead_id: str, version: int, now: datetime, lock: bool = False) ->
     """What the holder of this link may do right now."""
     cur.execute("select * from leads where id=%s" + (" for update" if lock else ""), (lead_id,))
     lead = cur.fetchone()
-    if lead is None or lead["version"] != version or now > lead["received_at"] + VALID_FOR:
+    if lead is None or lead["version"] != version:
         return THANKS
     cur.execute("select * from bookings where lead_id=%s and state='booked' and ends_at > %s", (lead_id, now))
     if call := cur.fetchone():
         # A call from an earlier enquiry stays private: anyone can type someone else's address into the form.
         return {"view": "booked", "lead": lead, "call": call} if call["version"] == version else THANKS
+    if now > lead["received_at"] + VALID_FOR:
+        return THANKS
     undecided = lead["status"] == "received" or (lead["tier"] == "hot" and lead["answer_target"] is None)
     if undecided:
         return WAIT if now < lead["received_at"] + WAIT_FOR else LATER
@@ -125,6 +127,8 @@ def book(p: Pipeline, lead_id: str, version: int, start: datetime, now: datetime
             if seen["view"] not in ("choose", "booked"):
                 return "closed", None
             lead, old = seen["lead"], seen.get("call")
+            if old and old["starts_at"] == start:  # a second click on the same button
+                return "booked", None
             if p.team.people.get(old["person"] if old else lead["owner"], p.team.lead) is not person:
                 return "taken", None  # handed to someone else a moment ago: show that person's times instead
             cur.execute("select pg_advisory_xact_lock(hashtextextended(%s, 0))", ("calls:" + person.id,))

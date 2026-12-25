@@ -311,6 +311,21 @@ def test_a_visitor_quicker_than_the_draft(pipeline, outside):
     assert [p["title"].split(" ")[0] for p in outside.posts] == ["Call"] and outside.contacts[now["email"]]["call_at"]
 
 
+def test_a_lead_handed_over_while_the_visitor_is_choosing(pipeline, diary, monkeypatch):
+    lead = hot(pipeline)
+    start, before = look(pipeline, lead)["times"][0], lead_row(pipeline, lead)["owner"]
+    other = next(p for p in pipeline.team.people if p != before)
+
+    def busy(*args):
+        monkeypatch.undo()
+        assert pipeline.reassign(lead["lead_id"], 1, other, "marian")
+        return diary.busy(*args)
+
+    monkeypatch.setattr(diary, "busy", busy)
+    assert take(pipeline, lead, start) == ("taken", None) and row(pipeline.db, "bookings", lead) == []  # these were the free times of someone else
+    assert look(pipeline, lead)["person"].id == other
+
+
 def test_booking_and_approving_at_the_same_moment(pipeline, outside):
     """Whoever comes first, the lead ends up in a state that makes sense and at most one email goes out."""
     for n in range(8):
@@ -354,6 +369,27 @@ def test_links_end(pipeline):
     pipeline.decide(str(row(pipeline.db, "drafts", lead)[0]["id"]), "dana", False)
     assert look(pipeline, lead) == booking.THANKS  # declined by a person
     assert booking.show(pipeline, "00000000-0000-0000-0000-000000000000", 1, datetime.now(UTC)) == booking.THANKS
+
+
+def test_a_booked_call_outlives_the_link_until_it_is_over(pipeline):
+    lead = hot(pipeline)
+    take(pipeline, lead)
+    call = look(pipeline, lead)["call"]
+    with pipeline.db.tx() as cur:
+        cur.execute("update leads set received_at = now() - interval '8 days'")
+    assert look(pipeline, lead)["view"] == "booked"
+    during = call["starts_at"] + timedelta(minutes=1)
+    assert look(pipeline, lead, during, moving=True)["view"] == "booked"  # no other times are offered
+    assert booking.cancel(pipeline, lead["lead_id"], lead["version"], during) is None
+    assert row(pipeline.db, "bookings", lead)[0]["state"] == "booked" and look(pipeline, lead, call["ends_at"]) == booking.THANKS
+
+
+def test_only_hot_leads_are_offered_a_call_whatever_the_step(pipeline):
+    lead = send_in(pipeline, "We have about 30 staff and need an IT partner.")
+    run_steps(pipeline, lead, ["enrich", "judge"])
+    now = lead_row(pipeline, lead)
+    assert (now["tier"], now["status"]) == ("warm", "judged") and look(pipeline, lead) == booking.THANKS
+    assert take(pipeline, lead, datetime.now(UTC) + timedelta(days=3)) == ("closed", None)
 
 
 def test_only_signed_links_open(pipeline):

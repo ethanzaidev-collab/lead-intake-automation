@@ -11,7 +11,7 @@ legend { font-weight: 700; padding: 0 .8rem 0 0; }
 button, .button { font: inherit; font-weight: 700; padding: .55rem 1rem; border: 1px solid var(--deep); border-radius: 3px; background: #fff; color: var(--deep); cursor: pointer; text-decoration: none; }
 button:hover, .button:hover { background: var(--deep); color: #fff; }
 button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
-button.quiet { border-color: transparent; background: none; font-weight: 400; text-decoration: underline; } button.quiet:hover { background: none; color: var(--ink); }
+button.quiet { border-color: transparent; background: none; font-weight: 400; text-decoration: underline; } @media (max-width: 560px) { button.quiet { padding-left: 0; } } button.quiet:hover { background: none; color: var(--ink); }
 a { color: var(--deep); }
 .when { font-size: 1.35rem; font-weight: 700; padding: 1rem 1.2rem; background: #fff; border-left: 5px solid var(--deep); max-width: none; } .when span { display: block; font-size: 1rem; font-weight: 400; color: var(--soft); }
 .note { padding: .8rem 1rem; background: #fff; border-left: 5px solid var(--sun); max-width: none; }

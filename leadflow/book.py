@@ -34,6 +34,8 @@ def show(link: str, request: Request, change: int = 0, note: str = "") -> Respon
     values = {"link": link, "note": note, "zone": p.team.zone, "minutes": p.team.calls["minutes"]}
     if "call" in seen:
         values |= {"when": booking.when(p, seen["call"]), "movable": seen["call"]["starts_at"] > now}
+        if change and seen["view"] == "booked" and values["movable"] and not note:
+            values["note"] = "unchanged"  # they asked for other times and the calendar gave none: say that nothing moved
     if seen["view"] == "choose":
         days = defaultdict(list)
         for t in seen["times"]:
@@ -54,7 +56,7 @@ def book(link: str, request: Request, time: str = Form("")) -> Response:
     outcome, job = booking.book(request.app.state.pipeline, lead_id, version, start, datetime.now(UTC))
     if job:  # if n8n cannot be reached, the call stands all the same and the next sweep passes the news on
         _tell_n8n(request, "follow-up", job)
-    return RedirectResponse(f"/book/{link}" + ("?change=1&note=taken" if outcome == "taken" else ""), 303)
+    return RedirectResponse(f"/book/{link}" + {"booked": "", "taken": "?change=1&note=taken"}.get(outcome, "?change=1"), 303)
 
 
 @router.post("/{link}/cancel")

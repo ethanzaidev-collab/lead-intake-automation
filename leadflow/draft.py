@@ -144,10 +144,9 @@ def resign(body: str, old: str, new: str) -> str:
 
 def template(facts: dict[str, dict]) -> Draft:
     topic = _TOPIC.get(facts.get("service", {}).get("value"), "your enquiry")
-    soon = "this week" if facts.get("timeline", {}).get("value") == "within_month" else "in the next few days"
     paragraphs = [
         f"Thank you for getting in touch about {topic}.",
-        f"Would a 20-minute call {soon} suit you? I would like to hear how things are set up now and what is getting in your way, and then suggest a next step.",
+        "Would a 20-minute call in the next few days suit you? I would like to hear how things are set up now and what is getting in your way, and then suggest a next step.",
     ]
     return Draft(f"Quillmarsh IT: {topic}", paragraphs, "template")
 

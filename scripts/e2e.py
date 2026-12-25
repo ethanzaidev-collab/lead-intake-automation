@@ -150,8 +150,9 @@ def main() -> int:
     print("2. Nobody gets around the approval")
     first = {"lead_id": record["lead"]["id"], "version": 1}
     hook = {"Content-Type": "application/json", "Authorization": f"Bearer {ENV['HOOK_TOKEN']}"}
-    status, _ = visitor.call(f"{N8N}/webhook/reply-approved", json.dumps(first).encode(), {"Content-Type": "application/json"})
-    check("the send workflow refuses a caller without its token", status in (401, 403), status)
+    for path in ("reply-approved", "follow-up"):
+        status, _ = visitor.call(f"{N8N}/webhook/{path}", json.dumps(first).encode(), {"Content-Type": "application/json"})
+        check(f"n8n refuses {path} from a caller without the token", status in (401, 403), status)
     visitor.call(f"{N8N}/webhook/reply-approved", json.dumps(first).encode(), hook)
     status, text = service.call(f"{DESK}/v1/leads/{first['lead_id']}/steps/send_reply", json.dumps({"version": 1}).encode(), {"Content-Type": "application/json"})
     check("the lead desk refuses to send before the approval", status == 409 and "approved" in text, status)
@@ -275,8 +276,8 @@ def main() -> int:
         check("the drafted reply is put aside, nothing was emailed", bool(wait("parked", lambda: [d["state"] for d in lead(booker["email"])["drafts"]] == ["parked"])) and inbox(booker["email"]) == [])
         compose("stop", "calendar")
         try:
-            visitor.form(address, time=times[5])
-            check("with the calendar down the call stays where it is", lead(booker["email"])["calls"][-1]["starts_at"][:16] == times[3][:16])
+            page = visitor.form(address, time=times[5])[1]
+            check("with the calendar down the call stays where it is and the page says so", "Your call stays as planned" in page and lead(booker["email"])["calls"][-1]["starts_at"][:16] == times[3][:16])
         finally:
             compose("start", "calendar")
         wait("the calendar is back", lambda: calendar.call(CALENDAR)[0] == 200)
@@ -319,6 +320,11 @@ def main() -> int:
     done = compose("exec", "-T", "app", "python", "-m", "leadflow.forget", late["email"].upper())
     check("the command reports what it deleted", "the CRM contact" in done and "2 chat message(s)" in done, done)
     check("gone from the lead desk, the CRM and the chat", lead(late["email"]) is None and not contacts(late["email"]) and not messages(late["company"]) and not messages(late["company"], "ops-alerts"))
+    page = visitor.call(address)[1]
+    visitor.form(address, time=re.findall(r'name="time" value="([^"]+)"', page)[0])
+    check("the other one had booked again", bool(wait("entry", lambda: entries(booker["name"]))))
+    done = compose("exec", "-T", "app", "python", "-m", "leadflow.forget", booker["email"])
+    check("the call leaves the calendar too, and the link knows nothing any more", "1 calendar item(s)" in done and not entries(booker["name"]) and "Your call" not in visitor.call(address)[1], done)
     check("n8n deletes its copies of the forms within two minutes", bool(wait("no trace", lambda: not in_n8n(RUN), 120)))
 
     if "--outages" in sys.argv:

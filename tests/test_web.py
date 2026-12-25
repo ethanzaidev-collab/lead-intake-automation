@@ -9,6 +9,7 @@ from conftest import GOOD, drive, row, submission
 from fastapi.testclient import TestClient
 
 from leadflow.api import create_app
+from leadflow.errors import Retryable
 from leadflow.signing import link_token, sign_webhook
 
 HOSTILE = "<script>alert(1)</script><img src=x onerror=alert(1)> [x](javascript:alert(1)) \"'><b>bold</b> {{ 7*7 }}"
@@ -316,7 +317,7 @@ def book_path(pipeline, lead) -> str:
     return "/book/" + booking.link(pipeline.settings, lead["lead_id"], lead["version"]).rsplit("/", 1)[1]
 
 
-def test_a_visitor_books_moves_and_cancels(client, pipeline, outside):
+def test_a_visitor_books_moves_and_cancels(client, pipeline, outside, diary):
     body = submission()
     answer = client.post("/v1/intake", content=body, headers=signed(body)).json()
     path = "/book/" + answer["next_page"].rsplit("/", 1)[1]
@@ -337,7 +338,15 @@ def test_a_visitor_books_moves_and_cancels(client, pipeline, outside):
     assert entry.headers["content-type"].startswith("text/calendar") and "BEGIN:VEVENT" in entry.text
     change = client.get(path + "?change=1").text
     assert "Choose another time" in change and times[2] not in re.findall(r'name="time" value="([^"]+)"', change)
-    assert client.post(path, data={"time": times[4]}).headers["location"] == path and client.post(path, data={"time": times[4]}).headers["location"].endswith("note=taken")
+    calls = len(client.app.state.n8n.calls)
+    for _ in range(2):  # an impatient second click is not "someone was quicker"
+        assert client.post(path, data={"time": times[4]}).headers["location"] == path
+    assert len(client.app.state.n8n.calls) == calls + 1 and len(row(pipeline.db, "bookings", answer)) == 2
+    gone = client.post(path, data={"time": "2020-01-06T10:00:00+00:00"}).headers["location"]
+    assert gone.endswith("note=taken") and "that time is gone" in client.get(gone).text
+    diary.fail = {"busy": [Retryable("down")] * 2}
+    kept = client.get(client.post(path, data={"time": times[2]}).headers["location"]).text
+    assert "Your call stays as planned" in kept and "Your call is booked" in kept
     assert client.post(path + "/cancel").headers["location"].endswith("note=cancelled") and "Choose a time" in client.get(path).text
     assert client.get(path + "/call.ics").status_code == 404 and outside.mails == []
 

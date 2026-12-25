@@ -20,7 +20,7 @@
 <p class="small">Times are for {{ "the UK and Ireland" if zone|string == "Europe/London" else zone }}. {% if call %}<a href="/book/{{ link }}">Keep the time you have</a>{% endif %}</p>
 {% elif view == "booked" %}
 <h1>Your call is booked</h1>
-{% if note == "taken" %}<p class="note" role="alert">That time is gone, so your call stays where it was.</p>{% endif %}
+{% if note == "taken" %}<p class="note" role="alert">That time is gone, so your call stays where it was.</p>{% elif note == "unchanged" %}<p class="note" role="alert">We cannot offer other times right now. Your call stays as planned. Please try again later.</p>{% endif %}
 <p class="when">{{ when }}<span>with {{ person.name }}, {{ "UK and Ireland time" if zone|string == "Europe/London" else zone }}</span></p>
 <p>{{ person.first_name }} will call you on the number you gave us, or write to you before if there was none.</p>
 <p><a href="/book/{{ link }}/call.ics">Save it to your calendar</a></p>
