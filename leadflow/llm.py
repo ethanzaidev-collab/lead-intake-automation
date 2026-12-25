@@ -80,6 +80,7 @@ class OpenAILLM:
     """https://developers.openai.com/api/docs/guides/structured-outputs"""
 
     offline = False
+    family = "openai"  # extract.py adds a note to its prompt for these models
 
     def __init__(self, key: str, model: str, client: httpx.Client | None = None, base_url: str = OPENAI_URL) -> None:
         self.key, self.label, self.url = key, model, f"{base_url.rstrip('/')}/responses"

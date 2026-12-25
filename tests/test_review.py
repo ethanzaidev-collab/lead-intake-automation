@@ -320,3 +320,24 @@ def test_every_package_has_the_version_the_tests_ran_with():
     assert "-c constraints.txt" in (ROOT / "docker" / "Dockerfile").read_text(encoding="utf-8")
     assert "-c constraints.txt" in (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
     assert "!constraints.txt" in (ROOT / ".dockerignore").read_text(encoding="utf-8").split()  # else the image cannot be built
+
+
+def test_the_measured_prompt_stays_as_it_was_and_openai_models_get_a_note(llm):
+    """gpt-6.2-sol called "please call me back" an instruction. The note must not reach the prompt of the blind test."""
+    from leadflow import extract
+    from leadflow.llm import AnthropicLLM, OpenAILLM
+
+    seen = []
+
+    class Model:
+        label, offline = "m", False
+
+        def complete(self, system, user, schema):
+            seen.append(system)
+            return llm.complete(system, user, schema)
+
+    extract.extract(Model(), "", "Please call me back.", "")
+    Model.family = OpenAILLM.family
+    extract.extract(Model(), "", "Please call me back.", "")
+    assert seen[0] == extract.SYSTEM and seen[1].startswith(extract.SYSTEM) and "an ordinary request" in seen[1]
+    assert not hasattr(AnthropicLLM, "family") and extract.NOTES.keys() == {"openai"}
