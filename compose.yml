@@ -2,8 +2,8 @@
 name: lead-intake-automation
 
 x-python: &python
-  image: lead-intake-automation-python
-  build: {context: ., dockerfile: docker/Dockerfile}
+  image: lead-intake-automation-python        # built once, by the app service
+  pull_policy: never
   restart: unless-stopped
   read_only: true
   tmpfs: [/tmp]
@@ -87,6 +87,8 @@ services:
 
   app:
     <<: *python
+    build: {context: ., dockerfile: docker/Dockerfile}
+    pull_policy: build
     container_name: lead-intake-automation-app
     environment:
       DATABASE_URL: postgresql://leaddesk:${APP_DB_PASSWORD}@postgres/leaddesk
