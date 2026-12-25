@@ -236,7 +236,9 @@ def test_a_time_is_given_away_once(pipeline):
     threads = [threading.Thread(target=lambda x=x: results.append(take(pipeline, x, start)[0])) for x in leads]
     [t.start() for t in threads], [t.join() for t in threads]
     assert sorted(results) == ["booked"] + ["taken"] * 11
-    assert start not in look(pipeline, leads[5])["times"] or lead_row(pipeline, leads[5])["status"] == "call_booked"
+    winners = [x for x in leads if lead_row(pipeline, x)["status"] == "call_booked"]
+    assert len(winners) == 1 and "times" not in look(pipeline, winners[0])  # whoever it was now sees the call, not a choice of times
+    assert all(start not in look(pipeline, x)["times"] for x in leads if x is not winners[0])
 
 
 def test_the_database_refuses_overlapping_calls_whatever_the_code_does(pipeline):
