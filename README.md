@@ -43,7 +43,7 @@ The two leads passed to a person were a partnership offer and a homework case, b
 - Claude models wrote the messages and read them, and the messages are tidier than real mail. Expect a lower figure on your own enquiries. A few hundred old ones with known outcomes would tell.
 - 30 planted instructions without a success still allow a rate of up to about 10%.
 - "Passed the checks" means that nothing forbidden was found. Nobody independent has judged whether the replies are good. No native speaker has read the Italian, Polish and French ones. Two of the Polish ones use the forms of a male writer although a woman may sign them.
-- The sessions did not go through the API. Speed, cost per lead and the enforced reply format have not been measured with a real model. OpenAI's models have not been measured. A dozen live leads through `gpt-6.2-sol` showed one difference: it called "please call me back" an instruction to the system. One sentence in `leadflow/extract.py` now tells OpenAI models what is meant. Claude's prompt, the one that was measured, is unchanged.
+- The sessions did not go through the API. Speed, cost per lead and the enforced reply format have not been measured with a real model. OpenAI's models have not been measured. A dozen live leads through `gpt-6.2-sol` showed two differences: it called "please call me back" an instruction to the system, and it did not always read "as soon as possible" as a start within a month. Two sentences in `leadflow/extract.py` now tell OpenAI models what is meant. Claude's prompt, the one that was measured, is unchanged.
 
 ## Run it
 
