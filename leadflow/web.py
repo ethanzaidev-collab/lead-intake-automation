@@ -458,7 +458,7 @@ def _rules(request: Request, user: str, number: int, current, shown, status: int
     single = next((x for x in leads if str(x["id"]) == one), None) if one else None
     return page(
         request, "rules.html", status, number=number, rules=shown, values={k: (typed or {}).get(k, v) for k, v in wanted.items()}, now=now, changed={k: v for k, v in wanted.items() if now.get(k) != v},
-        result=compared, bars=_bars(compared) if compared else None, limits=(current.raw["tiers"], shown.raw["tiers"]), leads=leads[:60], one=one,
+        result=compared, bars=_bars(compared) if compared else None, limits=(current.raw["tiers"], shown.raw["tiers"]), leads=leads[:60], tried=len(leads), one=one,
         single=(single, rulebook.rescore(current, single), rulebook.rescore(shown, single)) if single else None,
         history=p.rules.history(), may_publish=user == p.team.lead.id, team_lead=p.team.lead, opened=opened, error=error, notice=request.query_params.get("done", ""),
     )

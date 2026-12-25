@@ -8,6 +8,6 @@
   <label>Name<input name="username" autocomplete="username" required autofocus></label>
   <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
   <button class="go">Sign in</button>
-  <p class="hint">Sign in as dana, priya, tomos or marian. In this demo they share UI_PASSWORD from the .env file that scripts/setup.py wrote.</p>
+  <p class="hint">Sign in as {% set names = people|list %}{{ names[:-1]|join(", ") }} or {{ names[-1] }}. In this demo they share UI_PASSWORD from the .env file that scripts/setup.py wrote.</p>
 </form>
 {% endblock %}

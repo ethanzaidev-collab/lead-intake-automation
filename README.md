@@ -137,7 +137,7 @@ Not sent: the sender's name, email address and phone number from the form fields
 
 ## Personal data
 
-- **Where it is:** in the lead desk's database, the CRM, the calendar (name and company), the chat messages and the mail server. n8n only passes lead ids around. The one workflow that sees the form keeps no record of its runs, and what n8n stores meanwhile is removed within about a minute; the end-to-end script searches n8n's database to confirm it. A run cut off by a crash is kept for up to three days.
+- **Where it is:** in the lead desk's database, the CRM, the calendar (name and company), the chat messages and the mail server. n8n only passes lead ids around. Its token could also read a lead by email address, which the end-to-end script does, so n8n's credentials deserve the same care as the database. The one workflow that sees the form keeps no record of its runs, and what n8n stores meanwhile is removed within about a minute; the end-to-end script searches n8n's database to confirm it. A run cut off by a crash is kept for up to three days.
 - **How long:** leads untouched for 365 days are deleted from the lead desk (`RETENTION_DAYS`). CRM, chat, calendar and mail server follow their own rules.
 - **Deleting one person:** `docker compose exec app python -m leadflow.forget sam@firm.example` removes the CRM contact, the calendar entries, the chat messages about the lead and the lead with its history. If the lead is being worked on at that moment, the command says so and nothing is deleted yet. Sent emails stay in your mail server.
 
@@ -148,11 +148,11 @@ By default only the sample sites in `data/sites` are read. `ENRICH_MODE=live` re
 ## Tests
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt -c constraints.txt
 .venv/bin/python -m pytest -q
 ```
 
-The database tests need an empty PostgreSQL in `LEADFLOW_TEST_DSN` and are skipped without it.
+[`constraints.txt`](constraints.txt) holds the versions the tests ran with; the Docker image is built with them too. The database tests need an empty PostgreSQL in `LEADFLOW_TEST_DSN` and are skipped without it.
 
 Besides ordinary tests there is a review by enumeration in `tests/test_fuzz.py`: random sequences of 70 operations with failures, kills, booked calls and passing days in between, every route with every role, every form field with every hostile text on every page and in every outgoing message, 4,000 mangled model replies, every special-purpose address range, and about 60 ways to write something forbidden into a draft. `FUZZ_SEEDS=600` runs more sequences than the usual 40. For long runs use a Unix socket in `LEADFLOW_TEST_DSN`: every transaction opens a connection, and over TCP the ports run out.
 
@@ -171,6 +171,8 @@ What that and reading the code again found, all fixed:
 - Someone removed from `config/team.yml` stayed signed in for up to twelve hours.
 - A rewrite passed the lead's name on to the model if a colleague had typed another greeting.
 - Deleting a person could miss what a step wrote to the CRM or the calendar at the same moment.
+- A visitor could move a booked call as often as they liked, and each move was a message to sales.
+- The lead of someone who had left the team could not be given to a colleague.
 - An old range of private IPv6 addresses counted as public.
 - A quote like "two thousand a month" was not understood as a number, and "hundred hundred hundred…" crashed the check.
 - n8n 3.7.6 lets anyone register an OAuth client without signing in, even while MCP access is off. The modules this project does not use are now switched off.
@@ -187,12 +189,14 @@ What that and reading the code again found, all fixed:
 - For Google Calendar you supply an access token yourself. Getting one and renewing it every hour is not built.
 - If a colleague deletes a call in their calendar, the lead desk does not notice. Calls have to be moved or cancelled on the visitor's page.
 - Only `/book/`, `/static/` and the form need to be reachable from outside. The rest of the lead desk should stay behind your own network or proxy.
-- Someone who sends many convincing fake enquiries can fill the calendar. Five calls per person and day is the only brake.
+- Someone who sends many convincing fake enquiries can fill the calendar. Five calls per person and day, and six bookings or moves per enquiry and day, are the only brakes.
+- The form does not check who owns an address. Whoever types someone else's replaces that lead's message, name and phone number. The reply still goes to the address itself, a call booked earlier stays, and the lead's page warns before that call.
+- The board lists the latest 60 leads and has no search.
 - Times on the booking page are UK time for everyone, and the page is in English only.
 - Deadlines assume that people work the hours in `config/team.yml`. A day off that is not entered there counts as working time.
 - If the chat tool accepts a message but its answer is lost, the retry posts the message a second time, and only the second one is found when the lead is deleted.
 - Currency conversion for the budget uses fixed rates from `config/icp.yml`.
-- Everyone in the team signs in with their own name but the same password, so the name on an approval is only as reliable as your colleagues. Five wrong passwords block an address for five minutes. The counter lives in memory, does not work across several instances, and behind a proxy counts everyone as one address.
+- Everyone in the team signs in with their own name but the same password, so the name on an approval is only as reliable as your colleagues. Five wrong passwords block an address for five minutes. Signing out does not end a session on another device; that takes a new `LINK_SECRET`. The counter lives in memory, does not work across several instances, and behind a proxy counts everyone as one address.
 
 ## License
 

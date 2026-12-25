@@ -1,6 +1,7 @@
 """What a review of the finished code found. Each test failed before its fix."""
 
 import json
+import re
 import threading
 from datetime import UTC, datetime, timedelta
 
@@ -247,3 +248,74 @@ def test_the_board_says_when_a_list_is_longer_than_what_it_shows(client, pipelin
     with pipeline.db.tx() as cur:
         cur.execute("update drafts set state='declined' where id in (select id from drafts limit 2)")
     assert "The first" not in client.get("/").text
+
+
+# ---- second review ----------------------------------------------------------------------------------------------------
+
+
+def test_a_visitor_cannot_fill_the_sales_channel_by_moving_a_call(pipeline, outside):
+    lead = hot(pipeline)
+    for n in range(booking.CHANGES_PER_DAY):
+        assert take(pipeline, lead, look(pipeline, lead, moving=True)["times"][n * 2])[0] == "booked"
+        run_steps(pipeline, lead, FOLLOW_UP)
+    seen = look(pipeline, lead, moving=True)
+    assert seen["view"] == "booked" and "times" not in seen
+    assert take(pipeline, lead, datetime.now(UTC) + timedelta(days=2)) == ("closed", None)
+    assert booking.cancel(pipeline, lead["lead_id"], 1, datetime.now(UTC)) and look(pipeline, lead) == booking.LATER
+    run_steps(pipeline, lead, FOLLOW_UP)
+    assert sum(p["title"].startswith("Call ") for p in outside.posts) == booking.CHANGES_PER_DAY + 1
+    with pipeline.db.tx() as cur:
+        cur.execute("update bookings set created_at = created_at - interval '25 hours'")
+    assert look(pipeline, lead)["view"] == "choose"
+
+
+def marian(client):  # noqa: F811
+    assert client.post("/login", data={"username": "marian", "password": "open sesame"}).status_code == 303
+
+
+def test_a_lead_of_someone_who_left_can_be_given_to_a_colleague(client, pipeline, monkeypatch):  # noqa: F811
+    lead = hot(pipeline)
+    gone = lead_row(pipeline, lead)["owner"]
+    monkeypatch.setattr(pipeline.team, "people", {k: v for k, v in pipeline.team.people.items() if k != gone})
+    marian(client)
+    page = client.get(f"/leads/{lead['lead_id']}").text
+    assert "Give it away" in page and "is no longer in the team" in page
+    to = next(k for k, p in pipeline.team.people.items() if not p.lead)
+    assert client.post(f"/leads/{lead['lead_id']}/owner", data={"csrf": csrf(client), "version": "1", "to": to}).headers["location"].endswith("done=owner")
+    assert row(pipeline.db, "drafts", lead)[0]["body"].endswith(f"\n{pipeline.team.people[to].first_name}\nQuillmarsh IT")
+
+
+def test_the_rules_page_names_who_published_and_how_many_leads_it_tried(client, pipeline, monkeypatch):  # noqa: F811
+    for n in range(3):
+        hot(pipeline, email=f"p{n}@jackdawprint.example")
+    version, rules = pipeline.rules.current()
+    pipeline.rules.publish(rules, "priya", "", version)
+    monkeypatch.setattr(pipeline.team, "people", {k: v for k, v in pipeline.team.people.items() if k != "priya"})
+    marian(client)
+    page = client.get("/rules").text
+    assert page.count("Read from the file") == 1 and "<td>priya</td>" in page and "on the 3 latest leads with a score" in page
+
+
+def test_the_sign_in_page_names_the_people_of_today(client, pipeline, monkeypatch):  # noqa: F811
+    assert "dana, priya, tomos or marian" in client.get("/login").text
+    monkeypatch.setattr(pipeline.team, "people", {k: v for k, v in pipeline.team.people.items() if k != "tomos"})
+    assert "dana, priya or marian" in client.get("/login").text
+
+
+def test_a_call_booked_with_an_earlier_message_says_so(client, pipeline):  # noqa: F811
+    first, _ = second_message(pipeline)
+    marian(client)
+    assert "booked with an earlier message" in client.get(f"/leads/{first['lead_id']}").text
+    other = hot(pipeline, email="b@jackdawprint.example")
+    take(pipeline, other)
+    assert "earlier message" not in client.get(f"/leads/{other['lead_id']}").text
+
+
+def test_every_package_has_the_version_the_tests_ran_with():
+    pinned = {line.split("==")[0].lower() for line in (ROOT / "constraints.txt").read_text(encoding="utf-8").splitlines() if "==" in line}
+    for file in ("requirements.txt", "requirements-dev.txt"):
+        for line in (ROOT / file).read_text(encoding="utf-8").splitlines():
+            if name := re.split(r"[\[><=]", line.strip())[0].lower():
+                assert name.startswith("-r") or name in pinned, name
+    assert "-c constraints.txt" in (ROOT / "docker" / "Dockerfile").read_text(encoding="utf-8")
+    assert "-c constraints.txt" in (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")

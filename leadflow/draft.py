@@ -143,8 +143,13 @@ def middle(body: str, language: str) -> str:
     return "\n\n".join(parts)
 
 
-def resign(body: str, old: str, new: str) -> str:
-    """The same letter from another colleague. A letter that does not end with our signature is left alone."""
+def resign(body: str, old: str | None, new: str) -> str:
+    """The same letter from another colleague. A letter that does not end with our signature is left alone.
+
+    Without `old`, because that colleague is no longer in the team, any single name above the company's counts.
+    """
+    if old is None:
+        return re.sub(r"\n[^\n,.!?]{1,40}\nQuillmarsh IT\Z", lambda _: f"\n{new}\nQuillmarsh IT", body)
     end = f"\n{old}\nQuillmarsh IT"
     return body.removesuffix(end) + f"\n{new}\nQuillmarsh IT" if body.endswith(end) else body
 

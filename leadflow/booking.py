@@ -29,6 +29,7 @@ log = logging.getLogger("leadflow")
 
 VALID_FOR = timedelta(days=7)
 WAIT_FOR = timedelta(seconds=60)
+CHANGES_PER_DAY = 6  # bookings and moves per enquiry. Each one is a message to sales and a change in a calendar
 OPEN_FOR_CALLS = ("judged", "awaiting_approval", "approved", "contacted")
 THANKS, LATER, WAIT = {"view": "thanks"}, {"view": "later"}, {"view": "wait"}
 
@@ -55,15 +56,21 @@ def _look(cur, lead_id: str, version: int, now: datetime, lock: bool = False) ->
     if call := cur.fetchone():
         # The link it was booked with keeps working after a further message. A newer link says nothing about the call:
         # anyone can type someone else's address into the form.
-        return {"view": "booked", "lead": lead, "call": call} if call["version"] == version else THANKS
+        return {"view": "booked", "lead": lead, "call": call, "fixed": _too_many(cur, lead_id, now)} if call["version"] == version else THANKS
     if lead["version"] != version or now > lead["received_at"] + VALID_FOR:
         return THANKS
     undecided = lead["status"] == "received" or (lead["tier"] == "hot" and lead["answer_target"] is None)
     if undecided:
         return WAIT if now < lead["received_at"] + WAIT_FOR else LATER
     if lead["tier"] == "hot" and lead["status"] in OPEN_FOR_CALLS:
-        return {"view": "choose", "lead": lead}
+        return LATER if _too_many(cur, lead_id, now) else {"view": "choose", "lead": lead}
     return THANKS
+
+
+def _too_many(cur, lead_id: str, now: datetime) -> bool:
+    """Someone with a link could otherwise post to the sales channel as often as they like."""
+    cur.execute("select count(*) as n from bookings where lead_id=%s and created_at > %s - interval '1 day'", (lead_id, now))
+    return cur.fetchone()["n"] >= CHANGES_PER_DAY
 
 
 def show(p: Pipeline, lead_id: str, version: int, now: datetime, moving: bool = False) -> dict:
@@ -71,7 +78,7 @@ def show(p: Pipeline, lead_id: str, version: int, now: datetime, moving: bool = 
         seen = _look(cur, lead_id, version, now)
     if seen["view"] == "booked":
         person = p.team.people.get(seen["call"]["person"], p.team.lead)
-        if not (moving and seen["call"]["starts_at"] > now):
+        if seen["fixed"] or not (moving and seen["call"]["starts_at"] > now):
             return seen | {"person": person}
     elif seen["view"] == "choose":
         person = p.team.people.get(seen["lead"]["owner"], p.team.lead)
@@ -128,6 +135,8 @@ def book(p: Pipeline, lead_id: str, version: int, start: datetime, now: datetime
             if seen["view"] not in ("choose", "booked"):
                 return "closed", None
             lead, old = seen["lead"], seen.get("call")
+            if seen.get("fixed"):
+                return "closed", None
             if old and old["starts_at"] == start:  # a second click on the same button
                 return "booked", None
             if p.team.people.get(old["person"] if old else lead["owner"], p.team.lead) is not person:

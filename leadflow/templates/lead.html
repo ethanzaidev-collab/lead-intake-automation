@@ -10,7 +10,7 @@
   <p class="verdict">{{ s.tier(lead.tier) }}{% if lead.score is not none %} <b>{{ lead.score }}</b> of 100{% endif %}<small>{{ lead.status|status }}</small></p>
 </div>
 {% if lead.suspicious %}<p class="warning">The text of this enquiry contains instructions aimed at this system. They were set aside and earned no points.{% if card and card.removed %} Set aside: {% for r in card.removed %}<q>{{ r }}</q>{% endfor %}{% endif %}</p>{% endif %}
-{% if call %}<p class="notice">{% if call.ends_at > now %}{{ people[call.person].first_name if call.person in people else call.person }} has a call with {{ lead.name }} on <b>{{ call.starts_at.astimezone(zone).strftime("%A %-d %B at %H:%M") }}</b>. The visitor chose this time on the page after the form.{% else %}A call was planned for {{ call.starts_at.astimezone(zone).strftime("%A %-d %B at %H:%M") }}.{% endif %}{% if draft and draft.state == "parked" %} The drafted reply is put aside and comes back if they cancel.{% endif %}</p>{% endif %}
+{% if call %}<p class="notice">{% if call.ends_at > now %}{{ people[call.person].first_name if call.person in people else call.person }} has a call with {{ lead.name }} on <b>{{ call.starts_at.astimezone(zone).strftime("%A %-d %B at %H:%M") }}</b>. The visitor chose this time on the page after the form.{% if call.version != lead.version %} It was booked with an earlier message. Name and phone number on this page are from the latest one, and anyone can type an address into the form, so check them before you call.{% endif %}{% else %}A call was planned for {{ call.starts_at.astimezone(zone).strftime("%A %-d %B at %H:%M") }}.{% endif %}{% if draft and draft.state == "parked" %} The drafted reply is put aside and comes back if they cancel.{% endif %}</p>{% endif %}
 {% if draft and draft.link %}<p class="notice">A reply is waiting for your decision. <a href="{{ draft.link }}">Read and approve the reply</a></p>{% endif %}
 {% if draft and draft.state == "unclear" %}
 <form method="post" action="/leads/{{ lead.id }}/mailbox" class="notice decide"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="draft" value="{{ draft.id }}">
@@ -33,9 +33,12 @@
   <h2>With {{ people[lead.owner].name }}</h2>
   <p>{{ given.detail.why|join(". ") }}.{% if lead.answer_by %} {{ "A decision" if lead.tier == "review" else "An answer" }} is due <b{% if lead.answer_by|late %} class="late"{% endif %}>{{ lead.answer_by|due }}</b>, on {{ lead.answer_by.astimezone(zone).strftime("%A at %H:%M") }}.{% endif %}</p>
   {% if given.detail.others %}<ul class="others">{% for id, why in given.detail.others.items() %}<li><b>{{ people[id].first_name if id in people else id }}</b> {{ why }}</li>{% endfor %}</ul>{% endif %}
-  {% if lead.answer_by %}<form method="post" action="/leads/{{ lead.id }}/owner" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="version" value="{{ lead.version }}">
-  <label>Give it to <select name="to">{% for p in people.values() if p.id != lead.owner %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label> <button>Give it away</button></form>{% endif %}
+  {% elif lead.owner and lead.answer_by %}
+  <h2>With nobody</h2>
+  <p>It was with {{ lead.owner }}, who is no longer in the team.{% if lead.answer_by %} {{ "A decision" if lead.tier == "review" else "An answer" }} is due <b{% if lead.answer_by|late %} class="late"{% endif %}>{{ lead.answer_by|due }}</b>.{% endif %}</p>
   {% endif %}
+  {% if lead.owner and lead.answer_by %}<form method="post" action="/leads/{{ lead.id }}/owner" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="version" value="{{ lead.version }}">
+  <label>Give it to <select name="to">{% for p in people.values() if p.id != lead.owner %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label> <button>Give it away</button></form>{% endif %}
   <h2>What they wrote</h2>
   <blockquote>{{ lead.message }}</blockquote>
   <dl class="facts">

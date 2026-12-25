@@ -9,7 +9,7 @@
 {% if notice == "published" %}<p class="notice" role="status">Version {{ number }} applies from now on. Leads that already have a score keep it.</p>{% endif %}
 {% if error %}<p class="warning" role="alert">{{ error[0]|upper }}{{ error[1:] }}.</p>{% endif %}
 {% if opened %}<p class="notice">These are the numbers of version {{ opened }}. Version {{ number }} is in force. <a href="/rules">Back to the current rules</a></p>{% endif %}
-<p>Version {{ number }} is in force. Change numbers and try them on the last {{ leads|length if leads|length < 60 else "500" }} leads. Nothing changes until {{ team_lead.name }} publishes the rules, and no model is asked again.</p>
+<p>Version {{ number }} is in force. Change numbers and try them on the {{ tried }} latest leads with a score. Nothing changes until {{ team_lead.name }} publishes the rules, and no model is asked again.</p>
 <form method="post" action="/rules" class="rules"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="based_on" value="{{ number }}">
 
 {% if result %}
@@ -79,7 +79,7 @@
 <section>
 <h2>Versions</h2>
 <table class="list"><thead><tr><th>Version</th><th>Published</th><th>By</th><th>Why</th><th></th></tr></thead><tbody>
-{% for h in history %}<tr><td>{{ h.version }}{% if h.version == number %}<small>In force</small>{% endif %}</td><td>{{ h.at.astimezone(zone).strftime("%-d %B %Y, %H:%M") }}</td><td>{{ people[h.by].name if h.by in people else "Read from the file" }}</td><td>{{ h.note }}</td><td>{% if h.version != number %}<a href="/rules?version={{ h.version }}">Look at these numbers</a>{% endif %}</td></tr>{% endfor %}
+{% for h in history %}<tr><td>{{ h.version }}{% if h.version == number %}<small>In force</small>{% endif %}</td><td>{{ h.at.astimezone(zone).strftime("%-d %B %Y, %H:%M") }}</td><td>{{ people[h.by].name if h.by in people else h.by or "Read from the file" }}</td><td>{{ h.note }}</td><td>{% if h.version != number %}<a href="/rules?version={{ h.version }}">Look at these numbers</a>{% endif %}</td></tr>{% endfor %}
 </tbody></table>
 </section>
 {% endblock %}

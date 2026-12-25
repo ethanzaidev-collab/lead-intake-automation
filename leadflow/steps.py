@@ -445,11 +445,12 @@ class Pipeline:
         cur.execute("insert into assignments (lead_id, version, person, detail) values (%s,%s,%s,%s)", (lead["id"], lead["version"], choice.person.id, Jsonb({"why": choice.why, "others": choice.others})))
         cur.execute("update leads set owner=%s where id=%s", (choice.person.id, lead["id"]))
         if lead["owner"] and lead["owner"] != choice.person.id:
-            names = self.owner(lead).first_name, choice.person.first_name
+            before = self.team.people.get(lead["owner"])
+            names = before and before.first_name, choice.person.first_name
             cur.execute("select id, body, previous from drafts where lead_id=%s and version=%s and state in ('pending', 'parked')", (lead["id"], lead["version"]))
             for draft in cur.fetchall():
-                before = draft["previous"] and draft["previous"] | {"body": drafting.resign(draft["previous"]["body"], *names)}
-                cur.execute("update drafts set body=%s, previous=%s where id=%s", (drafting.resign(draft["body"], *names), before and Jsonb(before), draft["id"]))
+                earlier = draft["previous"] and draft["previous"] | {"body": drafting.resign(draft["previous"]["body"], *names)}
+                cur.execute("update drafts set body=%s, previous=%s where id=%s", (drafting.resign(draft["body"], *names), earlier and Jsonb(earlier), draft["id"]))
         return choice
 
     def start_clock(self, cur, lead: dict, person: Person, now: datetime, first: bool = False) -> datetime:
@@ -501,10 +502,10 @@ class Pipeline:
             lead, person = cur.fetchone(), self.team.people.get(to)
             if lead is None or person is None or lead["answer_by"] is None or lead["owner"] == to:
                 return None
-            old = self.owner(lead)
+            old = self.team.people.get(lead["owner"])
             self._give(cur, lead, now, to=Choice(person, [f"Given by {user}"]))
             answer_by = self.start_clock(cur, lead, person, now)
-            audit(cur, lead_id, version, "given_to", {"by": user, "from": old.name, "to": person.name})
+            audit(cur, lead_id, version, "given_to", {"by": user, "from": old.name if old else lead["owner"], "to": person.name})
             return self.tell(cur, lead, f"Now with {person.first_name}: {self.who(lead)}", [f"Given by {user}. {person.first_name}, please answer by {self.clock(answer_by)}."])
 
     # ---- decisions made by people ---------------------------------------------------------------------------
