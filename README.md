@@ -25,7 +25,7 @@ python3 scripts/e2e.py                    # optional: runs the whole story and c
 | http://localhost:8224 | Mail catcher (Mailpit) |
 | http://localhost:8220 | n8n. Sign-in: `N8N_OWNER_EMAIL` / `N8N_OWNER_PASSWORD` in `.env` |
 
-`docker compose down` stops everything, `docker compose down -v` also deletes the data.
+`docker compose down` stops everything, `docker compose down -v` also deletes the data. The database keeps the passwords it was created with, so if you ever delete `.env`, delete the data too.
 
 ## How it works
 

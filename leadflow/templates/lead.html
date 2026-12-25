@@ -38,7 +38,7 @@
 <tbody>
 {% for a in trail %}
 <tr{% if a.event.endswith("_failed") %} class="bad"{% endif %}><td class="n left">{{ a.at.strftime("%d %b %H:%M:%S") }}</td><td>{{ a.event|event }}</td>
-<td>{% for k, v in a.detail.items() %}{% if v not in ("", none, []) and k not in ("submission_id",) %}<span class="kv"><i>{{ k.replace("_", " ") }}</i> {% if v is string or v is number %}{{ v }}{% else %}{{ v|join("; ") }}{% endif %}</span>{% endif %}{% endfor %}{% if a.model %}<span class="kv"><i>model</i> {{ a.model }}</span>{% endif %}</td>
+<td>{% for k, v in a.detail.items() %}{% if v not in ("", none, []) and k not in ("submission_id",) %}<span class="kv"><i>{{ k.replace("_", " ") }}</i> {% if v is boolean %}{{ "yes" if v else "no" }}{% elif v is string or v is number %}{{ v }}{% else %}{{ v|join("; ") }}{% endif %}</span>{% endif %}{% endfor %}{% if a.model %}<span class="kv"><i>model</i> {{ a.model }}</span>{% endif %}</td>
 <td class="n">{{ "{:,}".format(a.tokens_in + a.tokens_out) if a.model else "" }}</td></tr>
 {% endfor %}
 </tbody>

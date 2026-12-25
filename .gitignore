@@ -1,4 +1,6 @@
 # Local working files: never publish these
+AGENTS.md
+CLAUDE.md
 DEV_GUIDE.md
 STATUS.md
 .env
