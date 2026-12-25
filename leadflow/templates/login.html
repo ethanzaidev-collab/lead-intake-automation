@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block main %}
+<form method="post" action="/login" class="login">
+  <h1>Sign in to the lead desk</h1>
+  {% if error %}<p class="warning" role="alert">{{ error }}</p>{% endif %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <label>Name<input name="username" autocomplete="username" required autofocus></label>
+  <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="go">Sign in</button>
+  <p class="hint">Both are in the .env file that scripts/setup.py wrote: UI_USER and UI_PASSWORD.</p>
+</form>
+{% endblock %}

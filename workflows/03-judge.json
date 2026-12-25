@@ -1,0 +1,247 @@
+{
+  "id": "LeadDeskJudge",
+  "name": "03 Judge",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "lead_id"
+            },
+            {
+              "name": "version",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "id": "218a201b-9ddc-523e-bcb9-52bf165d4a18",
+      "name": "Lead to handle",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "LeadDeskRunner",
+          "mode": "list",
+          "cachedResultName": "00 Run one step with retries"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $('Lead to handle').first().json.lead_id }}",
+            "version": "={{ $('Lead to handle').first().json.version }}",
+            "step": "judge"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "version",
+              "displayName": "version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "step",
+              "displayName": "step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "b4a45cd7-0b13-557f-9d29-5021d695bec5",
+      "name": "Extract facts and score",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5b8ccc15-ec84-5fe1-9d1f-814b26febefa",
+              "leftValue": "={{ $json.ok === true && !$json.skipped }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2989dc34-b2d4-54cd-9755-f4efe588457b",
+      "name": "Go on?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "LeadDeskDispatch",
+          "mode": "list",
+          "cachedResultName": "04 Dispatch"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $('Lead to handle').first().json.lead_id }}",
+            "version": "={{ $('Lead to handle').first().json.version }}",
+            "tier": "={{ $json.tier }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "version",
+              "displayName": "version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "tier",
+              "displayName": "tier",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "b612dabe-7117-5698-a4e9-250697002a20",
+      "name": "Dispatch by tier",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        780,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Judge\nThe model copies facts out of the text and quotes the words that prove them. The lead desk checks every quote and works out the score and the tier from config/icp.yml. If the model's reply is unusable twice, a person decides.",
+        "width": 560,
+        "height": 180,
+        "color": 7
+      },
+      "id": "4119b402-3778-53c5-b22c-72b2acf3c6b9",
+      "name": "Note 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -260
+      ]
+    }
+  ],
+  "connections": {
+    "Lead to handle": {
+      "main": [
+        [
+          {
+            "node": "Extract facts and score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract facts and score": {
+      "main": [
+        [
+          {
+            "node": "Go on?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Go on?": {
+      "main": [
+        [
+          {
+            "node": "Dispatch by tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "timezone": "UTC"
+  },
+  "pinData": {},
+  "tags": []
+}

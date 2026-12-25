@@ -1,0 +1,57 @@
+# The ideal customer profile. This file is the only place where points, tiers and caps are decided.
+# The model never sees it: the model extracts facts, leadflow/score.py turns facts into points.
+company: Quillmarsh IT
+offer: Managed IT support for UK and Irish companies with 20 to 250 staff
+default_phone_region: GB
+
+dimensions:
+  service:
+    label: Need
+    max: 30
+    values: {managed_support: 30, security: 26, cloud_migration: 24, networking: 20, adjacent: 4, none: 0}
+    unknown: 6
+    caps: {adjacent: warm, none: cold}      # the best tier a lead with this value can reach
+  headcount:
+    label: Company size
+    max: 20
+    bands:
+      - {min: 20, max: 250, points: 20}
+      - {min: 10, max: 19, points: 10}
+      - {min: 251, max: 500, points: 10}
+    otherwise: 0
+    otherwise_cap: warm
+    unknown: 5
+  timeline:
+    label: Timing
+    max: 15
+    values: {within_month: 15, within_quarter: 11, later: 4}
+    unknown: 4
+  monthly_budget:                           # compared in GBP, converted with the fixed rates below
+    label: Budget
+    max: 15
+    bands:
+      - {min: 1500, points: 15}
+      - {min: 600, max: 1499.99, points: 8}
+    otherwise: 0
+    unknown: 4
+  role:
+    label: Decision maker
+    max: 10
+    values: {decision_maker: 10, influencer: 6, other: 2}
+    unknown: 3
+  country:
+    label: Region
+    max: 5
+    values: {GB: 5, IE: 5}
+    otherwise: 0
+    otherwise_cap: cold
+    unknown: 2
+  identity:                                 # worked out in code from the email address and the website
+    label: Contact details
+    max: 5
+    values: {work_email_matches_site: 5, work_email: 3, free_mailbox: 1}
+    unknown: 1
+
+tiers: {hot: 75, warm: 40}                  # below warm is cold
+
+gbp_rates: {GBP: 1.0, EUR: 0.86, USD: 0.78} # fixed demo rates, not live ones

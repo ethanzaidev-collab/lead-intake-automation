@@ -1,0 +1,237 @@
+{
+  "id": "LeadDeskEnrich",
+  "name": "02 Enrich",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "lead_id"
+            },
+            {
+              "name": "version",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "id": "665b6afd-ef85-5a01-98b7-103e9ab871e9",
+      "name": "Lead to handle",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "LeadDeskRunner",
+          "mode": "list",
+          "cachedResultName": "00 Run one step with retries"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $('Lead to handle').first().json.lead_id }}",
+            "version": "={{ $('Lead to handle').first().json.version }}",
+            "step": "enrich"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "version",
+              "displayName": "version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "step",
+              "displayName": "step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "e4e81a5a-5ede-5ac0-a5a1-6fe3a97e3d2a",
+      "name": "Read the company website",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bfbeba64-64ff-56d7-9ee4-fe48c5899819",
+              "leftValue": "={{ $json.ok === true && !$json.skipped }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "674d886e-a8ac-562f-9f91-bd35c4cf6cfa",
+      "name": "Go on?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "LeadDeskJudge",
+          "mode": "list",
+          "cachedResultName": "03 Judge"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $('Lead to handle').first().json.lead_id }}",
+            "version": "={{ $('Lead to handle').first().json.version }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "version",
+              "displayName": "version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "41266b46-8f0f-5b27-a1e0-4311743fa00b",
+      "name": "Judge the lead",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        780,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Enrich\nReads the home page the lead typed in. A page that is missing, blocked or broken is recorded and the lead moves on without it. In this demo only the sample sites in the repo can be read.",
+        "width": 560,
+        "height": 180,
+        "color": 7
+      },
+      "id": "c2510e34-fc04-55a6-a73f-e2a771fe24ab",
+      "name": "Note 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -260
+      ]
+    }
+  ],
+  "connections": {
+    "Lead to handle": {
+      "main": [
+        [
+          {
+            "node": "Read the company website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the company website": {
+      "main": [
+        [
+          {
+            "node": "Go on?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Go on?": {
+      "main": [
+        [
+          {
+            "node": "Judge the lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "timezone": "UTC"
+  },
+  "pinData": {},
+  "tags": []
+}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% import "_score.html" as s %}
+{% block title %}Reply to {{ lead.name }}{% endblock %}
+{% block main %}
+<p class="back"><a href="/">Back to the board</a></p>
+<div class="headline {{ lead.tier or 'open' }}">
+  <h1>Reply to {{ lead.name }}{% if lead.company %}<span>{{ lead.company }}</span>{% endif %}</h1>
+  {% if card %}<p class="verdict">{{ s.tier(lead.tier) }} <b>{{ lead.score }}</b> of 100</p>{% endif %}
+</div>
+{% if lead.suspicious %}<p class="warning">The text of this enquiry contains instructions aimed at this system. Read the reply with extra care.</p>{% endif %}
+<div class="two">
+<section>
+{% if usable %}
+  {% if error %}<p class="warning" role="alert">{{ error }}.</p>{% endif %}
+  <form method="post" action="/drafts/{{ draft.id }}?k={{ key }}" class="reply">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p class="to">To <b>{{ lead.email }}</b></p>
+    <label>Subject<input name="subject" value="{{ draft.subject }}" maxlength="200" required></label>
+    <label>Reply<textarea name="body" rows="16" required>{{ draft.body }}</textarea></label>
+    <div class="buttons"><button class="go" name="decision" value="approve">Approve and send</button><button name="decision" value="decline" formnovalidate>Decline, send nothing</button></div>
+    <p class="hint">Nothing has been sent yet. What you see here, with your changes, is exactly what goes out.</p>
+  </form>
+{% else %}
+  <p class="notice">This reply can no longer be changed. {{ {"approved": "It was approved and is being sent", "sending": "It is being sent", "sent": "It was sent", "declined": "It was declined", "unclear": "It is not clear whether it was sent"}.get(draft.state, "The lead has sent something new since, so a new reply replaces it") }}{% if draft.decided_by %} (decided by {{ draft.decided_by }}){% endif %}. <a href="/leads/{{ lead.id }}">Open the lead</a></p>
+{% endif %}
+</section>
+<section>
+  <h2>What they wrote</h2>
+  <blockquote>{{ lead.message }}</blockquote>
+  <h2>How the score came about</h2>
+  {% if card %}{{ s.scorecard(card) }}{% endif %}
+</section>
+</div>
+{% endblock %}

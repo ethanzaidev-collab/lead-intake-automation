@@ -1,0 +1,379 @@
+{
+  "id": "LeadDeskRecover",
+  "name": "07 Replay and recovery",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "resume-lead",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {
+          "responseCode": {
+            "values": {
+              "responseCode": 202
+            }
+          }
+        }
+      },
+      "id": "4b701262-4ae0-514c-96aa-269a53260a56",
+      "name": "Replay requested",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "d266d16d-33f4-5319-94ea-46d142e653d3",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LeadDeskHooks",
+          "name": "Calls from the lead desk"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "4a3d43ba-e508-59dd-b040-6621636b8faa",
+      "name": "Every minute",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://app:8000/v1/unfinished",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "d7d25beb-4b58-5b7f-8411-4708e6d87caf",
+      "name": "Find leads that stopped moving",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        220
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LeadDeskService",
+          "name": "Lead desk service"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1ecf393e-ed95-5b37-bcfc-eb87e884a157",
+              "name": "lead_id",
+              "value": "={{ $json.body?.lead_id ?? $json.lead_id ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "2ad9d12e-e1cc-5139-9b87-811cd163c80d",
+              "name": "version",
+              "value": "={{ $json.body?.version ?? $json.version ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "d6e636dc-5812-5027-a7cd-a7370bc7dc3f",
+              "name": "resume",
+              "value": "={{ $json.body?.resume ?? $json.resume ?? '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d7f6cf35-6626-52f3-ae0f-bb4eb2e320be",
+      "name": "Where to resume",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        520,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2183565e-c4ac-5522-a3c1-409a9e8114b2",
+                    "leftValue": "={{ $json.resume }}",
+                    "rightValue": "pipeline",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "From the start"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2f0093ac-8939-51a0-9da1-1d2de748f56c",
+                    "leftValue": "={{ $json.resume }}",
+                    "rightValue": "send",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "From sending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6d805ca9-ccc8-5d73-b41b-e0405de98a09",
+      "name": "From the start or from sending?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        780,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "LeadDeskEnrich",
+          "mode": "list",
+          "cachedResultName": "02 Enrich"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $json.lead_id }}",
+            "version": "={{ $json.version }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "version",
+              "displayName": "version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "52b5908d-0047-547f-ad27-af8e0b4dacc1",
+      "name": "Run through the steps again",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1080,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "LeadDeskSend",
+          "mode": "list",
+          "cachedResultName": "05 Send approved reply"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $json.lead_id }}",
+            "version": "={{ $json.version }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "version",
+              "displayName": "version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "208dc009-c8b2-56bd-959b-3b998745f414",
+      "name": "Send again",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1080,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Replay and recovery\n**Replay requested:** someone pressed Replay. The lead starts over, finished steps answer from memory, so nothing is created twice.\n**Every minute:** leads that were recorded but stopped moving, for example because n8n was restarted, are picked up again.",
+        "width": 640,
+        "height": 200,
+        "color": 7
+      },
+      "id": "c6f892eb-1615-5849-a190-ff5002302dbc",
+      "name": "Note 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -250
+      ]
+    }
+  ],
+  "connections": {
+    "Replay requested": {
+      "main": [
+        [
+          {
+            "node": "Where to resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every minute": {
+      "main": [
+        [
+          {
+            "node": "Find leads that stopped moving",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find leads that stopped moving": {
+      "main": [
+        [
+          {
+            "node": "Where to resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Where to resume": {
+      "main": [
+        [
+          {
+            "node": "From the start or from sending?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "From the start or from sending?": {
+      "main": [
+        [
+          {
+            "node": "Run through the steps again",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "timezone": "UTC"
+  },
+  "pinData": {},
+  "tags": []
+}

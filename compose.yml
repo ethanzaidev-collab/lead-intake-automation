@@ -1,0 +1,159 @@
+# Everything runs on this machine and every port is bound to 127.0.0.1.
+name: lead-intake-automation
+
+x-python: &python
+  image: lead-intake-automation-python
+  build: {context: ., dockerfile: docker/Dockerfile}
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-n8n-database: &n8n-database
+  DB_TYPE: postgresdb
+  DB_POSTGRESDB_HOST: postgres
+  DB_POSTGRESDB_DATABASE: n8n
+  DB_POSTGRESDB_USER: n8n
+  DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD:?run python3 scripts/setup.py first}
+  N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+  N8N_DIAGNOSTICS_ENABLED: "false"
+  N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+  N8N_TEMPLATES_ENABLED: "false"
+  N8N_PERSONALIZATION_ENABLED: "false"
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: lead-intake-automation-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      N8N_DB_PASSWORD: ${N8N_DB_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./docker/create-databases.sh:/docker-entrypoint-initdb.d/10-databases.sh:ro
+    healthcheck:
+      # -h: the server that runs the init script only listens on the socket, so this waits for the real one.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U leaddesk -d leaddesk"]
+      interval: 2s
+      timeout: 3s
+      retries: 40
+
+  n8n-import:
+    image: n8nio/n8n:3.7.6
+    container_name: lead-intake-automation-n8n-import
+    entrypoint: ["sh", "/lead-desk/n8n-import.sh"]
+    environment:
+      <<: *n8n-database
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      HOOK_TOKEN: ${HOOK_TOKEN}
+    volumes: ["./docker/n8n-import.sh:/lead-desk/n8n-import.sh:ro", "./workflows:/workflows:ro", "n8n-import:/home/node/.n8n"]
+    depends_on: {postgres: {condition: service_healthy}}
+
+  n8n:
+    image: n8nio/n8n:3.7.6
+    container_name: lead-intake-automation-n8n
+    restart: unless-stopped
+    entrypoint: ["sh", "/lead-desk/n8n-start.sh"]
+    environment:
+      <<: *n8n-database
+      N8N_EDITOR_BASE_URL: http://localhost:8220
+      N8N_WEBHOOK_URL: http://localhost:8220
+      N8N_SECURE_COOKIE: "false"             # plain http on localhost
+      GENERIC_TIMEZONE: UTC
+      N8N_INSTANCE_OWNER_MANAGED_BY_ENV: "true"
+      N8N_INSTANCE_OWNER_EMAIL: ${N8N_OWNER_EMAIL}
+      N8N_INSTANCE_OWNER_FIRST_NAME: Demo
+      N8N_INSTANCE_OWNER_LAST_NAME: Owner
+      N8N_OWNER_PASSWORD: ${N8N_OWNER_PASSWORD}
+      N8N_SSRF_PROTECTION_ENABLED: "true"    # of all internal addresses, workflows may only call the lead desk
+      N8N_SSRF_ALLOWED_HOSTNAMES: app
+      EXECUTIONS_DATA_MAX_AGE: "72"          # hours; execution logs contain lead ids and, for the intake, the form
+    ports: ["127.0.0.1:8220:5678"]
+    volumes: ["./docker/n8n-start.sh:/lead-desk/n8n-start.sh:ro"]
+    healthcheck:
+      # n8n calls itself ready before its webhooks are registered. Asking the intake webhook with the wrong
+      # method tells the two apart: once it is registered, n8n suggests the right method.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5678/webhook/lead-intake').then(r => r.text()).then(t => process.exit(t.includes('POST request') ? 0 : 1)).catch(() => process.exit(1))"]
+      start_period: 180s
+      start_interval: 2s
+      interval: 60s
+      timeout: 5s
+    depends_on:
+      n8n-import: {condition: service_completed_successfully}
+      app: {condition: service_healthy}
+
+  app:
+    <<: *python
+    container_name: lead-intake-automation-app
+    environment:
+      DATABASE_URL: postgresql://leaddesk:${APP_DB_PASSWORD}@postgres/leaddesk
+      LLM_PROVIDER: ${LLM_PROVIDER:-offline}
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      HOOK_TOKEN: ${HOOK_TOKEN}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET}
+      LINK_SECRET: ${LINK_SECRET}
+      UI_USER: ${UI_USER}
+      UI_PASSWORD: ${UI_PASSWORD}
+      CRM_TOKEN: ${CRM_TOKEN}
+      CHAT_TOKEN: ${CHAT_TOKEN}
+      ENRICH_MODE: ${ENRICH_MODE:-demo}
+      MAX_ATTEMPTS: ${MAX_ATTEMPTS:-4}
+      BACKOFF_BASE: ${BACKOFF_BASE:-2}
+      BACKOFF_MAX: ${BACKOFF_MAX:-60}
+    ports: ["127.0.0.1:8221:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+    depends_on: {postgres: {condition: service_healthy}}
+
+  website:
+    <<: *python
+    container_name: lead-intake-automation-website
+    command: ["uvicorn", "standins.website:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    environment:
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET}
+      INTAKE_URL: http://n8n:5678/webhook/lead-intake
+    ports: ["127.0.0.1:8225:8000"]
+
+  crm:
+    <<: *python
+    container_name: lead-intake-automation-crm
+    command: ["uvicorn", "standins.crm:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    environment: {CRM_TOKEN: "${CRM_TOKEN}", STANDIN_DATA: /data}
+    volumes: ["crm:/data"]
+    ports: ["127.0.0.1:8222:8000"]
+
+  chat:
+    <<: *python
+    container_name: lead-intake-automation-chat
+    command: ["uvicorn", "standins.chat:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    environment: {CHAT_TOKEN: "${CHAT_TOKEN}", STANDIN_DATA: /data}
+    volumes: ["chat:/data"]
+    ports: ["127.0.0.1:8223:8000"]
+
+  sites:
+    <<: *python
+    container_name: lead-intake-automation-sites
+    command: ["uvicorn", "standins.sites:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    ports: ["127.0.0.1:8226:8000"]
+
+  mail:
+    image: axllent/mailpit:v1.35.1           # catches email; it is not configured to pass any on
+    container_name: lead-intake-automation-mail
+    restart: unless-stopped
+    environment: {MP_DISABLE_VERSION_CHECK: "true"}
+    ports: ["127.0.0.1:8224:8025"]
+
+volumes:
+  database: {name: lead-intake-automation-database}
+  n8n-import: {name: lead-intake-automation-n8n-import}
+  crm: {name: lead-intake-automation-crm}
+  chat: {name: lead-intake-automation-chat}
+
+networks:
+  default: {name: lead-intake-automation-net}

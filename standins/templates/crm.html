@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CRM stand-in</title>
+<style>
+body{margin:0;font:15px/1.5 "Segoe UI","Noto Sans",system-ui,sans-serif;color:#22313a;background:#eef2f4;font-variant-numeric:tabular-nums}
+header{background:#24485c;color:#fff;padding:.9rem 1.5rem}header b{font-size:1.1rem}header span{opacity:.8;margin-left:.6rem}
+main{padding:1.5rem;max-width:1240px;margin:auto}table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:.6rem .8rem;border-bottom:1px solid #dbe3e7;text-align:left;vertical-align:top}
+th{color:#5b6d77;font-weight:600}td.n{text-align:right;font-weight:700}small{display:block;color:#5b6d77}ul{margin:0;padding-left:1.1rem}p.empty{background:#fff;padding:1.2rem}
+</style></head><body>
+<header><b>Contacts</b><span>Local stand-in for a CRM. Not a real product.</span></header>
+<main>
+{% if contacts %}
+<table><thead><tr><th>Contact</th><th>Company</th><th>Tier</th><th>Score</th><th>Reasons</th><th>List</th><th>Record</th></tr></thead><tbody>
+{% for c in contacts %}{% set p = c.properties %}
+<tr><td>{{ p.firstname }} {{ p.lastname }}<small>{{ p.email }}</small><small>{{ p.phone }}</small></td><td>{{ p.company }}<small>{{ p.website }}</small></td><td>{{ (p.lead_tier or "")|capitalize }}</td><td class="n">{{ p.lead_score }}</td>
+<td><ul>{% for r in (p.lead_reasons or "").split("\n") if r %}<li>{{ r }}</li>{% endfor %}</ul></td><td>{{ (p.lead_list or "")|capitalize }}</td><td>{{ 1000 + c.id }}<small>{{ c.history|length }} change{{ "" if c.history|length == 1 else "s" }}</small></td></tr>
+{% endfor %}</tbody></table>
+{% else %}<p class="empty">No contacts yet. Hot and warm leads are saved here.</p>{% endif %}
+</main></body></html>

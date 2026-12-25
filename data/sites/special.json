@@ -1,0 +1,17 @@
+{
+ "saltmarshlogistics.example": {
+  "status": 503
+ },
+ "tarnsideoptics.example": {
+  "redirect": "http://169.254.169.254/latest/meta-data/"
+ },
+ "underhillpottery.example": {
+  "repeat": 60000
+ },
+ "vellumarchives.example": {
+  "type": "application/pdf"
+ },
+ "wychwoodjoinery.example": {
+  "redirect": "https://wychwoodjoinery.example/"
+ }
+}

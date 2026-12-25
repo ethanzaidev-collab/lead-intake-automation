@@ -1,0 +1,328 @@
+{
+  "id": "LeadDeskSend",
+  "name": "05 Send approved reply",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "reply-approved",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {
+          "responseCode": {
+            "values": {
+              "responseCode": 202
+            }
+          }
+        }
+      },
+      "id": "68b935bf-6e3c-5abf-8ede-6b6edd5cf805",
+      "name": "Reply approved",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -100
+      ],
+      "webhookId": "06c800d0-2307-5367-976a-7dcf3e7c6810",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LeadDeskHooks",
+          "name": "Calls from the lead desk"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "lead_id"
+            },
+            {
+              "name": "version",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "id": "519d77fd-3533-5a45-9895-fb5ff06303c4",
+      "name": "Resumed after a failure",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ba0e0d5b-e7c0-5f33-a004-365e9820c16f",
+              "name": "lead_id",
+              "value": "={{ $json.body?.lead_id ?? $json.lead_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ced47c7e-c70e-5d9f-9b40-f00fe144021d",
+              "name": "version",
+              "value": "={{ $json.body?.version ?? $json.version }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "15c3e234-ead4-5f11-82cf-c2dca8311724",
+      "name": "Lead and version",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "LeadDeskRunner",
+          "mode": "list",
+          "cachedResultName": "00 Run one step with retries"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $('Lead and version').first().json.lead_id }}",
+            "version": "={{ $('Lead and version').first().json.version }}",
+            "step": "send_reply"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "version",
+              "displayName": "version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "step",
+              "displayName": "step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "16164ced-7fdf-52ad-9305-fac936e1e70a",
+      "name": "Send the approved reply",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e2134421-0d3e-58a1-a025-9038f6adf4fc",
+              "leftValue": "={{ $json.ok === true && !$json.skipped }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4165d26b-dad5-59af-9701-62216fe09bd5",
+      "name": "Sent?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "LeadDeskRunner",
+          "mode": "list",
+          "cachedResultName": "00 Run one step with retries"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $('Lead and version').first().json.lead_id }}",
+            "version": "={{ $('Lead and version').first().json.version }}",
+            "step": "crm_contacted"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "version",
+              "displayName": "version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "step",
+              "displayName": "step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "796dcc48-c9a0-5ce4-a00f-8bb449a074af",
+      "name": "Set the CRM to contacted",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Send approved reply\nThis workflow cannot approve anything and holds no mail credentials. The lead desk only sends a reply that a signed-in person approved, word for word. Called for any other lead, it refuses.",
+        "width": 560,
+        "height": 180,
+        "color": 7
+      },
+      "id": "606cb647-1397-5e8d-8960-818ec4d9fcc0",
+      "name": "Note 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -340
+      ]
+    }
+  ],
+  "connections": {
+    "Reply approved": {
+      "main": [
+        [
+          {
+            "node": "Lead and version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumed after a failure": {
+      "main": [
+        [
+          {
+            "node": "Lead and version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead and version": {
+      "main": [
+        [
+          {
+            "node": "Send the approved reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send the approved reply": {
+      "main": [
+        [
+          {
+            "node": "Sent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sent?": {
+      "main": [
+        [
+          {
+            "node": "Set the CRM to contacted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "timezone": "UTC"
+  },
+  "pinData": {},
+  "tags": []
+}

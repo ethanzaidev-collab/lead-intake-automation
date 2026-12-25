@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% import "_score.html" as s %}
+{% block title %}{{ lead.name }}{% endblock %}
+{% block main %}
+<p class="back"><a href="/">Back to the board</a></p>
+<div class="headline {{ lead.tier or 'open' }}">
+  <h1>{{ lead.name }}{% if lead.company %}<span>{{ lead.company }}</span>{% endif %}</h1>
+  <p class="verdict">{{ s.tier(lead.tier) }}{% if lead.score is not none %} <b>{{ lead.score }}</b> of 100{% endif %}<small>{{ lead.status|status }}</small></p>
+</div>
+{% if lead.suspicious %}<p class="warning">The text of this enquiry contains instructions aimed at this system. They were set aside and earned no points.{% if card and card.removed %} Set aside: {% for r in card.removed %}<q>{{ r }}</q>{% endfor %}{% endif %}</p>{% endif %}
+{% if draft and draft.link %}<p class="notice">A reply is waiting for your decision. <a href="{{ draft.link }}">Read and approve the reply</a></p>{% endif %}
+<div class="two">
+<section>
+  <h2>How the score came about</h2>
+  {% if card %}{% if card.note %}<p>{{ card.note }}.</p>{% endif %}{{ s.scorecard(card) }}{% else %}<p class="empty">This lead has not been scored yet.</p>{% endif %}
+</section>
+<section>
+  <h2>What they wrote</h2>
+  <blockquote>{{ lead.message }}</blockquote>
+  <dl class="facts">
+    <dt>Email</dt><dd>{{ lead.email }}</dd>
+    <dt>Phone</dt><dd>{{ lead.phone or lead.phone_as_typed or "Not given" }}</dd>
+    <dt>Website</dt><dd>{{ lead.website_host or "Not given" }}</dd>
+    <dt>CRM record</dt><dd>{{ lead.crm_id or "None" }}</dd>
+  </dl>
+  {% if draft and draft.state != "pending" %}
+  <h2>Reply</h2>
+  <p>{{ {"approved": "Approved, being sent", "sending": "Being sent", "sent": "Sent", "declined": "Declined", "unclear": "It is not clear whether this was sent. Check the mailbox before sending it again", "superseded": "Replaced by a newer enquiry"}[draft.state] }}{% if draft.decided_by %} by {{ draft.decided_by }}{% endif %}.</p>
+  <blockquote><b>{{ draft.subject }}</b>
+{{ draft.body }}</blockquote>
+  {% endif %}
+</section>
+</div>
+<section>
+<h2>Everything that happened</h2>
+<table class="list trail">
+<thead><tr><th>Time (UTC)</th><th>Step</th><th>Details</th><th class="n">Tokens</th></tr></thead>
+<tbody>
+{% for a in trail %}
+<tr{% if a.event.endswith("_failed") %} class="bad"{% endif %}><td class="n left">{{ a.at.strftime("%d %b %H:%M:%S") }}</td><td>{{ a.event|event }}</td>
+<td>{% for k, v in a.detail.items() %}{% if v not in ("", none, []) and k not in ("submission_id",) %}<span class="kv"><i>{{ k.replace("_", " ") }}</i> {% if v is string or v is number %}{{ v }}{% else %}{{ v|join("; ") }}{% endif %}</span>{% endif %}{% endfor %}{% if a.model %}<span class="kv"><i>model</i> {{ a.model }}</span>{% endif %}</td>
+<td class="n">{{ "{:,}".format(a.tokens_in + a.tokens_out) if a.model else "" }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</section>
+{% endblock %}

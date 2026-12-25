@@ -1,0 +1,7 @@
+*
+!requirements.txt
+!config
+!leadflow
+!standins
+!data/sites
+**/__pycache__

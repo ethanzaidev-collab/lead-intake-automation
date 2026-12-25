@@ -1,0 +1,27 @@
+{% macro strip(card) %}
+{# One strip of 100 units. Each dimension owns as many units as it can earn; the filled part is what it earned. #}
+<svg class="strip {{ card.tier }}" viewBox="0 0 100 5" preserveAspectRatio="none" role="img" aria-label="Score {{ card.score }} of 100">
+{% set ns = namespace(x=0) %}
+{% for r in card.rows %}<rect class="room" x="{{ ns.x }}" y="0" width="{{ r.max - 0.5 }}" height="5"/><rect class="earned{% if not r.known %} unknown{% endif %}" x="{{ ns.x }}" y="0" width="{{ [r.points, r.max - 0.5]|min }}" height="5"/>{% set ns.x = ns.x + r.max %}{% endfor %}
+</svg>
+{% endmacro %}
+
+{% macro scorecard(card) %}
+{% if card.rows %}
+{{ strip(card) }}
+<table class="card">
+<thead><tr><th>What we look at</th><th class="n">Points</th><th>Why</th></tr></thead>
+<tbody>
+{% for r in card.rows %}
+<tr{% if not r.known %} class="unknown"{% endif %}>
+  <th>{{ r.label }}</th>
+  <td class="n">{{ r.points }}<span> / {{ r.max }}</span></td>
+  <td>{{ r.reason }}{% if r.quote %}<q>{{ r.quote }}</q><small>{{ "from the message" if r.source == "message" else "from their website" }}</small>{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% endif %}
+{% endmacro %}
+
+{% macro tier(name) %}<span class="tier {{ name or 'open' }}">{{ {"hot": "Hot", "warm": "Warm", "cold": "Cold", "spam": "Spam", "review": "For review"}.get(name, "In progress") }}</span>{% endmacro %}

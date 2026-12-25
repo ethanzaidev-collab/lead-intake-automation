@@ -1,0 +1,409 @@
+{
+  "id": "LeadDeskRunner",
+  "name": "00 Run one step with retries",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "lead_id"
+            },
+            {
+              "name": "version",
+              "type": "number"
+            },
+            {
+              "name": "step"
+            }
+          ]
+        }
+      },
+      "id": "43103033-7fec-5dd4-9fbd-cce022481219",
+      "name": "Step requested",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://app:8000/v1/leads/{{ $('Step requested').first().json.lead_id }}/steps/{{ $('Step requested').first().json.step }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ version: $('Step requested').first().json.version }) }}",
+        "options": {
+          "timeout": 100000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "5644d3fa-f603-54fe-b530-3932176d5185",
+      "name": "Ask the lead desk to do it",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LeadDeskService",
+          "name": "Lead desk service"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2ffdabc6-b69a-5407-8920-837d14d146f5",
+              "leftValue": "={{ $json.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "482f35fc-527b-5858-b59f-7b27c631dd07",
+      "name": "Done?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c0a228a0-0424-591c-81fb-c4d8b394e1e7",
+              "name": "ok",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "85af58c7-24c6-5533-ab20-c4d03efaa28d",
+              "name": "skipped",
+              "value": "={{ $json.skipped ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "0d14d829-8afd-5d3b-a55e-0b532078b3a0",
+              "name": "tier",
+              "value": "={{ $json.tier ?? '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "053d6691-fedd-59ae-ba56-4aeb075df2ea",
+      "name": "Report success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        760,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7fa1c978-8804-59d1-afe4-4c2141275dc7",
+              "leftValue": "={{ $json.retry === true || ($json.ok === undefined && $runIndex < 6) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b0976319-64d8-588c-8569-35c45c73a3c0",
+      "name": "Worth another try?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        760,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "amount": "={{ $json.delay_seconds ?? Math.min(60, 2 ** ($runIndex + 1)) }}",
+        "unit": "seconds"
+      },
+      "id": "0e044959-e3fa-55f1-b0e7-a08ea554dd7b",
+      "name": "Wait, longer each time",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        20
+      ],
+      "webhookId": "c434fdf5-746b-53a7-aee9-db43544e3ce1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "279625be-18e9-5261-b51b-d198869677d4",
+              "leftValue": "={{ !!$json.dead_letter_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e2792206-18d6-5b4f-a26f-74211ded1a96",
+      "name": "Did it end in the failure queue?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "LeadDeskAlert",
+          "mode": "list",
+          "cachedResultName": "06 Failure alert"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "dead_letter_id": "={{ $json.dead_letter_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "dead_letter_id",
+              "displayName": "dead_letter_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "35684078-8bb1-59e7-b3b4-fb27068ba4ca",
+      "name": "Alert the operators",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1300,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ea371eb4-26c3-50d3-b431-b2d16b357c1c",
+              "name": "ok",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "23463ea4-f2e8-569b-8bc1-96ea272398f2",
+              "name": "tier",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "20c54641-b8f8-5e7d-b9db-4c011fa7aae3",
+      "name": "Report failure",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1300,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Every call to the outside goes through here\nThe lead desk does the work and remembers what is finished, so asking twice is harmless. It also says whether to try again and how long to wait. After the last attempt the lead sits in the failure queue and nothing is lost.\n\nIf the lead desk itself does not answer, this workflow waits 2, 4, 8 ... seconds. After that, the sweep in workflow 07 picks the lead up.",
+        "width": 620,
+        "height": 250,
+        "color": 7
+      },
+      "id": "94ab3ba5-0729-5be6-9178-539fe15148c5",
+      "name": "Note 9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -330
+      ]
+    }
+  ],
+  "connections": {
+    "Step requested": {
+      "main": [
+        [
+          {
+            "node": "Ask the lead desk to do it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask the lead desk to do it": {
+      "main": [
+        [
+          {
+            "node": "Done?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Done?": {
+      "main": [
+        [
+          {
+            "node": "Report success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Worth another try?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Worth another try?": {
+      "main": [
+        [
+          {
+            "node": "Wait, longer each time",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Did it end in the failure queue?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait, longer each time": {
+      "main": [
+        [
+          {
+            "node": "Ask the lead desk to do it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Did it end in the failure queue?": {
+      "main": [
+        [
+          {
+            "node": "Report failure",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Alert the operators",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "timezone": "UTC"
+  },
+  "pinData": {},
+  "tags": []
+}

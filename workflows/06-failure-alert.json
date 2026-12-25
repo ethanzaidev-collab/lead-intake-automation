@@ -1,0 +1,95 @@
+{
+  "id": "LeadDeskAlert",
+  "name": "06 Failure alert",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "dead_letter_id"
+            }
+          ]
+        }
+      },
+      "id": "38606ed4-cd1c-5a84-8412-f2a0cc89873b",
+      "name": "A step gave up",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://app:8000/v1/dead-letters/{{ $json.dead_letter_id }}/alert",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "1cbb1f54-fcd9-515a-978a-83452417bdae",
+      "name": "Post to the operators' channel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LeadDeskService",
+          "name": "Lead desk service"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## Failure alert\nA step used up its attempts. The lead waits in the failure queue on the board, and the operators get a message. If the chat tool is what broke, the board still shows the lead.",
+        "width": 520,
+        "height": 170,
+        "color": 7
+      },
+      "id": "2e503042-087d-52e9-9f1e-3c5c3bb7b853",
+      "name": "Note 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -240
+      ]
+    }
+  ],
+  "connections": {
+    "A step gave up": {
+      "main": [
+        [
+          {
+            "node": "Post to the operators' channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "timezone": "UTC"
+  },
+  "pinData": {},
+  "tags": []
+}

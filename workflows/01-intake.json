@@ -1,0 +1,247 @@
+{
+  "id": "LeadDeskIntake",
+  "name": "01 Intake",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intake",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "507bdf65-f1d3-59bc-86ff-c386e0f4c34d",
+      "name": "Form submitted",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "55c09132-7b3c-5edb-b83c-4d5d0add4a71"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://app:8000/v1/intake",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Lead-Timestamp",
+              "value": "={{ $json.headers['x-lead-timestamp'] ?? '' }}"
+            },
+            {
+              "name": "X-Lead-Signature",
+              "value": "={{ $json.headers['x-lead-signature'] ?? '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "8ec0b1c1-8dca-5890-bc22-a42541e1f167",
+      "name": "Check and record",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LeadDeskService",
+          "name": "Lead desk service"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body ?? { process: false, error: 'temporarily unavailable' }) }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode ?? 503 }}"
+        }
+      },
+      "id": "c2883e5d-7f33-5547-8eee-06840a816c41",
+      "name": "Answer the form",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5b85d55f-b540-5f47-8b44-fd49097a3604",
+              "leftValue": "={{ $json.body?.process === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d683a493-3375-59d2-b11a-44c3f264212e",
+      "name": "Anything new to handle?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "LeadDeskEnrich",
+          "mode": "list",
+          "cachedResultName": "02 Enrich"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $json.body.lead_id }}",
+            "version": "={{ $json.body.version }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "version",
+              "displayName": "version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "9d4be131-5bfa-5162-b3ac-9842476802b5",
+      "name": "Start handling the lead",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Intake\nThe raw bytes of the form are passed on unchanged, because the signature covers exactly those bytes. The lead desk checks the signature, cleans the fields and decides whether this is a new lead, a repeat or an update.\n\nThe form gets its answer as soon as the lead is recorded.",
+        "width": 620,
+        "height": 220,
+        "color": 7
+      },
+      "id": "0bd8aea3-2445-57c3-b64c-8ce8e6b1d7fa",
+      "name": "Note 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -300
+      ]
+    }
+  ],
+  "connections": {
+    "Form submitted": {
+      "main": [
+        [
+          {
+            "node": "Check and record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check and record": {
+      "main": [
+        [
+          {
+            "node": "Answer the form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer the form": {
+      "main": [
+        [
+          {
+            "node": "Anything new to handle?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything new to handle?": {
+      "main": [
+        [
+          {
+            "node": "Start handling the lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "timezone": "UTC"
+  },
+  "pinData": {},
+  "tags": []
+}

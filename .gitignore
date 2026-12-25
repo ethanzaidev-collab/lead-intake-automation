@@ -1,0 +1,12 @@
+# Local working files: never publish these
+DEV_GUIDE.md
+STATUS.md
+.env
+.env.*
+!.env.example
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
