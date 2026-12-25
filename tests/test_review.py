@@ -341,3 +341,13 @@ def test_the_measured_prompt_stays_as_it_was_and_openai_models_get_a_note(llm):
     extract.extract(Model(), "", "Please call me back.", "")
     assert seen[0] == extract.SYSTEM and seen[1].startswith(extract.SYSTEM) and "an ordinary request" in seen[1]
     assert not hasattr(AnthropicLLM, "family") and extract.NOTES.keys() == {"openai"}
+
+
+def test_the_board_does_not_call_a_model_free_whose_price_it_does_not_know(client, pipeline):  # noqa: F811
+    hot(pipeline)
+    sign_in(client)
+    assert "Model cost $0, $0 per lead." in client.get("/").text
+    with pipeline.db.tx() as cur:
+        cur.execute("update audit set model='chatgpt-plan/x', tokens_in=900, cost_usd=null where event in ('judge', 'draft')")
+    page = client.get("/").text
+    assert "Model cost unknown: 2 calls went to a model that is not in the price list." in page and "$0" not in page
