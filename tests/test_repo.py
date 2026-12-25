@@ -164,7 +164,10 @@ def test_the_readme_has_the_sections_a_reader_looks_for_in_this_order():
 
 def test_the_portfolio_entry_claims_no_figure_that_the_readme_does_not_give():
     entry = (ROOT / "docs" / "upwork_portfolio_entry.md").read_text(encoding="utf-8")
-    result = entry.split("**Result.**")[1].split("**Stack.**")[0]
+    field = {name: entry.split(f"## {name}\n")[1].split("\n## ")[0].strip() for name in ("Title", "Your role", "Description", "Skills to tag")}
+    assert len(field["Title"]) <= 70 and len(field["Your role"]) <= 100 and len(field["Description"]) <= 600  # the limits of the form
+    assert len(field["Skills to tag"].split("\n")[0].split(", ")) == 5
+    result = field["Description"] + entry.split("**Result.**")[1].split("**Stack.**")[0]
     readme = re.sub(r"[*|`]", " ", (ROOT / "README.md").read_text(encoding="utf-8"))
     figures = re.findall(r"\d+ of \d+|\b\d{2,}\b", result)
     assert len(figures) >= 6
