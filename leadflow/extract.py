@@ -10,12 +10,13 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
+from .errors import StepError
 from .guard import REMOVED, redact_contacts, strip_instructions
-from .llm import LLM
+from .llm import LLM, usage_of
 
 Kind = Literal["buyer", "vendor", "job_seeker", "student", "spam", "other"]
 Service = Literal["managed_support", "security", "cloud_migration", "networking", "adjacent", "none"]
@@ -40,7 +41,7 @@ Reply with one JSON object and nothing else:
 
 "language" is the two-letter code of the message's language.
 
-"facts" may contain these keys. Leave a key out when the text does not state it. Never guess.
+"facts" has these keys. Set a key to null when the text does not state it. Never guess.
 - "service": what they need. "managed_support" (day-to-day IT support, helpdesk, outsourcing IT), "security" (security review, incident, backup, compliance), "cloud_migration" (moving mail, files or servers to the cloud), "networking" (wifi, cabling, office network), "adjacent" (something an IT firm might be asked but that is not one of these: a website, custom software, buying or repairing single devices), "none" (they say they need no IT service)
 - "headcount": number of people in the organisation, as an integer. For a range, the lower number.
 - "monthly_budget": {"value": <number>, "currency": "GBP" | "EUR" | "USD", "period": "month" | "year", "quote": ..., "source": ...}. The amount exactly as stated, without converting it.
@@ -49,6 +50,40 @@ Reply with one JSON object and nothing else:
 - "country": two-letter code of the country the organisation is in
 
 Every fact needs "quote", copied character for character from "message" or "website_text" and no longer than one sentence, and "source", which says which of the two it came from. When both state a fact, use the message."""
+
+
+def _fact(value: dict, **more: dict) -> dict:
+    properties = {"value": value, **more, "quote": {"type": "string"}, "source": {"type": "string", "enum": ["message", "website_text"]}}
+    return {"anyOf": [_object(properties), {"type": "null"}]}
+
+
+def _object(properties: dict) -> dict:
+    return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
+
+
+def _one_of(choices) -> dict:
+    return {"type": "string", "enum": list(get_args(choices))}
+
+
+# What the providers are told to stick to. Only features that both Claude and OpenAI support: every key required,
+# null for "not stated", no numeric limits. The pydantic models below stay the judge of what comes back.
+SCHEMA = _object(
+    {
+        "kind": _one_of(Kind),
+        "language": {"type": "string"},
+        "suspicious": {"type": "boolean"},
+        "facts": _object(
+            {
+                "service": _fact(_one_of(Service)),
+                "headcount": _fact({"type": "integer"}),
+                "monthly_budget": _fact({"type": "number"}, currency={"type": "string", "enum": ["GBP", "EUR", "USD"]}, period={"type": "string", "enum": ["month", "year"]}),
+                "timeline": _fact(_one_of(Timeline)),
+                "role": _fact(_one_of(Role)),
+                "country": _fact({"type": "string"}),
+            }
+        ),
+    }
+)
 
 
 class _Strict(BaseModel):
@@ -116,6 +151,9 @@ class Extraction:
     tokens_in: int = 0
     tokens_out: int = 0
     error: str = ""
+
+    def usage(self) -> dict:
+        return usage_of(self.model, self.tokens_in, self.tokens_out)
 
 
 def build_input(company: str, message: str, website_text: str) -> tuple[str, dict[str, str], list[str]]:
@@ -200,7 +238,11 @@ def extract(llm: LLM, company: str, message: str, website_text: str) -> Extracti
     result = Extraction(ok=False, removed=removed, suspicious=bool(removed))
     prompt = user
     for attempt in (1, 2):
-        completion = llm.complete(SYSTEM, prompt)
+        try:
+            completion = llm.complete(SYSTEM, prompt, SCHEMA)
+        except StepError as exc:
+            exc.usage = result.usage()  # a first call may have been paid for already
+            raise
         result.attempts = attempt
         result.model = completion.model
         result.tokens_in += completion.tokens_in
@@ -208,7 +250,7 @@ def extract(llm: LLM, company: str, message: str, website_text: str) -> Extracti
         try:
             reply = parse_reply(completion.text)
         except (ValueError, ValidationError, RecursionError) as exc:
-            result.error = _short(exc)
+            result.error = completion.problem or _short(exc)
             prompt = f"{user}\n\nYour previous reply could not be used: {result.error}\nReply again with the JSON object only."
             continue
         result.ok, result.error = True, ""

@@ -20,7 +20,8 @@ VERSION = "2026-09"
 class HubSpotCRM:
     def __init__(self, base_url: str, token: str, client: httpx.Client | None = None) -> None:
         self.base = f"{base_url.rstrip('/')}/crm/objects/{VERSION}/contacts"
-        self.token = token
+        self.gdpr = f"{base_url.rstrip('/')}/crm/v3/objects/contacts/gdpr-delete"
+        self.headers = {"Authorization": f"Bearer {token}"}
         self.client = client or httpx.Client(timeout=8.0)
 
     def upsert(self, contact: dict) -> dict:
@@ -34,12 +35,14 @@ class HubSpotCRM:
             "website": contact.get("website") or "",
             "lifecyclestage": "lead",
             "lead_tier": contact["tier"],
-            "lead_score": str(contact["score"]),
+            "lead_score": "" if contact["score"] is None else str(contact["score"]),
             "lead_reasons": "\n".join(contact["reasons"]),
             "lead_list": contact["list"],
         }
         body = {"inputs": [{"id": contact["email"], "idProperty": "email", "properties": properties}]}
-        data = call(self.client, "The CRM", "POST", f"{self.base}/batch/upsert", self.token, body)
+        data = call(self.client, "The CRM", "POST", f"{self.base}/batch/upsert", self.headers, body)
+        if data.get("errors"):  # status 207: the batch went through, our one record did not
+            raise Permanent(f"The CRM refused the record: {str(data['errors'][0].get('message', 'no reason given'))[:200]}")
         results = data.get("results") or []
         if not results or not results[0].get("id"):
             raise Permanent("The CRM accepted the request but returned no record")
@@ -47,6 +50,19 @@ class HubSpotCRM:
 
     def mark_contacted(self, email: str, when: str) -> None:
         body = {"properties": {"lead_list": "contacted", "lead_contacted_at": when}}
-        data = call(self.client, "The CRM", "PATCH", f"{self.base}/{quote(email, safe='')}?idProperty=email", self.token, body)
+        data = call(self.client, "The CRM", "PATCH", f"{self.base}/{quote(email, safe='')}?idProperty=email", self.headers, body)
         if not data.get("id"):
             raise Retryable("The CRM did not confirm the update")
+
+    def forget(self, email: str) -> bool:
+        """Delete for good. The date-versioned docs do not list this call yet, so it is the documented v3 one.
+
+        https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/contacts/gdpr/gdpr-delete-contact
+        """
+        try:
+            call(self.client, "The CRM", "POST", self.gdpr, self.headers, {"objectId": email, "idProperty": "email"})
+        except Permanent as exc:
+            if "(404)" in str(exc):
+                return False
+            raise
+        return True

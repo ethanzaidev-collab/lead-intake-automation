@@ -25,7 +25,7 @@ from .db import Database, audit
 from .enrich import SiteReader
 from .errors import NotReady, Permanent, Retryable, StepError
 from .llm import LLM
-from .normalise import identity_signal
+from .normalise import dedupe_key, identity_signal, normalise_email
 from .score import ICP, score
 from .signing import link_token
 
@@ -44,6 +44,9 @@ RULES: dict[str, tuple[tuple[str, ...], tuple[str, ...] | None]] = {
     "send_reply": ((), None),  # guarded by the approval itself, see _send_reply
     "crm_contacted": (("send_reply",), None),
 }
+
+# What a person may turn a lead into, by its status. Later than this, an email or a decision already exists.
+CHOICES: dict[str, tuple[str, ...]] = {"needs_review": ("hot", "warm", "cold"), "closed": ("hot", "warm"), "nurture": ("hot",)}
 
 
 def reply_digest(to: str, subject: str, body: str) -> str:
@@ -71,7 +74,7 @@ class Pipeline:
         except StepError as exc:
             return self._failed(lead, step, attempt, exc, retry=False)
         except Exception as exc:  # a bug, or the database: record it and let a person see it
-            log.exception("step %s failed", step)
+            log.error("step %s failed: %s", step, type(exc).__name__)  # no traceback: its values can be personal data
             return self._failed(lead, step, attempt, Permanent(f"Unexpected error ({type(exc).__name__})"), retry=False)
         return self._done(lead, step, attempt, result)
 
@@ -140,7 +143,7 @@ class Pipeline:
             cur.execute("update leads set updated_at=now() where id=%s", (lead["id"],))
             detail = {"attempt": attempt, "error": str(exc)}
             if retry:
-                audit(cur, lead["id"], lead["version"], step + "_retry", {**detail, "next_try_in_seconds": delay})
+                audit(cur, lead["id"], lead["version"], step + "_retry", {**detail, "next_try_in_seconds": delay}, **(exc.usage or {}))
                 return {"ok": False, "retry": True, "delay_seconds": delay, "error": str(exc)}
             cur.execute(
                 """insert into dead_letters (id, lead_id, version, step, error, attempts) values (%s,%s,%s,%s,%s,%s)
@@ -149,7 +152,7 @@ class Pipeline:
                 (uuid.uuid4(), lead["id"], lead["version"], step, str(exc), attempt),
             )
             dead = str(cur.fetchone()["id"])
-            audit(cur, lead["id"], lead["version"], step + "_failed", detail)
+            audit(cur, lead["id"], lead["version"], step + "_failed", detail, **(exc.usage or {}))
         return {"ok": False, "retry": False, "dead_letter_id": dead, "error": str(exc)}
 
     @staticmethod
@@ -173,7 +176,6 @@ class Pipeline:
     def _judge(self, lead: dict) -> dict:
         page = self._step_result(lead, "enrich").get("page", {})
         found = extraction.extract(self.llm, lead["company"], lead["message"], f"{page.get('title', '')}\n{page.get('text', '')}".strip())
-        usage = {"model": found.model, "tokens_in": found.tokens_in, "tokens_out": found.tokens_out}
         if found.ok:
             card = score(self.icp, found.facts, found.kind, identity_signal(lead["email"], lead["website_host"]))
         else:
@@ -187,7 +189,7 @@ class Pipeline:
                 "tier": card["tier"], "score": card["score"], "reasons": card["reasons"], "suspicious": found.suspicious,
                 "facts_refused": len(found.rejected), "sentences_removed": len(found.removed), "model_calls": found.attempts, "error": found.error,
             },
-            "usage": usage,
+            "usage": found.usage(),
         }
 
     def _crm(self, lead: dict) -> dict:
@@ -203,29 +205,32 @@ class Pipeline:
         return {"lead": changes, "audit": {"crm_id": record["id"], "created": record["created"], "list": contact["list"]}}
 
     def _draft(self, lead: dict) -> dict:
-        subject, body = drafting.template_reply(lead["name"], lead["scorecard"]["facts"])
+        if self._draft_row(lead):  # a crash came between writing the draft and recording the step
+            return {"lead": {"status": "awaiting_approval"}, "audit": {"note": "had already been written"}}
+        written = drafting.write(self.llm, lead["name"], lead["scorecard"]["facts"], lead["message"])
         with self.db.tx() as cur:
             cur.execute(
-                "insert into drafts (id, lead_id, version, subject, body) values (%s,%s,%s,%s,%s) on conflict (lead_id, version) do nothing",
-                (uuid.uuid4(), lead["id"], lead["version"], subject, body),
+                "insert into drafts (id, lead_id, version, subject, body, written_by) values (%s,%s,%s,%s,%s,%s) on conflict (lead_id, version) do nothing",
+                (uuid.uuid4(), lead["id"], lead["version"], written.subject, written.body, written.written_by),
             )
-        return {"lead": {"status": "awaiting_approval"}, "audit": {"written_by": "template"}}
+        return {"lead": {"status": "awaiting_approval"}, "audit": {"written_by": written.written_by, "not_used_because": written.problems}, "usage": written.usage}
 
     def _notify(self, lead: dict) -> dict:
         draft = self._draft_row(lead)
         url = f"{self.settings.public_url}/drafts/{draft['id']}?k={link_token(self.settings.link_secret, str(draft['id']))}"
         who = f"{lead['name']}, {lead['company']}" if lead["company"] else lead["name"]
-        lines = [f"Score {lead['score']} of 100", *lead["scorecard"]["reasons"]]
+        lines = [f"Score {lead['score']} of 100"] if lead["score"] is not None else []
+        lines += lead["scorecard"]["reasons"]
         if lead["suspicious"]:
             lines.append("Check with care: the text contains instructions aimed at this system. They were ignored.")
         lines.append(f"Draft reply, waiting for approval:\n{draft['subject']}\n\n{draft['body']}")
-        self.chat.post(self.settings.chat_channel, f"Hot lead: {who}", f"Hot lead: {who}", lines, ("Read and approve the reply", url))
+        self.post(lead["id"], self.settings.chat_channel, f"Hot lead: {who}", lines, ("Read and approve the reply", url))
         return {"lead": {"routed_at": datetime.now(UTC)}, "audit": {"channel": self.settings.chat_channel}}
 
     def _review(self, lead: dict) -> dict:
         who = f"{lead['name']}, {lead['company']}" if lead["company"] else lead["name"]
         url = f"{self.settings.public_url}/leads/{lead['id']}"
-        self.chat.post(self.settings.chat_channel, f"Needs a decision: {who}", f"Needs a decision: {who}", lead["scorecard"]["reasons"], ("Open the lead", url))
+        self.post(lead["id"], self.settings.chat_channel, f"Needs a decision: {who}", lead["scorecard"]["reasons"], ("Open the lead and decide", url))
         return {"lead": {"status": "needs_review", "routed_at": datetime.now(UTC)}, "audit": {"channel": self.settings.chat_channel}}
 
     def _close(self, lead: dict) -> dict:
@@ -266,7 +271,13 @@ class Pipeline:
         self.crm.mark_contacted(lead["email"], datetime.now(UTC).isoformat(timespec="seconds"))
         return {"audit": {"crm_id": lead["crm_id"]}}
 
-    def _draft_row(self, lead: dict) -> dict:
+    def post(self, lead_id, channel: str, title: str, lines: list[str], button: tuple[str, str]) -> None:
+        """Post to the chat tool and remember where, so that the message can be deleted with the lead."""
+        ts = self.chat.post(channel, title, title, lines, button)
+        with self.db.tx() as cur:
+            cur.execute("insert into posts (lead_id, channel, ts) values (%s,%s,%s) on conflict do nothing", (lead_id, channel, ts))
+
+    def _draft_row(self, lead: dict) -> dict | None:
         with self.db.tx() as cur:
             cur.execute("select * from drafts where lead_id=%s and version=%s", (lead["id"], lead["version"]))
             return cur.fetchone()
@@ -295,6 +306,7 @@ class Pipeline:
                     "update drafts set state='approved', subject=%s, body=%s, edited=%s, approved_sha256=%s, decided_by=%s, decided_at=now() where id=%s",
                     (subject, body, edited, reply_digest(draft["email"], subject, body), user, draft_id),
                 )
+                cur.execute("update leads set status='approved', updated_at=now() where id=%s", (draft["lead_id"],))
                 audit(cur, draft["lead_id"], draft["version"], "reply_approved", {"by": user, "edited": edited})
             else:
                 cur.execute("update drafts set state='declined', decided_by=%s, decided_at=now() where id=%s", (user, draft_id))
@@ -309,6 +321,9 @@ class Pipeline:
             dead = cur.fetchone()
             if dead is None:
                 return None
+            cur.execute("select 1 from drafts where lead_id=%s and version=%s and state='unclear'", (dead["lead_id"], dead["version"]))
+            if dead["step"] == "send_reply" and cur.fetchone():
+                return None  # sending again needs a person who has looked into the mailbox, see settle()
             cur.execute("update dead_letters set state='replaying', replays=replays+1, updated_at=now() where id=%s", (dead_letter_id,))
             cur.execute(
                 "update steps set state='waiting', attempts=0, updated_at=now() where lead_id=%s and version=%s and step=%s",
@@ -317,11 +332,82 @@ class Pipeline:
             audit(cur, dead["lead_id"], dead["version"], "replayed", {"by": user, "step": dead["step"]})
             return self._resume(dead["lead_id"], dead["version"], dead["step"])
 
+    def settle(self, draft_id: str, user: str, was_sent: bool) -> dict | None:
+        """Someone checked the mailbox after a send that broke off. Only their answer allows a second attempt."""
+        with self.db.tx() as cur:
+            cur.execute(
+                """select d.*, l.version as current from drafts d join leads l on l.id = d.lead_id
+                   where d.id=%s and d.state='unclear' for update of l, d""", (draft_id,))
+            draft = cur.fetchone()
+            if draft is None or draft["version"] != draft["current"]:
+                return None
+            where = (draft["lead_id"], draft["version"])
+            if was_sent:
+                cur.execute("update drafts set state='sent', sent_at=now() where id=%s", (draft_id,))
+                cur.execute("update steps set state='done', result='{}', updated_at=now() where lead_id=%s and version=%s and step='send_reply'", where)
+                cur.execute("update dead_letters set state='resolved', updated_at=now() where lead_id=%s and version=%s and step='send_reply'", where)
+                cur.execute("update leads set status='contacted', updated_at=now() where id=%s", (draft["lead_id"],))
+            else:
+                cur.execute("update drafts set state='approved' where id=%s", (draft_id,))
+                cur.execute("update steps set state='waiting', attempts=0, updated_at=now() where lead_id=%s and version=%s and step='send_reply'", where)
+                cur.execute("update dead_letters set state='replaying', replays=replays+1, updated_at=now() where lead_id=%s and version=%s and step='send_reply'", where)
+            audit(cur, *where, "mailbox_checked", {"by": user, "was_sent": was_sent})
+            return self._resume(*where, "send_reply")
+
+    def assign(self, lead_id: str, version: int, user: str, tier: str) -> dict | None:
+        """A person sets the tier: for a lead the rules could not decide, or one they put too low."""
+        with self.db.tx() as cur:
+            cur.execute("select * from leads where id=%s and version=%s for update", (lead_id, version))
+            lead = cur.fetchone()
+            if lead is None or tier not in CHOICES.get(lead["status"], ()) or tier == lead["tier"]:
+                return None
+            note = f"{user} decided: {tier}"
+            card = lead["scorecard"] | {"tier": tier, "note": note, "reasons": [note, *lead["scorecard"]["reasons"]][:3]}
+            cur.execute("update leads set tier=%s, scorecard=%s, status='judged', routed_at=null, updated_at=now() where id=%s", (tier, Jsonb(card), lead_id))
+            # The steps after the judgement start afresh. Writing to the CRM again updates the same record.
+            cur.execute("delete from steps where lead_id=%s and version=%s and step = any(%s)", (lead_id, version, ["crm", "draft", "notify", "review", "close"]))
+            cur.execute("update dead_letters set state='resolved', updated_at=now() where lead_id=%s and version=%s and state<>'resolved'", (lead_id, version))
+            audit(cur, lead_id, version, "tier_changed", {"by": user, "from": lead["tier"], "to": tier})
+            return self._resume(lead_id, version, "enrich")
+
+    # ---- deleting -------------------------------------------------------------------------------------------
+
+    def forget(self, email: str) -> dict:
+        """Delete everything about one person: in the CRM, in the chat tool and here.
+
+        The outside goes first. If one of them does not answer, this raises, the lead stays, and the same call can
+        simply be made again.
+        """
+        address = normalise_email(email)
+        with self.db.tx() as cur:
+            cur.execute("select id, email from leads where dedupe_key=%s", (dedupe_key(address) if address else "",))
+            lead = cur.fetchone()
+            cur.execute("select channel, ts from posts where lead_id=%s", (lead["id"] if lead else None,))
+            posts = cur.fetchall()
+        if lead is None:
+            return {"found": False}
+        in_crm = self.crm.forget(lead["email"])
+        messages = sum(self.chat.delete(p["channel"], p["ts"]) for p in posts)
+        with self.db.tx() as cur:
+            cur.execute("delete from leads where id=%s", (lead["id"],))
+            cur.execute("insert into deletions (reason, leads) values ('request', 1)")
+        return {"found": True, "crm_record": in_crm, "chat_messages": messages}
+
+    def expire(self) -> int:
+        """Delete leads nobody has touched for the retention period. Contacts in the CRM follow the CRM's own rules."""
+        if self.settings.retention_days <= 0:
+            return 0
+        with self.db.tx() as cur:
+            cur.execute("delete from leads where updated_at < now() - make_interval(days => %s)", (self.settings.retention_days,))
+            if gone := cur.rowcount:
+                cur.execute("insert into deletions (reason, leads) values ('retention', %s)", (gone,))
+            return gone
+
     def cancel_replay(self, dead_letter_id: str) -> None:
         with self.db.tx() as cur:
             cur.execute("update dead_letters set state='open', updated_at=now() where id=%s and state='replaying'", (dead_letter_id,))
 
-    def unfinished(self, older_than_seconds: int = 120, limit: int = 20) -> list[dict]:
+    def unfinished(self, limit: int = 20) -> list[dict]:
         """Work that was accepted but is not moving: n8n was down, or a message between the two was lost."""
         with self.db.tx() as cur:
             cur.execute(
@@ -335,12 +421,12 @@ class Pipeline:
                      and not exists (select 1 from dead_letters x where x.lead_id = l.id and x.version = l.version and x.state = 'open')
                      and not exists (select 1 from steps r where r.lead_id = l.id and r.version = l.version and r.state = 'running' and r.lease_until > now())
                    order by l.updated_at limit %(limit)s for update of l skip locked""",
-                {"age": older_than_seconds, "limit": limit},
+                {"age": self.settings.stalled_after, "limit": limit},
             )
             rows = cur.fetchall()
             for row in rows:
                 cur.execute("update leads set updated_at=now() where id=%s", (row["id"],))
-                audit(cur, row["id"], row["version"], "picked_up_again", {"after_seconds": older_than_seconds})
+                audit(cur, row["id"], row["version"], "picked_up_again", {"after_seconds": self.settings.stalled_after})
             return [self._resume(r["id"], r["version"], "send_reply" if r["draft"] in ("approved", "sent") else "enrich") for r in rows]
 
     @staticmethod

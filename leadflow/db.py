@@ -28,8 +28,8 @@ class Database:
             cur.execute(SCHEMA.read_text(encoding="utf-8"))
 
 
-def audit(cur, lead_id, version, event: str, detail: dict | None = None, model=None, tokens_in=0, tokens_out=0, cost=0) -> None:
+def audit(cur, lead_id, version, event: str, detail: dict | None = None, model=None, tokens_in=0, tokens_out=0, cost_usd=0) -> None:
     cur.execute(
         "insert into audit (lead_id, version, event, detail, model, tokens_in, tokens_out, cost_usd) values (%s,%s,%s,%s,%s,%s,%s,%s)",
-        (lead_id, version, event, Jsonb(detail or {}), model, tokens_in, tokens_out, cost),
+        (lead_id, version, event, Jsonb(detail or {}), model, tokens_in, tokens_out, cost_usd),
     )

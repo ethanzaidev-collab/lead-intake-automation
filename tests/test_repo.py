@@ -21,8 +21,8 @@ def nodes(kind: str = ""):
     return [(name, n) for name, flow in FLOWS.items() for n in flow["nodes"] if n["type"].endswith(kind)]
 
 
-def test_there_are_eight_workflows_with_fixed_ids():
-    assert len(FLOWS) == 8 and len({f["id"] for f in FLOWS.values()}) == 8
+def test_there_are_nine_workflows_with_fixed_ids():
+    assert len(FLOWS) == 9 and len({f["id"] for f in FLOWS.values()}) == 9
 
 
 def test_only_plain_nodes_are_used():
@@ -32,7 +32,7 @@ def test_only_plain_nodes_are_used():
 
 def test_every_request_goes_to_the_lead_desk_with_a_timeout_and_its_token():
     requests = nodes(".httpRequest")
-    assert len(requests) == 4
+    assert len(requests) == 5
     for name, n in requests:
         assert re.match(r"=?http://app:8000/v1/", n["parameters"]["url"]), name
         assert n["parameters"]["options"]["timeout"] <= 100_000 and n["onError"] == "continueRegularOutput"
@@ -83,6 +83,11 @@ def test_no_secrets_in_the_workflows():
     assert all(f["pinData"] == {} for f in FLOWS.values())
 
 
+def test_n8n_keeps_no_record_of_the_workflow_that_sees_the_form():
+    kept = FLOWS["01-intake.json"]["settings"]
+    assert (kept["saveDataSuccessExecution"], kept["saveDataErrorExecution"], kept["saveManualExecutions"], kept["saveExecutionProgress"]) == ("none", "none", False, False)
+
+
 # ---- data ---------------------------------------------------------------------------------------------------------
 
 
@@ -124,15 +129,17 @@ def test_setup_makes_secrets_once_and_keeps_them(tmp_path):
     first = (tmp_path / ".env").read_text(encoding="utf-8")
     values = dict(line.split("=", 1) for line in first.splitlines() if "=" in line and not line.startswith("#"))
     assert "generate-me" not in first and (tmp_path / ".env").stat().st_mode & 0o077 == 0
-    secrets = [v for k, v in values.items() if k.endswith(("SECRET", "TOKEN", "PASSWORD", "KEY"))]
+    secrets = [v for k, v in values.items() if k.endswith(("SECRET", "TOKEN", "PASSWORD", "KEY")) and not k.endswith("_API_KEY")]
+    assert values["ANTHROPIC_API_KEY"] == values["OPENAI_API_KEY"] == ""
     assert len(secrets) == 12 and len(set(secrets)) == 12 and not any(s in out for s in secrets)
-    (tmp_path / ".env").write_text(first + "ANTHROPIC_API_KEY=mine\n", encoding="utf-8")
+    mine = first.replace("ANTHROPIC_API_KEY=", "ANTHROPIC_API_KEY=mine") + "MY_OWN=x\n"
+    (tmp_path / ".env").write_text(mine, encoding="utf-8")
     subprocess.run(run, capture_output=True, check=True)
     again = (tmp_path / ".env").read_text(encoding="utf-8")
-    assert again.strip() == (first + "ANTHROPIC_API_KEY=mine").strip()
+    assert again.strip() == mine.strip()
 
 
 def test_the_example_settings_hold_no_real_values():
     text = (ROOT / ".env.example").read_text(encoding="utf-8")
     for name in re.findall(r"^(\w*(?:SECRET|TOKEN|PASSWORD|KEY))=(\S*)", text, re.M):
-        assert name[1] == "generate-me", name
+        assert name[1] == "generate-me" or (name[0].endswith("_API_KEY") and name[1] == ""), name

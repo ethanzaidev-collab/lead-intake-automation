@@ -3,12 +3,25 @@
 {% block title %}{{ lead.name }}{% endblock %}
 {% block main %}
 <p class="back"><a href="/">Back to the board</a></p>
+{% set notes = {"tier": "Your decision is recorded. The lead is being handled accordingly.", "mailbox": "Thank you. The lead is being finished accordingly.", "changed": "Nothing was changed: the lead has moved on in the meantime."} %}
+{% if notes.get(notice) %}<p class="notice" role="status">{{ notes[notice] }}</p>{% endif %}
 <div class="headline {{ lead.tier or 'open' }}">
   <h1>{{ lead.name }}{% if lead.company %}<span>{{ lead.company }}</span>{% endif %}</h1>
   <p class="verdict">{{ s.tier(lead.tier) }}{% if lead.score is not none %} <b>{{ lead.score }}</b> of 100{% endif %}<small>{{ lead.status|status }}</small></p>
 </div>
 {% if lead.suspicious %}<p class="warning">The text of this enquiry contains instructions aimed at this system. They were set aside and earned no points.{% if card and card.removed %} Set aside: {% for r in card.removed %}<q>{{ r }}</q>{% endfor %}{% endif %}</p>{% endif %}
 {% if draft and draft.link %}<p class="notice">A reply is waiting for your decision. <a href="{{ draft.link }}">Read and approve the reply</a></p>{% endif %}
+{% if draft and draft.state == "unclear" %}
+<form method="post" action="/leads/{{ lead.id }}/mailbox" class="notice decide"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="draft" value="{{ draft.id }}">
+<p>The connection broke while the reply was being sent. Look for "{{ draft.subject }}" to {{ lead.email }} in the sent mail.</p>
+<button name="answer" value="sent">It was sent</button> <button name="answer" value="not-sent">It was not sent, send it now</button></form>
+{% endif %}
+{% if choices %}
+<form method="post" action="/leads/{{ lead.id }}/tier" class="notice decide"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="version" value="{{ lead.version }}">
+<p>{{ "This lead needs your decision." if lead.status == "needs_review" else "Do you see it differently?" }}</p>
+{% set says = {"hot": "Hot: save it and draft a reply", "warm": "Warm: put it on the nurture list", "cold": "Cold: close it"} %}
+{% for c in choices if c != lead.tier %}<button name="tier" value="{{ c }}">{{ says[c] }}</button> {% endfor %}</form>
+{% endif %}
 <div class="two">
 <section>
   <h2>How the score came about</h2>
@@ -22,10 +35,11 @@
     <dt>Phone</dt><dd>{{ lead.phone or lead.phone_as_typed or "Not given" }}</dd>
     <dt>Website</dt><dd>{{ lead.website_host or "Not given" }}</dd>
     <dt>CRM record</dt><dd>{{ lead.crm_id or "None" }}</dd>
+    <dt>Model cost</dt><dd>{{ cost|money }}</dd>
   </dl>
   {% if draft and draft.state != "pending" %}
   <h2>Reply</h2>
-  <p>{{ {"approved": "Approved, being sent", "sending": "Being sent", "sent": "Sent", "declined": "Declined", "unclear": "It is not clear whether this was sent. Check the mailbox before sending it again", "superseded": "Replaced by a newer enquiry"}[draft.state] }}{% if draft.decided_by %} by {{ draft.decided_by }}{% endif %}.</p>
+  <p>{{ {"approved": "Approved, being sent", "sending": "Being sent", "sent": "Sent", "declined": "Declined", "unclear": "It is not clear whether this was sent", "superseded": "Replaced by a newer enquiry"}[draft.state] }}{% if draft.decided_by and draft.state in ("approved", "sending", "sent", "declined") %}, decided by {{ draft.decided_by }}{% endif %}.</p>
   <blockquote><b>{{ draft.subject }}</b>
 {{ draft.body }}</blockquote>
   {% endif %}
@@ -34,12 +48,12 @@
 <section>
 <h2>Everything that happened</h2>
 <table class="list trail">
-<thead><tr><th>Time (UTC)</th><th>Step</th><th>Details</th><th class="n">Tokens</th></tr></thead>
+<thead><tr><th>Time (UTC)</th><th>Step</th><th>Details</th><th class="n">Tokens</th><th class="n">Cost</th></tr></thead>
 <tbody>
 {% for a in trail %}
 <tr{% if a.event.endswith("_failed") %} class="bad"{% endif %}><td class="n left">{{ a.at.strftime("%d %b %H:%M:%S") }}</td><td>{{ a.event|event }}</td>
 <td>{% for k, v in a.detail.items() %}{% if v not in ("", none, []) and k not in ("submission_id",) %}<span class="kv"><i>{{ k.replace("_", " ") }}</i> {% if v is boolean %}{{ "yes" if v else "no" }}{% elif v is string or v is number %}{{ v }}{% else %}{{ v|join("; ") }}{% endif %}</span>{% endif %}{% endfor %}{% if a.model %}<span class="kv"><i>model</i> {{ a.model }}</span>{% endif %}</td>
-<td class="n">{{ "{:,}".format(a.tokens_in + a.tokens_out) if a.model else "" }}</td></tr>
+<td class="n">{{ "{:,}".format(a.tokens_in + a.tokens_out) if a.model else "" }}</td><td class="n">{{ a.cost_usd|money if a.model else "" }}</td></tr>
 {% endfor %}
 </tbody>
 </table>

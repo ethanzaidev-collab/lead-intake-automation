@@ -25,17 +25,22 @@ GOOD = "Hello,\n\nWe want managed IT support for our office. There are 71 of us,
 
 
 class ScriptedLLM:
-    """Answers with the given texts in turn. An empty list means the offline stand-in."""
+    """Answers with the given texts or errors in turn. With none left it falls back to the offline stand-in."""
 
     def __init__(self) -> None:
-        self.replies: list[str] = []
+        self.replies: list[str | Exception | Completion] = []
         self.prompts: list[str] = []
+        self.offline = True  # set to False to have replies drafted by the model
+        self.label = "claude-haiku-5-5"
 
-    def complete(self, system: str, user: str) -> Completion:
+    def complete(self, system: str, user: str, schema: dict) -> Completion:
         self.prompts.append(user)
-        if self.replies:
-            return Completion(self.replies.pop(0), "scripted", 100, 20)
-        return OfflineLLM().complete(system, user)
+        if not self.replies:
+            return OfflineLLM().complete(system, user, schema)
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply if isinstance(reply, Completion) else Completion(reply, self.label, 1000, 200)
 
 
 class Outside:
@@ -47,6 +52,7 @@ class Outside:
         self.mails: list[dict] = []
         self.page = Page("ok", "jackdawprint.example", "Jackdaw Print", "Printers in Glasgow.")
         self.fail: dict[str, list[Exception]] = {}
+        self.count = 0
 
     def _maybe_fail(self, name: str) -> None:
         if self.fail.get(name):
@@ -68,8 +74,19 @@ class Outside:
 
     def post(self, channel, text, title, lines, button=None):
         self._maybe_fail("post")
-        self.posts.append({"channel": channel, "title": title, "lines": lines, "button": button})
-        return "1"
+        self.count += 1
+        self.posts.append({"channel": channel, "title": title, "lines": lines, "button": button, "ts": f"17.{self.count}"})
+        return f"17.{self.count}"
+
+    def delete(self, channel, ts):
+        self._maybe_fail("delete")
+        before = len(self.posts)
+        self.posts = [p for p in self.posts if (p["channel"], p["ts"]) != (channel, ts)]
+        return len(self.posts) < before
+
+    def forget(self, email):
+        self._maybe_fail("forget")
+        return self.contacts.pop(email, None) is not None
 
     def send(self, to, subject, body, message_id):
         self._maybe_fail("send")

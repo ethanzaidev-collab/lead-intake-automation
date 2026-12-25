@@ -7,6 +7,7 @@ renders Markdown or HTML from data, and the content security policy allows no sc
 from __future__ import annotations
 
 import hmac
+import time
 import uuid
 from datetime import UTC, datetime
 from urllib.parse import quote
@@ -18,6 +19,7 @@ from fastapi.templating import Jinja2Templates
 
 from .config import ROOT
 from .signing import csrf_token, link_token, make_session, read_session, valid_link
+from .steps import CHOICES
 
 COOKIE = "leadflow_session"
 templates = Jinja2Templates(directory=ROOT / "leadflow" / "templates")
@@ -28,14 +30,14 @@ EVENTS = {
     "submission_older": "Older message arrived late, kept on record only", "delivery_repeated": "Repeated delivery ignored",
     "enrich": "Company site read", "judge": "Scored", "crm": "Saved in the CRM", "draft": "Reply drafted", "notify": "Sales notified",
     "review": "Passed to a person", "close": "Closed", "send_reply": "Reply sent", "crm_contacted": "CRM set to contacted",
-    "reply_approved": "Reply approved", "reply_declined": "Reply declined", "replayed": "Replayed", "picked_up_again": "Picked up again",
+    "mailbox_checked": "Mailbox checked by a person", "tier_changed": "Tier changed by a person", "reply_approved": "Reply approved", "reply_declined": "Reply declined", "replayed": "Replayed", "picked_up_again": "Picked up again",
 }
 STEPS = {
     "enrich": "Read the company site", "judge": "Score the lead", "crm": "Save in the CRM", "draft": "Draft the reply", "notify": "Notify sales",
     "review": "Pass to a person", "close": "Close the lead", "send_reply": "Send the reply", "crm_contacted": "Update the CRM",
 }
 STATUS = {
-    "received": "In progress", "judged": "In progress", "awaiting_approval": "Reply waiting for approval", "nurture": "On the nurture list",
+    "received": "In progress", "judged": "In progress", "awaiting_approval": "Reply waiting for approval", "approved": "Reply approved, not sent yet", "nurture": "On the nurture list",
     "closed": "Closed", "needs_review": "Needs a decision", "contacted": "Contacted", "declined": "Reply declined",
 }
 
@@ -58,7 +60,34 @@ def ago(when: datetime) -> str:
     return "just now"
 
 
-templates.env.filters.update(ago=ago, event=event_label, step=lambda s: STEPS.get(s, s), status=lambda s: STATUS.get(s, s))
+class Throttle:
+    """Slows down password guessing. Counts per address, in the memory of this process."""
+
+    def __init__(self, limit: int = 5, seconds: int = 300) -> None:
+        self.limit, self.seconds, self.failures = limit, seconds, {}
+
+    def blocked(self, who: str) -> bool:
+        recent = [t for t in self.failures.get(who, []) if t > time.monotonic() - self.seconds]
+        self.failures = {k: v for k, v in self.failures.items() if k != who and v[-1] > time.monotonic() - self.seconds}
+        if recent:
+            self.failures[who] = recent
+        return len(recent) >= self.limit
+
+    def failed(self, who: str) -> None:
+        self.failures.setdefault(who, []).append(time.monotonic())
+
+    def passed(self, who: str) -> None:
+        self.failures.pop(who, None)
+
+
+def money(amount) -> str:
+    """Costs per lead are fractions of a cent, so two decimals would always say nothing."""
+    if amount is None:
+        return "price unknown"
+    return "$0" if amount == 0 else f"${amount:,.2f}" if amount >= 1 else f"${amount:.4f}"
+
+
+templates.env.filters.update(money=money, ago=ago, event=event_label, step=lambda s: STEPS.get(s, s), status=lambda s: STATUS.get(s, s))
 
 
 def current_user(request: Request) -> str:
@@ -77,7 +106,10 @@ def _local(target: str) -> str:
 def page(request: Request, name: str, status: int = 200, **values) -> Response:
     settings = request.app.state.pipeline.settings
     cookie = request.cookies.get(COOKIE, "")
-    values |= {"user": read_session(settings.link_secret, cookie), "csrf": csrf_token(settings.link_secret, cookie)}
+    values |= {
+        "user": read_session(settings.link_secret, cookie), "csrf": csrf_token(settings.link_secret, cookie),
+        "offline": request.app.state.pipeline.llm.offline, "model": request.app.state.pipeline.llm.label,
+    }
     return templates.TemplateResponse(request, name, values, status_code=status)
 
 
@@ -103,11 +135,16 @@ def login_page(request: Request, next: str = "/") -> Response:
 
 @router.post("/login")
 def login(request: Request, username: str = Form(""), password: str = Form(""), next: str = Form("/")) -> Response:
-    settings = request.app.state.pipeline.settings
+    settings, throttle = request.app.state.pipeline.settings, request.app.state.throttle
+    who = request.client.host if request.client else ""
+    if throttle.blocked(who):
+        return page(request, "login.html", 429, next=_local(next), error="Too many wrong attempts. Wait five minutes and try again.")
     right_user = hmac.compare_digest(username.encode(), settings.ui_user.encode())
     right_password = hmac.compare_digest(password.encode(), settings.ui_password.encode())
     if not (right_user and right_password):
+        throttle.failed(who)
         return page(request, "login.html", 401, next=_local(next), error="That name and password do not match.")
+    throttle.passed(who)
     response = RedirectResponse(_local(next), 303)
     response.set_cookie(COOKIE, make_session(settings.link_secret, username), httponly=True, samesite="lax", max_age=12 * 3600)
     return response
@@ -134,6 +171,7 @@ def board(request: Request, user: str = Depends(current_user)) -> Response:
         today = cur.fetchone()
         cur.execute(
             """select coalesce(sum(cost_usd), 0) as cost, coalesce(sum(tokens_in + tokens_out), 0) as tokens,
+                      count(*) filter (where cost_usd is null) as unpriced,
                       count(*) filter (where event like '%%\\_retry') as retries, count(*) filter (where event = 'replayed') as replays
                from audit where at > now() - interval '24 hours'""", ())
         today |= cur.fetchone()
@@ -142,10 +180,17 @@ def board(request: Request, user: str = Depends(current_user)) -> Response:
                where d.state='pending' and d.version = l.version order by l.score desc, d.created_at limit 20""")
         waiting = cur.fetchall()
         cur.execute(
-            """select x.*, l.name, l.company from dead_letters x join leads l on l.id = x.lead_id
+            """select x.*, l.name, l.company, exists (select 1 from drafts d where d.lead_id = x.lead_id and d.version = x.version
+                                                        and d.state = 'unclear') as unclear
+               from dead_letters x join leads l on l.id = x.lead_id
                where x.state <> 'resolved' order by x.created_at limit 50""")
         failures = cur.fetchall()
-        cur.execute("select id, name, company, tier, score, status, suspicious, submissions, received_at, scorecard->'reasons'->>0 as reason from leads order by received_at desc limit 60")
+        cur.execute(
+            """select l.id, l.name, l.company, l.tier, l.score, l.status, l.suspicious, l.submissions, l.received_at,
+                      l.scorecard->'reasons'->>0 as reason, c.cost, c.unpriced
+               from leads l, lateral (select coalesce(sum(cost_usd), 0) as cost, count(*) filter (where cost_usd is null) > 0 as unpriced
+                                      from audit a where a.lead_id = l.id) c
+               order by l.received_at desc limit 60""")
         leads = cur.fetchall()
     secret = request.app.state.pipeline.settings.link_secret
     for draft in waiting:
@@ -166,7 +211,12 @@ def lead_page(lead_id: uuid.UUID, request: Request, user: str = Depends(current_
         draft = cur.fetchone()
     if draft and draft["state"] == "pending":
         draft["link"] = f"/drafts/{draft['id']}?k={link_token(request.app.state.pipeline.settings.link_secret, str(draft['id']))}"
-    return page(request, "lead.html", lead=lead, card=lead["scorecard"], trail=trail, draft=draft)
+    priced = [a["cost_usd"] for a in trail if a["model"]]
+    cost = None if None in priced else sum(priced)
+    return page(
+        request, "lead.html", lead=lead, card=lead["scorecard"], trail=trail, draft=draft, cost=cost, choices=CHOICES.get(lead["status"], ()),
+        notice=request.query_params.get("done", ""),
+    )
 
 
 def _draft_or_404(request: Request, draft_id: uuid.UUID, key: str) -> dict:
@@ -227,3 +277,27 @@ def replay(dead_letter_id: uuid.UUID, request: Request, csrf: str = Form(""), us
         pipeline.cancel_replay(str(dead_letter_id))
         return RedirectResponse("/?done=n8n-down", 303)
     return RedirectResponse("/?done=replayed", 303)
+
+
+@router.post("/leads/{lead_id}/tier")
+def set_tier(lead_id: uuid.UUID, request: Request, csrf: str = Form(""), version: int = Form(0), tier: str = Form(""), user: str = Depends(current_user)) -> Response:
+    _check_csrf(request, csrf)
+    job = request.app.state.pipeline.assign(str(lead_id), version, user, tier)
+    if job is None:
+        return RedirectResponse(f"/leads/{lead_id}?done=changed", 303)
+    # If n8n cannot be reached, the decision is on record and the next sweep picks the lead up.
+    _tell_n8n(request, "resume-lead", job)
+    return RedirectResponse(f"/leads/{lead_id}?done=tier", 303)
+
+
+@router.post("/leads/{lead_id}/mailbox")
+def mailbox(lead_id: uuid.UUID, request: Request, csrf: str = Form(""), draft: uuid.UUID = Form(...), answer: str = Form(""), user: str = Depends(current_user)) -> Response:
+    """The answer to 'did this email go out?' after a connection broke while sending."""
+    _check_csrf(request, csrf)
+    if answer not in ("sent", "not-sent"):
+        raise HTTPException(400, "Say whether the email is in the mailbox.")
+    job = request.app.state.pipeline.settle(str(draft), user, answer == "sent")
+    if job is None:
+        return RedirectResponse(f"/leads/{lead_id}?done=changed", 303)
+    _tell_n8n(request, "reply-approved", job)
+    return RedirectResponse(f"/leads/{lead_id}?done=mailbox", 303)

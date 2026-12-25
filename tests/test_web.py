@@ -81,7 +81,7 @@ def routes(app):
 
 def test_every_route_but_the_open_ones_needs_a_sign_in_or_a_token(client):
     found = routes(client.app)
-    assert len(found) >= 12, found
+    assert len(found) >= 16, found
     closed = 0
     for method, path in found:
         answer = client.request(method, path)
@@ -95,7 +95,7 @@ def test_every_route_but_the_open_ones_needs_a_sign_in_or_a_token(client):
         else:
             assert answer.status_code == 303 and answer.headers["location"].startswith("/login"), (method, path)
         closed += 1
-    assert closed >= 9
+    assert closed >= 12
 
 
 def test_intake_checks_token_signature_size_and_content(client):
@@ -151,6 +151,79 @@ def test_an_approval_needs_session_token_and_link(client, pipeline):
         assert client.post(path, data=data).status_code == status, (data, path)
     assert row(pipeline.db, "drafts", {"lead_id": draft["lead_id"]})[0]["state"] == "pending"
     assert client.app.state.n8n.calls == []
+
+
+def test_a_person_sets_the_tier_and_n8n_goes_on(client, pipeline, llm):
+    from leadflow import intake
+
+    llm.replies = ["nonsense", "nonsense"]
+    lead = intake.accept(pipeline.db, submission(), "GB")
+    assert drive(pipeline, lead) == "review"
+    sign_in(client)
+    path = f"/leads/{lead['lead_id']}"
+    page = client.get(path).text
+    assert "needs your decision" in page and page.count('name="tier"') == 3
+    assert client.post(path + "/tier", data={"tier": "hot", "version": 1}).status_code == 403
+    form = {"csrf": csrf(client), "tier": "hot", "version": 1}
+    assert client.post(path + "/tier", data=form).headers["location"].endswith("?done=tier")
+    assert client.post(path + "/tier", data=form).headers["location"].endswith("?done=changed")
+    assert client.app.state.n8n.calls == [("resume-lead", {"lead_id": lead["lead_id"], "version": 1, "resume": "pipeline"}, "Bearer hook")]
+
+
+def test_an_unclear_email_is_settled_on_the_lead_page(client, pipeline, outside):
+    from conftest import MaybeSent
+
+    lead, draft, _ = hot_lead(pipeline)
+    outside.fail = {"send": [MaybeSent("broke")]}
+    pipeline.decide(str(draft["id"]), "dana", True, "S", "B")
+    pipeline.run(lead["lead_id"], 1, "send_reply")
+    sign_in(client)
+    board, path = client.get("/").text, f"/leads/{lead['lead_id']}"
+    assert "Check the mailbox" in board and "/replay" not in board
+    assert "It was not sent, send it now" in client.get(path).text
+    form = {"csrf": csrf(client), "draft": str(draft["id"])}
+    assert client.post(path + "/mailbox", data=form | {"answer": "maybe"}).status_code == 400
+    assert client.post(path + "/mailbox", data=form | {"answer": "not-sent", "csrf": "x"}).status_code == 403
+    assert client.post(path + "/mailbox", data=form | {"answer": "not-sent"}).headers["location"].endswith("?done=mailbox")
+    assert client.app.state.n8n.calls[0][0] == "reply-approved"
+    pipeline.run(lead["lead_id"], 1, "send_reply")
+    assert len(outside.mails) == 1
+
+
+def test_guessing_passwords_is_slowed_down(client):
+    for _ in range(5):
+        assert client.post("/login", data={"username": "dana", "password": "x"}).status_code == 401
+    assert client.post("/login", data={"username": "dana", "password": "open sesame"}).status_code == 429
+    client.app.state.throttle.seconds = 0
+    sign_in(client)
+    client.app.state.throttle.seconds = 300
+    assert client.post("/login", data={"username": "dana", "password": "x"}).status_code == 401
+
+
+def test_costs_are_shown_and_an_unknown_price_is_not_called_free(client, pipeline, llm):
+    import json
+
+    from leadflow import intake
+
+    reply = json.dumps({"kind": "other", "language": "en", "suspicious": False, "facts": {}})
+    llm.replies = [reply]
+    known = intake.accept(pipeline.db, submission("Hello."), "GB")
+    drive(pipeline, known)
+    llm.label, llm.replies = "brand-new-model", [reply]
+    unknown = intake.accept(pipeline.db, submission("Hello.", email="b@firm.example"), "GB")
+    drive(pipeline, unknown)
+    sign_in(client)
+    assert "$0.0002" in client.get(f"/leads/{known['lead_id']}").text
+    assert "price unknown" in client.get(f"/leads/{unknown['lead_id']}").text
+    board = client.get("/").text
+    assert "$0.0002" in board and "price unknown" in board and "without 1 call of unknown price" in board
+
+
+def test_the_page_says_when_no_model_is_used(client, llm):
+    sign_in(client)
+    assert "Offline mode" in client.get("/").text
+    llm.offline = False
+    assert "Offline mode" not in client.get("/").text
 
 
 def test_declining_sends_nothing(client, pipeline):

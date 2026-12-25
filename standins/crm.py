@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 
 from .common import Store, check_token, templates
 
@@ -67,6 +67,17 @@ async def update(email: str, request: Request, idProperty: str = "") -> JSONResp
         return problem(400, "this stand-in only finds contacts by email")
     record = write(email.lower(), (await request.json())["properties"], create=False)
     return JSONResponse(as_result(record, False)) if record else problem(404, "resource not found", "OBJECT_NOT_FOUND")
+
+
+@app.post("/crm/v3/objects/contacts/gdpr-delete")
+async def forget(request: Request) -> Response:
+    check_token(request, "CRM_TOKEN")
+    body = await request.json()
+    if body.get("idProperty") != "email":
+        return problem(400, "this stand-in only finds contacts by email")
+    with store.open() as con:
+        gone = con.execute("delete from records where key=?", (str(body.get("objectId")).lower(),)).rowcount
+    return Response(status_code=204) if gone else problem(404, "resource not found", "OBJECT_NOT_FOUND")
 
 
 @app.get(BASE)

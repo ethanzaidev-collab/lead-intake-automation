@@ -3,7 +3,7 @@ import json
 import pytest
 from conftest import ScriptedLLM
 
-from leadflow.extract import SYSTEM, build_input, check_facts, extract, numbers_in, parse_reply
+from leadflow.extract import SCHEMA, SYSTEM, build_input, check_facts, extract, numbers_in, parse_reply
 from leadflow.guard import REMOVED, redact_contacts, strip_instructions
 
 TEXT = "We are 71 people in Leeds. We need IT support and can spend £2,500 a month."
@@ -56,7 +56,7 @@ def test_an_unusable_reply_gets_one_more_try_and_then_a_person(bad):
     assert "could not be used" in llm.prompts[1]
     result, _ = run(bad, reply({"headcount": fact(71, "71 people")}))
     assert result.ok and result.attempts == 2 and result.facts["headcount"]["value"] == 71
-    assert result.tokens_in == 200
+    assert result.tokens_in == 2000 and result.usage()["cost_usd"] == pytest.approx(2 * (1000 * 0.10 + 200 * 0.50) / 1e6)
 
 
 def test_the_retry_does_not_repeat_what_the_model_wrote():
@@ -126,3 +126,51 @@ def test_the_prompt_does_not_reveal_the_rules():
 def test_a_quote_may_differ_in_spacing_and_quotation_marks():
     parsed = parse_reply(reply({"headcount": fact(71, "We\u2019re  71 people")}))
     assert check_facts(parsed, {"message": "we're\n71 people", "website_text": ""})[0]
+
+
+def test_an_empty_fact_may_be_null_or_missing():
+    everything_null = dict.fromkeys(SCHEMA["properties"]["facts"]["properties"])
+    assert run(reply(everything_null))[0].facts == {} and run(reply())[0].facts == {}
+
+
+def test_what_the_first_call_cost_is_kept_when_the_second_one_fails():
+    from leadflow.errors import Retryable
+
+    llm = ScriptedLLM()
+    llm.replies = ["nonsense", Retryable("busy")]
+    with pytest.raises(Retryable) as caught:
+        extract(llm, "Firm", TEXT, "")
+    assert caught.value.usage["tokens_in"] == 1000
+
+
+def objects(schema):
+    if isinstance(schema, dict):
+        if schema.get("type") == "object":
+            yield schema
+        for value in schema.values():
+            yield from objects(value)
+    elif isinstance(schema, list):
+        for value in schema:
+            yield from objects(value)
+
+
+def test_the_schemas_use_only_what_both_providers_accept():
+    """Closed objects with every key required, null for 'not stated', and none of the keywords one of them refuses."""
+    from leadflow import draft
+
+    for schema in (SCHEMA, draft.SCHEMA):
+        found = list(objects(schema))
+        assert found and schema["type"] == "object"
+        for o in found:
+            assert o["additionalProperties"] is False and o["required"] == list(o["properties"])
+        for word in ("minimum", "maximum", "minLength", "oneOf", "allOf", "nullable", "$ref", "minItems", "maxItems"):
+            assert f'"{word}"' not in json.dumps(schema)
+
+
+def test_the_schema_and_the_checks_know_the_same_values():
+    from leadflow.extract import Reply, _Facts
+
+    assert set(SCHEMA["properties"]) == set(Reply.model_fields) and set(SCHEMA["properties"]["facts"]["properties"]) == set(_Facts.model_fields)
+    for name, value in SCHEMA["properties"]["facts"]["properties"].items():
+        for choice in value["anyOf"][0]["properties"]["value"].get("enum", []):
+            parse_reply(reply({name: fact(choice, "x")}))

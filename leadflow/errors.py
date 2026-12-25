@@ -6,6 +6,8 @@ from __future__ import annotations
 class StepError(Exception):
     """Base class. The message is shown to operators, so it must not contain secrets."""
 
+    usage: dict | None = None  # what model calls before the failure cost
+
 
 class Retryable(StepError):
     """The other side is down, slow or rate limiting. Trying again later may work."""

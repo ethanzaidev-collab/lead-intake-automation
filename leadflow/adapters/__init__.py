@@ -11,10 +11,16 @@ class CRM(Protocol):
 
     def mark_contacted(self, email: str, when: str) -> None: ...
 
+    def forget(self, email: str) -> bool:
+        """Delete the contact for good. False when there was none."""
+
 
 class Chat(Protocol):
     def post(self, channel: str, text: str, title: str, lines: list[str], button: tuple[str, str] | None = None) -> str:
         """Post a message and return its id."""
+
+    def delete(self, channel: str, ts: str) -> bool:
+        """Delete a message this app posted. False when it was already gone."""
 
 
 class Mailer(Protocol):

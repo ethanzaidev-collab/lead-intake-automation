@@ -6,6 +6,7 @@ something it should not. Two modes:
   demo  only the mock company sites bundled with this repo, whatever DNS says
   live  the public web. Every hop is resolved here, refused unless every address is public, and then
         contacted at exactly the address that was checked, so DNS cannot change its answer in between.
+        A site whose robots.txt asks not to be read is left alone.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
+from urllib.robotparser import RobotFileParser
 
 import httpx
 
@@ -167,14 +169,9 @@ class SiteReader:
         for _ in range(MAX_REDIRECTS + 1):
             scheme, host, path = check_url(url)
             target, extensions = self._target(scheme, host)
-            request = self.client.build_request(
-                "GET", target + path, headers={"Host": host, "User-Agent": USER_AGENT, "Accept": "text/html"},
-                extensions=extensions,
-            )
-            try:
-                response = self.client.send(request, stream=True)
-            except httpx.HTTPError as exc:
-                raise Unreachable("the site did not answer") from exc
+            if self.mode == "live" and not self._robots_allow(target, extensions, host, path, deadline):
+                raise Blocked("the site's robots.txt asks not to be read")
+            response = self._get(target + path, host, extensions)
             try:
                 if response.is_redirect:
                     url = urljoin(f"{scheme}://{host}{path}", response.headers.get("location", ""))
@@ -187,6 +184,26 @@ class SiteReader:
             finally:
                 response.close()
         raise Unreachable("too many redirects")
+
+    def _get(self, url: str, host: str, extensions: dict) -> httpx.Response:
+        headers = {"Host": host, "User-Agent": USER_AGENT, "Accept": "text/html"}
+        try:
+            return self.client.send(self.client.build_request("GET", url, headers=headers, extensions=extensions), stream=True)
+        except httpx.HTTPError as exc:
+            raise Unreachable("the site did not answer") from exc
+
+    def _robots_allow(self, target: str, extensions: dict, host: str, path: str, deadline: float) -> bool:
+        response = self._get(target + "/robots.txt", host, extensions)
+        try:
+            if response.status_code >= 500:
+                raise Unreachable("the site's robots.txt cannot be read right now")
+            if response.status_code != 200:
+                return True  # there is none
+            rules = RobotFileParser()
+            rules.parse(self._body(response, deadline).splitlines())
+            return rules.can_fetch(USER_AGENT, path)
+        finally:
+            response.close()
 
     def _target(self, scheme: str, host: str) -> tuple[str, dict]:
         if self.mode == "demo":

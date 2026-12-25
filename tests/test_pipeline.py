@@ -305,9 +305,159 @@ def test_a_connection_that_breaks_while_sending_never_leads_to_a_second_email(pi
     drive(pipeline, lead)
     approve(pipeline, lead)
     assert not pipeline.run(lead["lead_id"], 1, "send_reply")["ok"]
-    pipeline.prepare_replay(str(row(pipeline.db, "dead_letters", lead)[0]["id"]), "dana")
+    assert pipeline.prepare_replay(str(row(pipeline.db, "dead_letters", lead)[0]["id"]), "dana") is None  # a replay is not enough
     assert not pipeline.run(lead["lead_id"], 1, "send_reply")["ok"]
     assert outside.mails == [] and draft_of(pipeline, lead)["state"] == "unclear"
+
+
+@pytest.mark.parametrize("was_sent", [True, False])
+def test_after_checking_the_mailbox_a_person_decides(pipeline, outside, was_sent):
+    outside.fail = {"send": [MaybeSent("broke")]}
+    lead = send_in(pipeline, submission())
+    drive(pipeline, lead)
+    approve(pipeline, lead)
+    pipeline.run(lead["lead_id"], 1, "send_reply")
+    draft = str(draft_of(pipeline, lead)["id"])
+    answers = [pipeline.settle(draft, "dana", was_sent) for _ in range(2)]
+    assert answers == [{"lead_id": lead["lead_id"], "version": 1, "resume": "send"}, None]
+    for step in ("send_reply", "crm_contacted", "send_reply"):
+        assert pipeline.run(lead["lead_id"], 1, step)["ok"]
+    assert len(outside.mails) == (0 if was_sent else 1)
+    assert row(pipeline.db, "leads", lead)[0]["status"] == "contacted" and row(pipeline.db, "dead_letters", lead)[0]["state"] == "resolved"
+
+
+def test_only_a_send_that_broke_off_can_be_settled(pipeline):
+    lead = send_in(pipeline, submission())
+    drive(pipeline, lead)
+    draft = str(draft_of(pipeline, lead)["id"])
+    for state in ("pending", "approved", "sending", "sent", "declined", "superseded"):
+        with pipeline.db.tx() as cur:
+            cur.execute("update drafts set state=%s", (state,))
+        assert pipeline.settle(draft, "dana", True) is None and pipeline.settle(draft, "dana", False) is None
+
+
+# ---- a person sets the tier -------------------------------------------------------------------------------------
+
+
+def test_a_person_decides_what_the_model_could_not(pipeline, outside, llm):
+    for number, (tier, status) in enumerate([("hot", "awaiting_approval"), ("warm", "nurture"), ("cold", "closed")]):
+        llm.replies = ["nonsense", "nonsense"]
+        lead = send_in(pipeline, submission(email=f"p{number}@jackdawprint.example"))
+        assert drive(pipeline, lead) == "review"
+        assert pipeline.assign(lead["lead_id"], 1, "dana", tier)["resume"] == "pipeline"
+        assert drive(pipeline, lead) == tier
+        assert row(pipeline.db, "leads", lead)[0]["status"] == status
+    assert sorted(c["list"] for c in outside.contacts.values()) == ["hot", "nurture"]
+    assert "None" not in str([(p["title"], p["lines"]) for p in outside.posts])
+
+
+def test_a_lead_rated_too_low_can_be_raised_without_a_second_record(pipeline, outside):
+    lead = send_in(pipeline, submission("We need IT support for 71 people."))
+    assert drive(pipeline, lead) == "warm"
+    assert pipeline.assign(lead["lead_id"], 1, "dana", "hot")
+    assert drive(pipeline, lead) == "hot"
+    assert [c["list"] for c in outside.contacts.values()] == ["hot"] and len(row(pipeline.db, "drafts", lead)) == 1
+    assert row(pipeline.db, "leads", lead)[0]["scorecard"]["reasons"][0] == "dana decided: hot"
+
+
+def test_the_tier_is_fixed_once_a_reply_exists(pipeline):
+    lead = send_in(pipeline, submission())
+    drive(pipeline, lead)
+    for status in ("received", "judged", "awaiting_approval", "approved", "contacted", "declined"):
+        with pipeline.db.tx() as cur:
+            cur.execute("update leads set status=%s", (status,))
+        assert all(pipeline.assign(lead["lead_id"], 1, "dana", tier) is None for tier in ("hot", "warm", "cold", "spam", "review", ""))
+    with pipeline.db.tx() as cur:
+        cur.execute("update leads set status='needs_review', tier='review'")
+    assert pipeline.assign(lead["lead_id"], 2, "dana", "warm") is None  # decided on an outdated page
+    assert all(pipeline.assign(lead["lead_id"], 1, "dana", tier) is None for tier in ("spam", "review", "", "HOT"))
+
+
+# ---- drafts by the model, and what they cost --------------------------------------------------------------------
+
+
+def test_a_model_writes_the_draft_and_the_audit_knows_the_price(pipeline, llm):
+    import json
+
+    lead = send_in(pipeline, submission())
+    pipeline.run(lead["lead_id"], 1, "enrich"), pipeline.run(lead["lead_id"], 1, "judge"), pipeline.run(lead["lead_id"], 1, "crm")
+    llm.offline = False
+    llm.replies = [json.dumps({"subject": "Your IT support", "paragraphs": ["Thank you for writing. Looking after the office computers for all 71 of you is something we can talk through.", "Would a 20-minute call suit you, and when?"]})]
+    assert pipeline.run(lead["lead_id"], 1, "draft")["ok"]
+    draft = draft_of(pipeline, lead)
+    assert draft["written_by"] == "claude-haiku-5-5" and draft["body"].startswith("Hi Imogen,") and draft["body"].endswith("Quillmarsh IT")
+    entry = next(a for a in row(pipeline.db, "audit", lead) if a["event"] == "draft")
+    assert (entry["tokens_in"], entry["tokens_out"], float(entry["cost_usd"])) == (1000, 200, 0.0002)
+
+
+def test_a_crash_after_writing_the_draft_does_not_pay_for_a_second_one(pipeline, llm):
+    lead = send_in(pipeline, submission())
+    for step in ("enrich", "judge", "crm", "draft"):
+        pipeline.run(lead["lead_id"], 1, step)
+    with pipeline.db.tx() as cur:
+        cur.execute("delete from steps where step='draft'")
+    llm.offline, before = False, len(llm.prompts)
+    assert pipeline.run(lead["lead_id"], 1, "draft")["ok"] and len(llm.prompts) == before
+
+
+def test_a_model_that_is_down_is_retried_like_any_other_service(pipeline, llm):
+    llm.replies = [Retryable("The model answered 529")] * 2
+    lead = send_in(pipeline, submission())
+    assert drive(pipeline, lead) == "hot"
+    assert [a["event"] for a in row(pipeline.db, "audit", lead)].count("judge_retry") == 2
+
+
+# ---- deleting ---------------------------------------------------------------------------------------------------
+
+
+def everything(db) -> str:
+    """Every row of every table as text."""
+    with db.tx() as cur:
+        cur.execute("select table_name from information_schema.tables where table_schema='public'")
+        names = [r["table_name"] for r in cur.fetchall()]
+        out = []
+        for name in names:
+            cur.execute(f"select t::text as line from {name} t")
+            out += [r["line"] for r in cur.fetchall()]
+    return "\n".join(out)
+
+
+def test_forgetting_a_person_reaches_every_place(pipeline, outside):
+    keep = send_in(pipeline, submission(name="Rowan Ashgrove", email="rowan@larkmeadarchitects.example", company="Larkmead", website=""))
+    gone = send_in(pipeline, submission())
+    drive(pipeline, keep), drive(pipeline, gone)
+    send_in(pipeline, submission(GOOD + " One more thing."))
+    assert "imogen" in everything(pipeline.db).lower()
+    assert pipeline.forget(" IMOGEN@jackdawprint.example") == {"found": True, "crm_record": True, "chat_messages": 1}
+    left = (everything(pipeline.db) + str(outside.contacts) + str(outside.posts)).lower()
+    assert not any(word in left for word in ("imogen", "harkaway", "jackdaw")) and "rowan" in left
+    assert pipeline.forget("imogen@jackdawprint.example") == {"found": False} and pipeline.forget("nonsense") == {"found": False}
+
+
+@pytest.mark.parametrize("where", ["forget", "delete"])
+def test_a_deletion_that_breaks_half_way_can_be_repeated(pipeline, outside, where):
+    lead = send_in(pipeline, submission())
+    drive(pipeline, lead)
+    outside.fail = {where: [Retryable("down")]}
+    with pytest.raises(Retryable):
+        pipeline.forget("imogen@jackdawprint.example")
+    assert row(pipeline.db, "leads", lead)  # still here, so the messages in the chat tool can still be found
+    assert pipeline.forget("imogen@jackdawprint.example")["found"]
+    assert outside.contacts == {} and outside.posts == [] and not row(pipeline.db, "leads", lead)
+
+
+def test_old_leads_expire_and_new_ones_stay(pipeline, outside):
+    from dataclasses import replace
+
+    old, new = send_in(pipeline, submission(email="old@firm.example")), send_in(pipeline, submission())
+    drive(pipeline, old)
+    with pipeline.db.tx() as cur:
+        cur.execute("update leads set updated_at = now() - interval '366 days' where id=%s", (old["lead_id"],))
+    pipeline.settings = replace(pipeline.settings, retention_days=0)
+    assert pipeline.expire() == 0
+    pipeline.settings = replace(pipeline.settings, retention_days=365)
+    assert pipeline.expire() == 1 and pipeline.expire() == 0
+    assert row(pipeline.db, "leads", new) and not row(pipeline.db, "leads", old) and "old@firm.example" in outside.contacts
 
 
 def test_a_model_that_cannot_answer_leaves_the_decision_to_a_person(pipeline, outside, llm):
@@ -338,6 +488,6 @@ def test_deleting_a_lead_removes_every_trace(pipeline):
     drive(pipeline, lead)
     with pipeline.db.tx() as cur:
         cur.execute("delete from leads where id=%s", (lead["lead_id"],))
-        for table in ("submissions", "steps", "drafts", "dead_letters", "audit"):
+        for table in ("submissions", "steps", "drafts", "dead_letters", "posts", "audit"):
             cur.execute(f"select count(*) as n from {table}")
             assert cur.fetchone()["n"] == 0

@@ -32,6 +32,18 @@ async def post_message(request: Request) -> JSONResponse:
     return JSONResponse({"ok": True, "channel": body["channel"], "ts": message["ts"], "message": {"text": message["text"]}})
 
 
+@app.post("/api/chat.delete")
+async def delete_message(request: Request) -> JSONResponse:
+    try:
+        check_token(request, "CHAT_TOKEN")
+    except Exception:
+        return JSONResponse({"ok": False, "error": "invalid_auth"})
+    body = await request.json()
+    with store.open() as con:
+        gone = con.execute("delete from records where key=? and json_extract(data, '$.channel')=?", (body.get("ts"), body.get("channel"))).rowcount
+    return JSONResponse({"ok": True, "channel": body["channel"], "ts": body["ts"]} if gone else {"ok": False, "error": "message_not_found"})
+
+
 @app.get("/api/messages")
 def messages(request: Request) -> list[dict]:
     check_token(request, "CHAT_TOKEN")

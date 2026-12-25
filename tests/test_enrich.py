@@ -11,11 +11,15 @@ class Web:
 
     def __init__(self, routes=None, addresses=None):
         self.routes, self.addresses, self.requests = routes or {}, addresses or {}, []
+        self.robots, self.robots_asked = {}, []
 
     def reader(self, mode="live") -> SiteReader:
         return SiteReader(mode, "http://sites:8000", resolver=lambda host: self.addresses.get(host, [PUBLIC]), transport=httpx.MockTransport(self.answer))
 
     def answer(self, request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            self.robots_asked.append(request.headers["host"])
+            return self.robots.get(request.headers["host"], httpx.Response(404))
         self.requests.append(request)
         answer = self.routes.get(request.headers["host"], httpx.Response(200, html="<title>T</title><p>Hello</p>"))
         if isinstance(answer, Exception):
@@ -101,3 +105,30 @@ def test_only_visible_text_is_read():
         "<div style='display: none'>hidden <p>order</p></div><p hidden>also hidden</p><span aria-hidden='true'>x</span><br><img alt='y'><p>in Leeds</p></body>"
     )
     assert title == "Firm" and text.split() == "We are 60 people in Leeds".split()
+
+
+@pytest.mark.parametrize(
+    ("answer", "status"),
+    [
+        (httpx.Response(200, text="User-agent: *\nDisallow: /"), "blocked"), (httpx.Response(200, text="User-agent: leadflow-demo\nDisallow: /"), "blocked"),
+        (httpx.Response(200, text="User-agent: *\nDisallow: /private"), "ok"), (httpx.Response(200, text="User-agent: other\nDisallow: /"), "ok"), (httpx.Response(200, text=""), "ok"),
+        (httpx.Response(404), "ok"), (httpx.Response(503), "unreachable"),
+    ],
+)
+def test_robots_txt_is_respected_on_the_public_web(answer, status):
+    web = Web()
+    web.robots["firm.example"] = answer
+    assert web.reader().read("firm.example").status == status
+    assert len(web.requests) == (1 if status == "ok" else 0)
+
+
+def test_robots_txt_of_the_site_a_redirect_leads_to_counts_too():
+    web = Web({"firm.example": httpx.Response(302, headers={"location": "https://www.firm.example/"})})
+    web.robots["www.firm.example"] = httpx.Response(200, text="User-agent: *\nDisallow: /")
+    assert web.reader().read("firm.example").status == "blocked" and web.robots_asked == ["firm.example", "www.firm.example"]
+
+
+def test_a_private_address_is_not_even_asked_for_robots_txt():
+    web = Web(addresses={"firm.example": ["10.0.0.1"]})
+    web.reader().read("firm.example")
+    assert web.robots_asked == []

@@ -14,7 +14,7 @@
     <div class="spam"><dt>Spam</dt><dd>{{ today.spam }}</dd></div>
     <div class="review"><dt>For review</dt><dd>{{ today.review }}</dd></div>
   </dl>
-  <p>Handled in {% if today.seconds is not none %}{{ "%.1f"|format(today.seconds) }} seconds{% else %}no time yet{% endif %} on average. Model cost ${{ "%.4f"|format(today.cost) }} for {{ "{:,}".format(today.tokens) }} tokens. {{ today.retries }} retr{{ "y" if today.retries == 1 else "ies" }}, {{ today.replays }} replay{{ "" if today.replays == 1 else "s" }}.</p>
+  <p>Handled in {% if today.seconds is not none %}{{ "%.1f"|format(today.seconds) }} seconds{% else %}no time yet{% endif %} on average. Model cost {{ today.cost|money }}{% if today.leads %}, {{ (today.cost / today.leads)|money }} per lead{% endif %}{% if today.unpriced %}, without {{ today.unpriced }} call{{ "" if today.unpriced == 1 else "s" }} of unknown price{% endif %}. {{ today.retries }} retr{{ "y" if today.retries == 1 else "ies" }}, {{ today.replays }} replay{{ "" if today.replays == 1 else "s" }}.</p>
 </section>
 
 {% if failures %}
@@ -25,7 +25,7 @@
 <tbody>
 {% for f in failures %}
 <tr><td><a href="/leads/{{ f.lead_id }}">{{ f.name }}</a><small>{{ f.company }}</small></td><td>{{ f.step|step }}</td><td>{{ f.error }}<small>{{ f.attempts }} attempt{{ "" if f.attempts == 1 else "s" }}</small></td><td>{{ f.created_at|ago }}</td>
-<td class="act">{% if f.state == "open" %}<form method="post" action="/failures/{{ f.id }}/replay"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Replay this lead</button></form>{% else %}Replaying{% endif %}</td></tr>
+<td class="act">{% if f.unclear and f.step == "send_reply" %}<a href="/leads/{{ f.lead_id }}">Check the mailbox</a>{% elif f.state == "open" %}<form method="post" action="/failures/{{ f.id }}/replay"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Replay this lead</button></form>{% else %}Replaying{% endif %}</td></tr>
 {% endfor %}
 </tbody>
 </table>
@@ -47,7 +47,7 @@
 <h2>Latest leads</h2>
 {% if leads %}
 <table class="list">
-<thead><tr><th>Lead</th><th>Tier</th><th class="n">Score</th><th>Main reason</th><th>Status</th><th>Received</th></tr></thead>
+<thead><tr><th>Lead</th><th>Tier</th><th class="n">Score</th><th>Main reason</th><th>Status</th><th class="n">Model cost</th><th>Received</th></tr></thead>
 <tbody>
 {% for l in leads %}
 <tr>
@@ -56,6 +56,7 @@
 <td class="n">{{ l.score if l.score is not none else "–" }}</td>
 <td>{{ l.reason or "" }}{% if l.suspicious %} <span class="flag">Contains instructions to the system</span>{% endif %}</td>
 <td>{{ l.status|status }}{% if l.submissions > 1 %}<small>wrote {{ l.submissions }} times</small>{% endif %}</td>
+<td class="n">{{ (none if l.unpriced else l.cost)|money }}</td>
 <td>{{ l.received_at|ago }}</td>
 </tr>
 {% endfor %}

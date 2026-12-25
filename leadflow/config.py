@@ -33,6 +33,8 @@ class Settings:
     enrich_mode: str = "demo"  # demo: bundled sites only; live: the public web, behind the address checks
     demo_sites_url: str = "http://sites:8000"
     signature_tolerance: int = 300
+    stalled_after: int = 120  # seconds without progress before a lead is picked up again
+    retention_days: int = 365  # leads untouched for longer are deleted here; 0 keeps them
     max_attempts: int = 4
     backoff_base: float = 2.0
     backoff_max: float = 60.0

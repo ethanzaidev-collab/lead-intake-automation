@@ -2,6 +2,7 @@
 
 Neither adapter has been run against the real service. Sources, read on 25 December 2026:
 https://developers.hubspot.com/docs/api-reference/latest/crm/objects/contacts/guide
+https://developers.hubspot.com/docs/api-reference/latest/crm/objects/contacts/batch/upsert-contacts
 https://docs.slack.dev/reference/methods/chat.postMessage
 """
 
@@ -49,6 +50,32 @@ def test_hubspot_update_request():
     HubSpotCRM("https://api.hubapi.com", "t", http).mark_contacted("sam+x/../y@firm.example", "2026-12-25T00:00:00+00:00")
     assert seen[0].method == "PATCH"
     assert seen[0].url.raw_path == b"/crm/objects/2026-09/contacts/sam%2Bx%2F..%2Fy%40firm.example?idProperty=email"
+
+
+def test_hubspot_delete_request():
+    """The documented v3 call: the date-versioned docs only offer a delete that can be undone for 90 days."""
+    http, seen = client(httpx.Response(204), httpx.Response(404, json={"message": "resource not found"}), httpx.Response(403))
+    crm = HubSpotCRM("https://api.hubapi.com", "t", http)
+    assert crm.forget("sam@firm.example") is True and crm.forget("sam@firm.example") is False
+    assert (seen[0].method, str(seen[0].url)) == ("POST", "https://api.hubapi.com/crm/v3/objects/contacts/gdpr-delete")
+    assert json.loads(seen[0].content) == {"objectId": "sam@firm.example", "idProperty": "email"}
+    with pytest.raises(Permanent):
+        crm.forget("sam@firm.example")
+
+
+def test_hubspot_says_no_with_status_207():
+    http, _ = client(httpx.Response(207, json={"status": "COMPLETE", "results": [], "numErrors": 1, "errors": [{"status": "error", "category": "VALIDATION_ERROR", "message": "Property lead_tier does not exist"}]}))
+    with pytest.raises(Permanent, match="lead_tier does not exist"):
+        HubSpotCRM("https://x", "t", http).upsert(CONTACT)
+
+
+def test_slack_delete():
+    http, seen = client(httpx.Response(200, json={"ok": True}), httpx.Response(200, json={"ok": False, "error": "message_not_found"}), httpx.Response(200, json={"ok": False, "error": "cant_delete_message"}))
+    chat = SlackChat("https://slack.com", "t", http)
+    assert chat.delete("C1", "17.1") is True and chat.delete("C1", "17.1") is False
+    assert str(seen[0].url) == "https://slack.com/api/chat.delete" and json.loads(seen[0].content) == {"channel": "C1", "ts": "17.1"}
+    with pytest.raises(Permanent):
+        chat.delete("C1", "17.1")
 
 
 RATE_LIMIT = {"status": "error", "message": "You have reached your daily limit.", "errorType": "RATE_LIMIT", "correlationId": "c033cdaa-2c40-4a64-ae48-b4cec88dad24", "policyName": "DAILY"}

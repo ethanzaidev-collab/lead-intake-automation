@@ -176,9 +176,9 @@
     },
     {
       "parameters": {
-        "content": "## Intake\nThe raw bytes of the form are passed on unchanged, because the signature covers exactly those bytes. The lead desk checks the signature, cleans the fields and decides whether this is a new lead, a repeat or an update.\n\nThe form gets its answer as soon as the lead is recorded.",
+        "content": "## Intake\nThe raw bytes of the form are passed on unchanged, because the signature covers exactly those bytes. The lead desk checks the signature, cleans the fields and decides whether this is a new lead, a repeat or an update.\n\nThe form gets its answer as soon as the lead is recorded.\n\nThis workflow sees the form itself, so n8n is told not to keep its runs. All later workflows only pass ids.",
         "width": 620,
-        "height": 220,
+        "height": 270,
         "color": 7
       },
       "id": "0bd8aea3-2445-57c3-b64c-8ce8e6b1d7fa",
@@ -187,7 +187,7 @@
       "typeVersion": 1,
       "position": [
         0,
-        -300
+        -340
       ]
     }
   ],
@@ -239,8 +239,11 @@
   },
   "settings": {
     "executionOrder": "v1",
-    "saveManualExecutions": true,
-    "timezone": "UTC"
+    "saveManualExecutions": false,
+    "timezone": "UTC",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveExecutionProgress": false
   },
   "pinData": {},
   "tags": []

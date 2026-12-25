@@ -27,7 +27,7 @@ from .normalise import dedupe_key, normalise_email
 from .score import ICP
 from .signing import BadSignature, verify_webhook
 from .steps import Pipeline
-from .web import page
+from .web import Throttle, page
 from .web import router as web_router
 
 
@@ -93,6 +93,11 @@ def unfinished(request: Request) -> list[dict]:
     return request.app.state.pipeline.unfinished()
 
 
+@api.post("/expire")
+def expire(request: Request) -> dict:
+    return {"deleted": request.app.state.pipeline.expire()}
+
+
 @api.post("/dead-letters/{dead_letter_id}/alert")
 def alert(dead_letter_id: uuid.UUID, request: Request) -> dict:
     """Tell the operators. If the chat tool is the thing that is down, the board still lists the failure."""
@@ -108,7 +113,7 @@ def alert(dead_letter_id: uuid.UUID, request: Request) -> dict:
     title = f"A lead is waiting: {who}"
     lines = [f"The step '{dead['step']}' failed after {dead['attempts']} attempts.", dead["error"], "Nothing is lost. Replay it once the cause is fixed."]
     try:
-        pipeline.chat.post(pipeline.settings.ops_channel, title, title, lines, ("Open the board", f"{pipeline.settings.public_url}/"))
+        pipeline.post(dead["lead_id"], pipeline.settings.ops_channel, title, lines, ("Open the board", f"{pipeline.settings.public_url}/"))
     except StepError as exc:
         return {"alerted": False, "error": str(exc)}
     return {"alerted": True}
@@ -136,6 +141,7 @@ def create_app(pipeline: Pipeline | None = None) -> FastAPI:
     async def lifespan(app: FastAPI):
         app.state.pipeline = pipeline or build_pipeline(Settings.from_env())
         app.state.n8n = httpx.Client(timeout=5.0)
+        app.state.throttle = Throttle()
         await run_in_threadpool(app.state.pipeline.db.create_schema)
         yield
         app.state.n8n.close()

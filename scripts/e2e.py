@@ -1,7 +1,8 @@
 """Run the whole demo story against the running stack and check where every lead ends up.
 
     docker compose up -d --build --wait
-    python3 scripts/e2e.py
+    python3 scripts/e2e.py                # about a minute and a half
+    python3 scripts/e2e.py --outages      # also stops n8n and the lead desk at bad moments: a few minutes
 
 It uses the same doors as everyone else: the public form, the approval page, the mail catcher's inbox. It stops and
 starts the CRM stand-in for one scenario. Needs Python 3 and Docker, nothing else.
@@ -13,6 +14,7 @@ import hashlib
 import hmac
 import html
 import json
+import os
 import re
 import subprocess
 import sys
@@ -150,7 +152,7 @@ def main() -> int:
     check("the link asks for a sign-in first", "Sign in to the lead desk" in page)
     dana.form(f"{DESK}/login", username=ENV["UI_USER"], password=ENV["UI_PASSWORD"], next="/")
     _, page = dana.call(link)
-    csrf = re.search(r'name="csrf" value="(\w+)"', page)[1]
+    csrf = token_in(page)
     subject = html.unescape(re.search(r'name="subject" value="([^"]*)"', page)[1])
     draft = html.unescape(re.search(r"<textarea[^>]*>(.*?)</textarea>", page, re.S)[1])
     edited = draft.replace("a 20-minute call", "a short visit")
@@ -210,8 +212,8 @@ def main() -> int:
         _, board = dana.call(DESK)
         action = f"/failures/{record['dead_letters'][0]['id']}/replay"
         check("the board offers a replay", action in board)
-        dana.form(DESK + action, csrf=re.search(r'name="csrf" value="(\w+)"', board)[1])
-        dana.form(DESK + action, csrf=re.search(r'name="csrf" value="(\w+)"', board)[1])  # an impatient second click
+        dana.form(DESK + action, csrf=token_in(board))
+        dana.form(DESK + action, csrf=token_in(board))  # an impatient second click
         record = wait("the replayed lead is handled", lambda: (r := lead(late["email"])) and "notify" in events(r) and r)
         if record:
             check("nothing lost, nothing doubled", (len(contacts(late["email"])), len(messages(late["company"])), len(record["drafts"])) == (1, 1, 1))
@@ -228,8 +230,83 @@ def main() -> int:
     answers = [post_signed(raw) for _ in range(3)]
     check("the same request three times counts once", [json.loads(a)["outcome"] for _, a in answers] == ["new", "duplicate", "duplicate"], answers)
 
+    print("9. A person overrules the rules")
+    page = dana.call(f"{DESK}/leads/{pair[0]['id']}")[1]
+    dana.form(f"{DESK}/leads/{pair[0]['id']}/tier", csrf=token_in(page), version="1", tier="hot")
+    record = wait("the raised lead gets a drafted reply", lambda: (r := lead(plain["email"])) and "notify" in events(r) and r)
+    if record:
+        check("still one CRM record, now on the hot list", [c["properties"]["lead_list"] for c in contacts(plain["email"])] == ["hot"])
+
+    print("10. Someone asks to be deleted")
+    done = compose("exec", "-T", "app", "python", "-m", "leadflow.forget", late["email"].upper())
+    check("the command reports what it deleted", "the CRM contact" in done and "2 chat message(s)" in done, done)
+    check("gone from the lead desk, the CRM and the chat", lead(late["email"]) is None and not contacts(late["email"]) and not messages(late["company"]) and not messages(late["company"], "ops-alerts"))
+    check("n8n deletes its copies of the forms within two minutes", bool(wait("no trace", lambda: not in_n8n(RUN), 120)))
+
+    if "--outages" in sys.argv:
+        outages()
+
     print(f"\n{len(failures)} failed" if failures else "\nEverything ended up where it should.")
     return bool(failures)
+
+
+def outages() -> None:
+    patience = int(os.environ.get("STALLED_AFTER") or ENV["STALLED_AFTER"]) + 100  # the sweep runs once a minute
+    text = "There are 71 of us, I'm the owner and we want managed IT support as soon as possible."
+
+    print("11. n8n is down when a visitor presses the button")
+    who = person("Orla Penhallow", "jackdawprint.example") | {"phone": "", "company": f"Outage One {RUN}", "website": "", "message": text}
+    page = visitor.call(SITE)[1]
+    first_id = re.search(r'name="submission_id" value="(\w+)"', page)[1]
+    compose("stop", "n8n")
+    status, page = visitor.form(SITE, submission_id=first_id, **who)
+    check("the page says so and keeps the text", status == 503 and "did not get through" in page and "There are 71 of us" in page, status)
+    check("the second try will carry the same id", f'value="{first_id}"' in page)
+    compose("up", "-d", "--no-deps", "--wait", "n8n")
+    visitor.form(SITE, submission_id=first_id, **who)
+    visitor.form(SITE, submission_id=first_id, **who)
+    record = wait("the lead is handled", lambda: (r := lead(who["email"])) and "notify" in events(r) and r)
+    check("one lead, one message", bool(record) and record["lead"]["submissions"] == 1 and len(messages(who["company"])) == 1)
+
+    print("12. n8n is down when Dana approves")
+    link = next(e["url"] for b in messages(who["company"])[0]["blocks"] if b["type"] == "actions" for e in b["elements"])
+    page = dana.call(link)[1]
+    compose("stop", "n8n")
+    status, _ = dana.form(link, csrf=token_in(page), decision="approve", subject="Your enquiry", body="Hello Orla, shall we talk?")
+    check("the approval is recorded all the same", status == 200, status)
+    compose("up", "-d", "--no-deps", "--wait", "n8n")
+    wait("the reply goes out once n8n is back", lambda: inbox(who["email"]), patience)
+    wait("the CRM says contacted", lambda: contacts(who["email"])[0]["properties"]["lead_list"] == "contacted")
+    check("it was sent once", len(inbox(who["email"])) == 1)
+
+    print("13. The lead desk restarts while it is working")
+    who = person("Callum Fennimore", "jackdawprint.example") | {"company": f"Outage Two {RUN}", "message": text}
+    submit(**who)
+    compose("restart", "app")
+    record = wait("the lead is handled", lambda: (r := lead(who["email"])) and "notify" in events(r) and r, patience + 120)
+    check("one record and one message", (len(contacts(who["email"])), len(messages(who["company"]))) == (1, 1))
+
+    print("14. n8n is killed between two attempts")
+    who = person("Maeve Thistlewood", "jackdawprint.example") | {"company": f"Outage Three {RUN}", "message": text}
+    compose("stop", "crm")
+    submit(**who)
+    wait("the first attempt has failed", lambda: (r := lead(who["email"])) and "crm_retry" in events(r))
+    compose("kill", "n8n")
+    compose("start", "crm")
+    compose("up", "-d", "--no-deps", "--wait", "n8n")
+    record = wait("the lead is handled", lambda: (r := lead(who["email"])) and "notify" in events(r) and r, patience)
+    check("one record and one message", bool(record) and (len(contacts(who["email"])), len(messages(who["company"]))) == (1, 1))
+
+
+def in_n8n(text: str) -> bool:
+    dump = compose("exec", "-T", "postgres", "pg_dump", "-U", "postgres", "n8n")
+    if "LeadDeskIntake" not in dump:
+        raise RuntimeError("this does not look like n8n's database")
+    return text in dump
+
+
+def token_in(page: str) -> str:
+    return re.search(r'name="csrf" value="(\w+)"', page)[1]
 
 
 def pauses_grow(record: dict) -> bool:
@@ -237,8 +314,8 @@ def pauses_grow(record: dict) -> bool:
     return waits == sorted(waits) and waits[0] < waits[-1]
 
 
-def compose(*args: str) -> None:
-    subprocess.run(["docker", "compose", *args], cwd=ROOT, check=True, capture_output=True)
+def compose(*args: str) -> str:
+    return subprocess.run(["docker", "compose", *args], cwd=ROOT, check=True, capture_output=True, text=True).stdout
 
 
 if __name__ == "__main__":

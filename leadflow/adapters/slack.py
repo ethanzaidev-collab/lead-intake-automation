@@ -21,8 +21,8 @@ def escape(text: str) -> str:
 
 class SlackChat:
     def __init__(self, base_url: str, token: str, client: httpx.Client | None = None) -> None:
-        self.url = f"{base_url.rstrip('/')}/api/chat.postMessage"
-        self.token = token
+        self.api = f"{base_url.rstrip('/')}/api"
+        self.headers = {"Authorization": f"Bearer {token}"}
         self.client = client or httpx.Client(timeout=8.0)
 
     def post(self, channel: str, text: str, title: str, lines: list[str], button: tuple[str, str] | None = None) -> str:
@@ -32,8 +32,15 @@ class SlackChat:
             label, url = button
             blocks.append({"type": "actions", "elements": [{"type": "button", "text": {"type": "plain_text", "text": label}, "url": url}]})
         body = {"channel": channel, "text": escape(text)[:3000], "mrkdwn": False, "unfurl_links": False, "blocks": blocks}
-        data = call(self.client, "The chat tool", "POST", self.url, self.token, body)
-        if data.get("ok"):
-            return str(data.get("ts", ""))
+        return str(self._call("chat.postMessage", body).get("ts", ""))
+
+    def delete(self, channel: str, ts: str) -> bool:
+        """https://docs.slack.dev/reference/methods/chat.delete"""
+        return bool(self._call("chat.delete", {"channel": channel, "ts": ts}, fine="message_not_found").get("ok"))
+
+    def _call(self, method: str, body: dict, fine: str = "") -> dict:
+        data = call(self.client, "The chat tool", "POST", f"{self.api}/{method}", self.headers, body)
         error = str(data.get("error", "unknown_error"))[:80]
-        raise (Retryable if error in _TRY_AGAIN else Permanent)(f"The chat tool refused the message: {error}")
+        if data.get("ok") or error == fine:
+            return data
+        raise (Retryable if error in _TRY_AGAIN else Permanent)(f"The chat tool refused: {error}")

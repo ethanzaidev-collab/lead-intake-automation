@@ -55,6 +55,7 @@ create table if not exists drafts (
     decided_at  timestamptz,
     edited      boolean not null default false,
     approved_sha256 text,                              -- of recipient, subject and body at the moment of approval
+    written_by  text not null default 'template',        -- a model, or the template
     sent_at     timestamptz,
     created_at  timestamptz not null default now(),
     unique (lead_id, version)
@@ -74,6 +75,21 @@ create table if not exists dead_letters (
     unique (lead_id, version, step)
 );
 
+-- Messages about a lead in the chat tool, so that they can be deleted together with the lead.
+create table if not exists posts (
+    lead_id uuid not null references leads on delete cascade,
+    channel text not null,
+    ts      text not null,
+    primary key (channel, ts)
+);
+
+-- That something was deleted, and when. Deliberately without a hint about whom.
+create table if not exists deletions (
+    at     timestamptz not null default now(),
+    reason text not null,                              -- request | retention
+    leads  integer not null
+);
+
 create table if not exists audit (
     id         bigint generated always as identity primary key,
     at         timestamptz not null default clock_timestamp(),
@@ -84,7 +100,7 @@ create table if not exists audit (
     model      text,
     tokens_in  integer not null default 0,
     tokens_out integer not null default 0,
-    cost_usd   numeric(12, 6) not null default 0
+    cost_usd   numeric(12, 6) default 0                -- null: tokens were used, but the price list lacks the model
 );
 create index if not exists audit_lead on audit (lead_id, id);
 create index if not exists leads_updated on leads (updated_at desc);

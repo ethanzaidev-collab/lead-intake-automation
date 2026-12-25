@@ -13,6 +13,7 @@
   <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><span class="who">Signed in as {{ user }}</span> <button class="plain">Sign out</button></form>
   {% endif %}
 </header>
+{% if user and offline %}<p class="mode">Offline mode: keyword rules stand in for the model. Add a model key to <code>.env</code> to use a real one.</p>{% endif %}
 <main>{% block main %}{% endblock %}</main>
 <footer>Demo with invented companies and people. Nothing here leaves this machine.</footer>
 </body>

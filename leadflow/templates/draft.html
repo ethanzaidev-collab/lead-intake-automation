@@ -18,7 +18,7 @@
     <label>Subject<input name="subject" value="{{ draft.subject }}" maxlength="200" required></label>
     <label>Reply<textarea name="body" rows="16" required>{{ draft.body }}</textarea></label>
     <div class="buttons"><button class="go" name="decision" value="approve">Approve and send</button><button name="decision" value="decline" formnovalidate>Decline, send nothing</button></div>
-    <p class="hint">Nothing has been sent yet. What you see here, with your changes, is exactly what goes out.</p>
+    <p class="hint">{{ "Written from the template." if draft.written_by == "template" else "Written by " ~ draft.written_by ~ ", checked for links, prices and promises." }} Nothing has been sent yet. What you see here, with your changes, is exactly what goes out.</p>
   </form>
 {% else %}
   <p class="notice">This reply can no longer be changed. {{ {"approved": "It was approved and is being sent", "sending": "It is being sent", "sent": "It was sent", "declined": "It was declined", "unclear": "It is not clear whether it was sent"}.get(draft.state, "The lead has sent something new since, so a new reply replaces it") }}{% if draft.decided_by %} (decided by {{ draft.decided_by }}){% endif %}. <a href="/leads/{{ lead.id }}">Open the lead</a></p>
