@@ -6,6 +6,7 @@ them answer in the right shape; whether the answer is true is checked elsewhere 
 
 from __future__ import annotations
 
+import ipaddress
 import os
 from dataclasses import dataclass
 from functools import cache
@@ -129,10 +130,31 @@ def get_llm() -> LLM:
         raise RuntimeError(f"LLM_PROVIDER={provider} needs {provider.upper()}_API_KEY in .env")
     if provider == "anthropic":
         return AnthropicLLM(keys[provider], os.environ.get("ANTHROPIC_MODEL") or "claude-sonnet-5-6")
-    base_url = os.environ.get("OPENAI_BASE_URL", "").strip() or OPENAI_URL
-    if not base_url.startswith(("https://", "http://")):
-        raise RuntimeError("OPENAI_BASE_URL must start with https:// or http://")
-    return OpenAILLM(keys[provider], os.environ.get("OPENAI_MODEL") or "gpt-6.2-sol", base_url=base_url)
+    return OpenAILLM(keys[provider], os.environ.get("OPENAI_MODEL") or "gpt-6.2-sol", base_url=gateway(os.environ.get("OPENAI_BASE_URL", "")))
+
+
+def gateway(given: str) -> str:
+    """Where the OpenAI requests go. A wrong address has to stop the start: later it would fail on every lead.
+
+    The key and the leads' text travel with each request, so plain http is only for this machine or network.
+    """
+    if not given.strip():
+        return OPENAI_URL
+    try:
+        url = httpx.URL(given.strip())
+    except httpx.InvalidURL:
+        url = httpx.URL("")
+    host = url.host.lower()
+    if url.scheme not in ("https", "http") or not host or "%" in host or url.query or url.fragment or url.userinfo:
+        raise RuntimeError("OPENAI_BASE_URL must look like https://host/v1, without a query, a fragment or a password")
+    try:
+        address = ipaddress.ip_address(host)
+        near = address.is_loopback or address.is_private or address.is_link_local
+    except ValueError:
+        near = "." not in host or host.endswith((".localhost", ".internal", ".local"))
+    if url.scheme == "http" and not near:
+        raise RuntimeError("OPENAI_BASE_URL would send the key unencrypted. Use https, or a host on this machine or network")
+    return str(url).rstrip("/").removesuffix("/responses")
 
 
 def usage_of(model: str, tokens_in: int, tokens_out: int) -> dict:

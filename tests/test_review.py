@@ -351,3 +351,33 @@ def test_the_board_does_not_call_a_model_free_whose_price_it_does_not_know(clien
         cur.execute("update audit set model='chatgpt-plan/x', tokens_in=900, cost_usd=null where event in ('judge', 'draft')")
     page = client.get("/").text
     assert "Model cost unknown: 2 steps used a model that is not in the price list." in page and "$0" not in page
+
+
+GOOD_GATEWAYS = {
+    "http://gateway:8000/v1": "http://gateway:8000/v1/responses",  # a service next to this one
+    "http://localhost:8000/v1/": "http://localhost:8000/v1/responses",
+    "http://127.0.0.1:9000/v1": "http://127.0.0.1:9000/v1/responses",
+    "http://[::1]:8000/v1": "http://[::1]:8000/v1/responses",
+    "http://10.0.0.5/v1": "http://10.0.0.5/v1/responses",
+    "http://llm.internal/v1": "http://llm.internal/v1/responses",
+    "https://x.example/v1": "https://x.example/v1/responses",
+    "HTTPS://x.example/v1": "https://x.example/v1/responses",
+    "https://x.example/v1/responses": "https://x.example/v1/responses",  # the whole address pasted
+}
+BAD_GATEWAYS = ["gateway", "ftp://x.example/v1", "http://", "https:///v1", "http://[::1", "https://exa mple.com/v1", "https://x.example/v1?a=b",
+                "https://x.example/v1#f", "https://user:pw@x.example/v1", "http://api.openai.com/v1", "http://93.184.216.34/v1", "http://x.example./v1"]
+
+
+def test_a_gateway_address_that_cannot_work_or_would_show_the_key_stops_the_start(monkeypatch):
+    """Each of the bad ones was accepted. Some then failed on every lead with an error nobody retries, and one sent the key unencrypted."""
+    from leadflow.llm import get_llm
+
+    monkeypatch.setenv("LLM_PROVIDER", "openai")
+    monkeypatch.setenv("OPENAI_API_KEY", "k")
+    for given, used in GOOD_GATEWAYS.items():
+        monkeypatch.setenv("OPENAI_BASE_URL", given)
+        assert get_llm().url == used
+    for given in BAD_GATEWAYS:
+        monkeypatch.setenv("OPENAI_BASE_URL", given)
+        with pytest.raises(RuntimeError, match="OPENAI_BASE_URL"):
+            get_llm()

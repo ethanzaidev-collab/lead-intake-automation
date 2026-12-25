@@ -2,7 +2,7 @@
 
     BACKOFF_BASE=1 docker compose up -d --build --wait      # with a real model; see "If you record it again" in docs/demo_video_script.md
     python tools/demo/record.py .work/takes/take1            # the full demo
-    python tools/demo/record.py .work/takes/layout --layout  # two screens without any lead, to check the look
+    python tools/demo/record.py .work/takes/layout --layout  # four screens without any lead, to check the look
     python tools/demo/build.py .work/takes/take1 docs/demo.mp4
 
 Needs Playwright, imageio-ffmpeg and an installed Chrome. Nothing here is staged: the script fills in the real

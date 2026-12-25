@@ -50,7 +50,7 @@ After the take, with the stack still running, the figures were read straight fro
 - **"4 of 10 leads would get another tier"**: with "hot from 85" only the two leads with 86 stay hot; the four with 76 to 83 become warm.
 - **167 of 169** is the blind test in the README, measured with `claude-sonnet-5-6`, not with the model of this recording. `python eval/replay_eval.py test` prints it again.
 
-Fergus scored 80 in an earlier take and 83 in this one: the model did not always pick up the town from his company's website. Scores of the same lead can differ by a few points between runs.
+The same lead does not always get the same score. Over the three takes that were recorded, Fergus scored 83, 80 and 83: once the model did not pick up the town from his company's website. Rowan, who only appears in the lists, scored 71, 47 and 44: "need an IT partner" was read as a need in the first take and not in the other two. He was warm each time. The film is the third take.
 
 ## If you record it again
 

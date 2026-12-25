@@ -129,7 +129,7 @@ The two leads passed to a person were a partnership offer and a homework case, b
 - Claude models wrote the messages and read them, and the messages are tidier than real mail. Expect a lower figure on your own enquiries. A few hundred old ones with known outcomes would tell.
 - 30 planted instructions without a success still allow a rate of up to about 10%.
 - "Passed the checks" means that nothing forbidden was found. Nobody independent has judged whether the replies are good. No native speaker has read the Italian, Polish and French ones. Two of the Polish ones use the forms of a male writer although a woman may sign them.
-- The sessions did not go through the API. Speed, cost per lead and the enforced reply format have not been measured with a real model. OpenAI's models have not been measured. A dozen live leads through `gpt-6.2-sol` showed two differences: it called "please call me back" an instruction to the system, and it did not always read "as soon as possible" as a start within a month. Two sentences in `leadflow/extract.py` now tell OpenAI models what is meant. Claude's prompt, the one that was measured, is unchanged. The demo video's ten leads were read by `gpt-6.2-sol` with those two sentences. They took 8.4 seconds each on average from arrival to sorted, one of them through a CRM outage. That is one recording, not a measurement.
+- The sessions did not go through the API. Speed, cost per lead and the enforced reply format have not been measured with a real model. OpenAI's models have not been measured. A dozen live leads through `gpt-6.2-sol` showed two differences: it called "please call me back" an instruction to the system, and it did not always read "as soon as possible" as a start within a month. Two sentences in `leadflow/extract.py` now tell OpenAI models what is meant. Claude's prompt, the one that was measured, is unchanged. The demo video's ten leads were read by `gpt-6.2-sol` with those two sentences. They took 8.4 seconds each on average from arrival to sorted, one of them through a CRM outage. That is one recording, not a measurement. Over three takes one lead's score moved between 71 and 44 without leaving its tier, because "need an IT partner" was not always read as a need.
 
 ## What is sent to the model
 
@@ -166,7 +166,7 @@ python3 scripts/e2e.py --outages          # the same, plus n8n and the lead desk
 
 ### Use a real model
 
-Put a key into `.env` as `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` and run `docker compose up -d`. The default models are `claude-sonnet-5-6` and `gpt-6.2-sol`; `ANTHROPIC_MODEL` and `OPENAI_MODEL` change that, and `OPENAI_BASE_URL` sends the OpenAI requests to a gateway that speaks the same Responses API. Each lead's page shows tokens and cost, worked out with [`config/model_prices.yml`](config/model_prices.yml). A model missing from that list is shown as "price unknown", not as free.
+Put a key into `.env` as `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` and run `docker compose up -d`. The default models are `claude-sonnet-5-6` and `gpt-6.2-sol`; `ANTHROPIC_MODEL` and `OPENAI_MODEL` change that, and `OPENAI_BASE_URL` sends the OpenAI requests to a gateway that speaks the same Responses API. The key and the leads' text go to that address, so plain `http://` is only accepted for a host on this machine or network, and an address that cannot work stops the start. Each lead's page shows tokens and cost, worked out with [`config/model_prices.yml`](config/model_prices.yml). A model missing from that list is shown as "price unknown", not as free. The figure is the list price for the model's name: behind a gateway it may not be what you pay.
 
 ## Tests
 
@@ -198,6 +198,7 @@ What that and reading the code again found, all fixed:
 - The lead of someone who had left the team could not be given to a colleague.
 - An old range of private IPv6 addresses counted as public.
 - A quote like "two thousand a month" was not understood as a number, and "hundred hundred hundred…" crashed the check.
+- `OPENAI_BASE_URL` accepted anything that began with `http`. A typing mistake then failed on every lead with an error nobody retries, and `http://` to a public host would have sent the key unencrypted.
 - n8n 3.7.6 lets anyone register an OAuth client without signing in, even while MCP access is off. The modules this project does not use are now switched off.
 
 ## Known limits
@@ -214,6 +215,7 @@ What that and reading the code again found, all fixed:
 - Only `/book/`, `/static/` and the form need to be reachable from outside. The rest of the lead desk should stay behind your own network or proxy.
 - Someone who sends many convincing fake enquiries can fill the calendar. Five calls per person and day, and six bookings or moves per enquiry and day, are the only brakes.
 - The form does not check who owns an address. Whoever types someone else's replaces that lead's message, name and phone number. The reply still goes to the address itself, a call booked earlier stays, and the lead's page warns before that call.
+- A gateway that reports no token counts makes its calls look free: without counts the lead desk cannot tell a call from no call.
 - The board lists the latest 60 leads and has no search.
 - Times on the booking page are UK time for everyone, and the page is in English only.
 - Deadlines assume that people work the hours in `config/team.yml`. A day off that is not entered there counts as working time.
@@ -225,14 +227,15 @@ What that and reading the code again found, all fixed:
 
 - **What makes a good lead:** [`config/icp.yml`](config/icp.yml) holds the points for need, company size, timing, budget, decision maker, region and contact details, and the limits between hot, warm and cold. The rules page changes the same numbers and shows the effect on past leads first.
 - **Who answers, and by when:** [`config/team.yml`](config/team.yml) lists the people, what each of them takes, working hours, holidays, the minutes allowed for an answer and the length of a call.
-- **Your tools:** the stand-ins speak the request formats of HubSpot, Slack and Google Calendar, and the adapters are in `leadflow/adapters/`. A client project starts by pointing them at the real accounts and running them there, which has not been done here. Another CRM or chat tool means one more adapter with the same few methods.
+- **Your tools:** the stand-ins speak the request formats of HubSpot, Slack and Google Calendar, and the adapters are in `leadflow/adapters/`. A client project starts by pointing them at the real accounts (`CRM_URL`, `CHAT_URL`, `CALENDAR_URL` and the mail settings of the `app` service in `compose.yml`) and running them there, which has not been done here. Another CRM or chat tool means one more adapter with the same few methods.
 - **Your enquiries:** the prompts and the facts they ask for are in `leadflow/extract.py` and `leadflow/draft.py`. A few hundred old enquiries with known outcomes would show how well the reading works on your mail. Until then the figures above are the only ones.
 - **The flow itself:** the eleven n8n workflows in `workflows/` can be opened and rearranged in n8n's editor. The lead desk refuses steps that are out of turn, so a mistake there stops a lead instead of sending something.
 
 ## Project layout
 
 ```
-workflows/      eleven n8n workflows: intake, enrich, judge, dispatch, send, alerts, replay, deletion, follow-up, deadlines
+workflows/      eleven n8n workflows: one runs a step with retries; the others are intake, enrich, judge, dispatch,
+                send, alerts, replay, deletion, follow-up and deadlines
 leadflow/       the lead desk: steps and their ledger, scoring, drafts and their checks, booking, team, web pages
   adapters/     HubSpot, Slack, Google Calendar, SMTP
 standins/       local CRM, chat, calendar, company sites and the website with the form
@@ -241,7 +244,7 @@ data/           made-up leads and company sites, and the script that generates t
 eval/           the blind test: prompts as sent, saved answers, replay, results
 tests/          unit tests, the review by enumeration, repository checks
 scripts/        setup.py writes .env, e2e.py runs the whole story against the running stack
-tools/demo/     records the demo video
+tools/demo/     records the demo video and makes the 4:3 cover
 docker/         image and start-up scripts
 docs/           demo video, its script and screenshots
 ```
