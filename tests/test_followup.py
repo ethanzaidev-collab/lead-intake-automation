@@ -301,6 +301,24 @@ def test_a_call_cancelled_while_the_calendar_was_unsure_leaves_no_entry_behind(p
     assert run_steps(pipeline, lead, FOLLOW_UP) and diary.entries == {} and row(pipeline.db, "dead_letters", lead)[0]["state"] == "resolved"
 
 
+def test_the_sweep_removes_an_entry_nobody_was_sure_about(pipeline, diary):
+    """Killed right after the calendar took the entry, then cancelled while n8n was down: only the sweep is left."""
+    lead = hot(pipeline)
+    take(pipeline, lead)
+    call = row(pipeline.db, "bookings", lead)[0]
+    diary.create(pipeline.owner(lead_row(pipeline, lead)).email, call["id"].hex, "Call", call["starts_at"], call["ends_at"], "")
+    cancel(pipeline, lead)
+    with pipeline.db.tx() as cur:
+        cur.execute("update bookings set calendar='maybe'")
+        cur.execute("update notices set done=true")
+        cur.execute("update leads set routed_at=now(), updated_at = now() - interval '1 hour'")
+    assert [job["resume"] for job in pipeline.unfinished()] == ["follow_up"]
+    assert run_steps(pipeline, lead, FOLLOW_UP) and diary.entries == {}
+    with pipeline.db.tx() as cur:
+        cur.execute("update leads set updated_at = now() - interval '1 hour'")
+    assert pipeline.unfinished() == []
+
+
 def test_a_visitor_quicker_than_the_draft(pipeline, outside):
     lead = send_in(pipeline)
     run_steps(pipeline, lead, ["enrich", "judge", "assign"])

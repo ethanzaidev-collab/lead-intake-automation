@@ -357,8 +357,8 @@ def test_a_booking_page_without_a_valid_link_or_time(client, pipeline):
     for bad in (path[:-1] + ("0" if path[-1] != "0" else "1"), "/book/x", "/book/" + "a" * 5000):
         for answer in (client.get(bad), client.post(bad, data={"time": "2027-01-05T10:00:00+00:00"}), client.post(bad + "/cancel"), client.get(bad + "/call.ics")):
             assert answer.status_code == 404 and "not valid" in answer.text
-    for time_ in ("", "soon", "2027-01-05T10:00:00", "9999-12-31T23:59:59+00:00", "0001-01-01T00:00:00+00:00"):
-        assert client.post(path, data={"time": time_}).status_code in (303, 400)
+    for time_, status in (("", 400), ("soon", 400), ("2027-01-05T10:00:00", 400), ("9999-12-31T23:59:59+00:00", 303), ("0001-01-01T00:00:00+00:00", 303)):
+        assert client.post(path, data={"time": time_}).status_code == status, time_
     assert row(pipeline.db, "bookings", lead) == []
 
 
