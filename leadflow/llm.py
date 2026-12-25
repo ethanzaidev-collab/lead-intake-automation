@@ -20,6 +20,7 @@ from .offline import offline_reply
 
 MAX_OUTPUT_TOKENS = 8_000  # includes the tokens a model spends on thinking
 TIMEOUT_SECONDS = 45.0
+OPENAI_URL = "https://api.openai.com/v1"
 
 
 @dataclass(frozen=True)
@@ -80,8 +81,8 @@ class OpenAILLM:
 
     offline = False
 
-    def __init__(self, key: str, model: str, client: httpx.Client | None = None) -> None:
-        self.key, self.label = key, model
+    def __init__(self, key: str, model: str, client: httpx.Client | None = None, base_url: str = OPENAI_URL) -> None:
+        self.key, self.label, self.url = key, model, f"{base_url.rstrip('/')}/responses"
         self.client = client or httpx.Client(timeout=TIMEOUT_SECONDS)
 
     def complete(self, system: str, user: str, schema: dict) -> Completion:
@@ -90,7 +91,7 @@ class OpenAILLM:
             "input": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "text": {"format": {"type": "json_schema", "name": "reply", "strict": True, "schema": schema}},
         }
-        data = call(self.client, "The model", "POST", "https://api.openai.com/v1/responses", {"Authorization": f"Bearer {self.key}"}, body)
+        data = call(self.client, "The model", "POST", self.url, {"Authorization": f"Bearer {self.key}"}, body)
         usage = data.get("usage") or {}
         parts = [p for item in data.get("output") or [] if item.get("type") == "message" for p in item.get("content") or []]
         problem = ""
@@ -127,7 +128,10 @@ def get_llm() -> LLM:
         raise RuntimeError(f"LLM_PROVIDER={provider} needs {provider.upper()}_API_KEY in .env")
     if provider == "anthropic":
         return AnthropicLLM(keys[provider], os.environ.get("ANTHROPIC_MODEL") or "claude-sonnet-5-6")
-    return OpenAILLM(keys[provider], os.environ.get("OPENAI_MODEL") or "gpt-6.2-sol")
+    base_url = os.environ.get("OPENAI_BASE_URL", "").strip() or OPENAI_URL
+    if not base_url.startswith(("https://", "http://")):
+        raise RuntimeError("OPENAI_BASE_URL must start with https:// or http://")
+    return OpenAILLM(keys[provider], os.environ.get("OPENAI_MODEL") or "gpt-6.2-sol", base_url=base_url)
 
 
 def usage_of(model: str, tokens_in: int, tokens_out: int) -> dict:

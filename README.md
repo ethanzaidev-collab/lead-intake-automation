@@ -70,7 +70,7 @@ python3 scripts/e2e.py --outages          # the same, plus n8n and the lead desk
 
 ### Use a real model
 
-Put a key into `.env` as `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` and run `docker compose up -d`. The default models are `claude-sonnet-5-6` and `gpt-6.2-sol`; `ANTHROPIC_MODEL` and `OPENAI_MODEL` change that. Each lead's page shows tokens and cost, worked out with [`config/model_prices.yml`](config/model_prices.yml). A model missing from that list is shown as "price unknown", not as free.
+Put a key into `.env` as `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` and run `docker compose up -d`. The default models are `claude-sonnet-5-6` and `gpt-6.2-sol`; `ANTHROPIC_MODEL` and `OPENAI_MODEL` change that, and `OPENAI_BASE_URL` sends the OpenAI requests to a gateway that speaks the same Responses API. Each lead's page shows tokens and cost, worked out with [`config/model_prices.yml`](config/model_prices.yml). A model missing from that list is shown as "price unknown", not as free.
 
 ## How it works
 

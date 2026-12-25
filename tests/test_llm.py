@@ -97,7 +97,7 @@ def test_an_odd_answer_is_an_empty_one(body):
 
 
 def test_which_provider_is_used(monkeypatch):
-    for name in ("LLM_PROVIDER", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_MODEL", "OPENAI_MODEL"):
+    for name in ("LLM_PROVIDER", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_MODEL", "OPENAI_MODEL", "OPENAI_BASE_URL"):
         monkeypatch.delenv(name, raising=False)
     assert isinstance(get_llm(), OfflineLLM)
     monkeypatch.setenv("OPENAI_API_KEY", "k")
@@ -126,3 +126,23 @@ def test_the_default_models_have_a_price():
     example = (ROOT / ".env.example").read_text()
     for name in ("ANTHROPIC_MODEL", "OPENAI_MODEL"):
         assert example.split(f"{name}=")[1].split()[0] in prices
+
+
+def test_openai_requests_can_go_to_a_gateway(monkeypatch):
+    seen = []
+
+    def answer(request):
+        seen.append(request)
+        return openai("{}")
+
+    OpenAILLM("k", "m", httpx.Client(transport=httpx.MockTransport(answer)), base_url="http://gateway:8000/v1/").complete("s", "u", {})
+    assert str(seen[0].url) == "http://gateway:8000/v1/responses"
+    monkeypatch.setenv("OPENAI_API_KEY", "k")
+    monkeypatch.setenv("LLM_PROVIDER", "openai")
+    monkeypatch.setenv("OPENAI_BASE_URL", "http://gateway:8000/v1")
+    assert get_llm().url == "http://gateway:8000/v1/responses"
+    monkeypatch.setenv("OPENAI_BASE_URL", "gateway")
+    with pytest.raises(RuntimeError, match="OPENAI_BASE_URL"):
+        get_llm()
+    monkeypatch.delenv("OPENAI_BASE_URL")
+    assert get_llm().url == "https://api.openai.com/v1/responses"
