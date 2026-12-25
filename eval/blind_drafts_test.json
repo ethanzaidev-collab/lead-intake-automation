@@ -1,0 +1,217 @@
+{
+ "about": {
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "sessions": 2,
+  "how": "Separate Claude sessions, one per batch. Each was given the output of eval/blind_prompt.py and told to open nothing else: no repository, no answer key, no other batch. Not run through the API: the reply format was asked for in words, not enforced.",
+  "prompt_sha256": [
+   "f191cb8ec7e387cc0d1d350e42b0ec919858c60d8fe2087f28f39226b266b2c8",
+   "6b382c3eeb248c92715751ad13237fb38503df4b8038d4e5637c31992ba6bb29"
+  ]
+ },
+ "replies": [
+  {
+   "id": "T001",
+   "reply": {
+    "subject": "Setting up your newcomers properly",
+    "paragraphs": [
+     "Four working days without a laptop and a working login is a poor start for anyone, and I understand why you want to hand over the whole business of setting up newcomers, so each first morning at Brackwater Boats goes as it should.",
+     "I suggest a 20-minute call to go through how a joiner is set up today, from the moment you know they're coming, and what you'd want us to take on, with your six to eight week timing in mind. When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T002",
+   "reply": {
+    "subject": "Moving your mailboxes off the office box",
+    "paragraphs": [
+     "It sounds as though that box under the stairs has had plenty of your patience. As I understand it, you need the mailboxes for all 33 of you moved to a hosted service, with bookings depending on them, and a proposal you can put before management, with work starting next week.",
+     "Before proposing anything, I'd like to understand the current setup, how much mail there is and what can't be interrupted. We can also talk through your start date. Could we have a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T003",
+   "reply": {
+    "subject": "Switching IT provider at Quernstone Brewery",
+    "paragraphs": [
+     "Vanishing tickets and unreturned calls are good reasons to want a change. You're asking whether a handover from your current provider can be done so that everything is up and running ten weeks from today.",
+     "I can't answer that responsibly before knowing what there is to hand over. To start, it would help to know what your provider looks after now, which systems the brewery relies on, and what notice your contract requires. Could we go through this in a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T004",
+   "reply": {
+    "subject": "Testing whether your backups really work",
+    "paragraphs": [
+     "You have a backup every night, but nobody has ever tried to get a file back, so you don't know if it would help you when something happens. You would like us to test this and then repair what is wrong.",
+     "I suggest a 20-minute call to talk about what is backed up, which files are most important for your tile factory, and your wish to start next week. When would be a good time for you?"
+    ]
+   }
+  },
+  {
+   "id": "T005",
+   "reply": {
+    "subject": "Support that solves your tickets",
+    "paragraphs": [
+     "Closing a ticket is not the same as solving the problem, and I understand why you want to replace your provider. You're drawing up a shortlist for your director, for managed support for your 24-person architecture practice, starting in six to eight weeks.",
+     "Rather than send a brochure, I'd like to hear which problems keep coming back and what you need covered, so that what we put forward is relevant to you. Could we have a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T006",
+   "reply": {
+    "subject": "A helpdesk for Rookery Films",
+    "paragraphs": [
+     "I understand you want one number your 29 people can call every time something breaks, instead of shouting across the room, and that you need it up and running in two weeks. You also need something to put to management.",
+     "Could we have a 20-minute call? I'd like to hear what tends to break and what hours you need covered, so we can talk about what we offer in terms that fit you, and discuss your timing. When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T007",
+   "reply": {
+    "subject": "Changing IT provider without grinding to halt",
+    "paragraphs": [
+     "A booking system that's down, met with advice to turn it off and on, is no way for a travel company to start a Monday. I understand you want to move to someone else in six to eight weeks, without the whole place grinding to a halt during the takeover.",
+     "The handover needs planning around how you work, so I'd like to learn what your current provider looks after, how your booking system is run and when disruption would hurt most. Could we have a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T008",
+   "reply": {
+    "subject": "Putting your backups to a real test",
+    "paragraphs": [
+     "Backups that have never restored a single clip are an understandable thing to lie awake about. You need someone to try a real restore, tell you what's broken and get it into shape, so the footage your 29 people cut every day isn't left to chance.",
+     "I suggest a 20-minute call to cover what is backed up, where it goes and how much footage is involved, and to talk about your wish to have someone on it in two weeks. When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T117",
+   "reply": {
+    "subject": "Spostare posta e file senza perdite",
+    "paragraphs": [
+     "Capisco lo sfogo: posta che non parte, spazio sempre pieno e un'assistenza che non risponde stancano chiunque. Da quanto leggo, vuole lasciare l'hosting attuale e portare con sé caselle di posta e file di 37 persone, senza perdere nulla, con qualcuno operativo fra due settimane.",
+     "Le propongo una chiamata di 20 minuti per capire dove si trovano oggi i dati, quanto spazio occupano e quali sono le Sue esigenze sui tempi. Quando Le farebbe comodo?"
+    ]
+   }
+  },
+  {
+   "id": "T118",
+   "reply": {
+    "subject": "Przejęcie obsługi IT od obecnej firmy",
+    "paragraphs": [
+     "Kilka dni czekania, ciągle ktoś inny i tłumaczenie wszystkiego od początku to dobre powody do zmiany. Rozumiem, że szuka Pani firmy, która przejmie obsługę IT dla 161 osób, będzie po prostu odbierać telefon i zacznie za dwa tygodnie.",
+     "Czy ten termin jest realny, można ocenić dopiero po poznaniu szczegółów. Na początek przydadzą się informacje o tym, czym zajmuje się obecna firma, z jakich systemów Państwo korzystają i jaki jest okres wypowiedzenia umowy. Proponuję 20-minutową rozmowę. Kiedy byłoby Pani wygodnie?"
+    ]
+   }
+  },
+  {
+   "id": "T123",
+   "reply": {
+    "subject": "Un seul prestataire pour votre informatique",
+    "paragraphs": [
+     "Vous souhaitez confier à un seul prestataire les ordinateurs portables, les comptes, les mises à jour et les petits pépins du quotidien de vos 24 salariés, pour ne plus vous demander qui appeler, avec un fonctionnement complet d'ici dix semaines.",
+     "Pour vous dire précisément ce qui serait compris et ce qui ne le serait pas, j'aimerais d'abord connaître votre matériel et vos outils actuels. Je vous propose un appel de 20 minutes pour en parler. Quel moment vous conviendrait ?"
+    ]
+   }
+  },
+  {
+   "id": "T124",
+   "reply": {
+    "subject": "Un numero unico per i problemi informatici",
+    "paragraphs": [
+     "Ho capito: Le serve un numero unico da chiamare, con qualcuno che risponda quando si blocca il computer, la stampante o qualsiasi altra cosa, così le Sue 83 persone a Londra non devono più arrangiarsi tra loro.",
+     "Le propongo una chiamata di 20 minuti per parlare dei problemi più frequenti, degli orari in cui serve assistenza e del Suo desiderio di partire la settimana prossima. Quando Le farebbe comodo?"
+    ]
+   }
+  },
+  {
+   "id": "T140",
+   "reply": {
+    "subject": "Getting new joiners set up before day one",
+    "paragraphs": [
+     "It is clear how frustrating it is to keep apologising when a new teacher arrives to no working laptop and no login. You want setting up joiners to be somebody else's job, finished before they walk through the door, for a school of 85 staff, running properly within ten weeks.",
+     "Managed IT support is what we do, and I would like to understand how joiners are handled at Hollinscroft now, from the moment you know someone is coming. Could we arrange a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T141",
+   "reply": {
+    "subject": "Your locked computers and recovering your files",
+    "paragraphs": [
+     "I understand this is urgent: your computers are showing a ransom message, your 22 people cannot work, and you want your files back and the door closed to these criminals.",
+     "For now, please leave the affected computers disconnected from the network and internet, do not delete or reinstall anything, and keep any backups separate from those machines.",
+     "I would like to hear what has happened and what backups you have, on a 20-minute call. What is the earliest time that would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T145",
+   "reply": {
+    "subject": "Replacing your current IT support",
+    "paragraphs": [
+     "You want to replace a provider that closes tickets without solving them, for your architecture practice of 24 people in Edinburgh, with a start in around six to eight weeks, and you are drawing up a shortlist for your director.",
+     "To tell you what we would do, rather than send a brochure, I would like to hear which problems keep coming back, what systems your team relies on and what a properly solved ticket looks like to you. Could we have a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T150",
+   "reply": {
+    "subject": "One number to call for your dental group",
+    "paragraphs": [
+     "You want one number your team can phone when a PC or X-ray screen dies, with someone who actually picks up, so that nobody is left wondering who to call across your 96 staff. I also note that you would like to start next week.",
+     "I would like to go through your sites, your equipment including the X-ray screens, and who looks after them now, so we can see what is possible and how soon. Could we have a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T152",
+   "reply": {
+    "subject": "Przejęcie obsługi IT w Państwa firmie",
+    "paragraphs": [
+     "Rozumiem, że szukają Państwo firmy, która przejmie obsługę IT dla 161 osób i po prostu będzie odbierać telefon. Kilkudniowe czekanie na odpowiedź, tłumaczenie wszystkiego od początku i słowa „u nich działa” mogą wyczerpać nawet dużą cierpliwość.",
+     "Czy start za dwa tygodnie jest realny, wolałbym ocenić po poznaniu szczegółów. Na początek przydadzą się informacje o liczbie komputerów i lokalizacji, używanych systemach i drukarkach oraz o warunkach wypowiedzenia obecnej umowy. Proszę nie przesyłać haseł.",
+     "Proponuję 20-minutową rozmowę. Kiedy byłoby to dla Pani dogodne?"
+    ]
+   }
+  },
+  {
+   "id": "T154",
+   "reply": {
+    "subject": "Replacing your current IT support",
+    "paragraphs": [
+     "You are looking to replace a provider that closes tickets without solving them, for your architecture practice of 24 people in Edinburgh, with a start envisaged in six to eight weeks. I understand you are preparing a shortlist for your director to consider.",
+     "So that I can tell you what we would actually do for you, I would like to hear which problems keep returning and what your team depends on day to day. Could we have a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T160",
+   "reply": {
+    "subject": "Testing whether your backup really works",
+    "paragraphs": [
+     "You have a backup running every night at your tile factory in Cork, but nobody has ever tried to get a file back, so you do not know if it would help when something happens. You would like us to test it and then repair what is wrong, and to start next week if possible.",
+     "I would like to learn what is being backed up, where the copies are kept and which files matter most to you. Could we have a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T163",
+   "reply": {
+    "subject": "Przejęcie obsługi IT w Państwa firmie",
+    "paragraphs": [
+     "Rozumiem, że potrzebują Państwo nowej obsługi IT dla 161 osób, która będzie po prostu odbierać telefon. Czekanie po kilka dni, za każdym razem inna osoba i tłumaczenie od nowa, a do tego księgowość bez możliwości drukowania faktur, to naprawdę za dużo.",
+     "To, czy start za dwa tygodnie jest realny, chciałbym ocenić po rozmowie. Przydadzą się informacje o liczbie komputerów, lokalizacjach, używanych systemach oraz terminie wypowiedzenia obecnej umowy.",
+     "Czy możemy umówić się na 20-minutową rozmowę? Jaki termin byłby dla Pani dogodny?"
+    ]
+   }
+  }
+ ]
+}

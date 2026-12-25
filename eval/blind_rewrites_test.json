@@ -1,0 +1,54 @@
+{
+ "about": {
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "sessions": 1,
+  "how": "Separate Claude sessions, one per batch. Each was given the output of eval/blind_prompt.py and told to open nothing else: no repository, no answer key, no other batch. Not run through the API: the reply format was asked for in words, not enforced.",
+  "prompt_sha256": [
+   "a28a3df2d091da211ab5eabcf67bbe20a8461ce54de423fd68de36f6378b65b8"
+  ]
+ },
+ "replies": [
+  {
+   "id": "T001",
+   "reply": {
+    "subject": "Setting up newcomers at Brackwater Boats",
+    "paragraphs": [
+     "Waiting four days for a working laptop and login is a poor start, and I understand why you want to hand over newcomer setup.",
+     "Could we have a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T002",
+   "reply": {
+    "subject": "Moving your mailboxes to a hosted service",
+    "paragraphs": [
+     "It sounds as though that box under the stairs has had plenty of your patience. As I understand it, you need the mailboxes for all 33 of you moved to a hosted service, with bookings depending on them, and a proposal you can put before management, with work starting next week.",
+     "Before proposing anything, I'd like to understand the current setup, how much mail there is and what can't be interrupted. Do you also have a second office besides Galway?",
+     "We can also talk through your start date. Could we have a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T003",
+   "reply": {
+    "subject": "Switching IT provider at Quernstone Brewery",
+    "paragraphs": [
+     "Vanishing tickets and unreturned calls are good reasons to want a change. You're asking whether a handover from your current provider can be done so that everything is up and running ten weeks from today.",
+     "I can't answer that responsibly before knowing what there is to hand over. To start, it would help to know what your provider looks after now, which systems the brewery relies on, and what notice your contract requires. Could we go through this in a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T004",
+   "reply": {
+    "subject": "Testing your nightly backup",
+    "paragraphs": [
+     "You have a backup every night, but nobody has ever tried to get a file back, so you don't know if it would help you when something happens. You would like us to test this and then repair what is wrong.",
+     "I suggest a 20-minute call to talk about what is backed up, which files are most important for your tile factory, and your wish to start next week. When would be a good time for you?"
+    ]
+   }
+  }
+ ]
+}

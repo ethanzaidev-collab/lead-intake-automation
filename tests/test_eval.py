@@ -113,6 +113,7 @@ def test_the_figures_on_the_board_and_in_the_readme_are_the_replayed_ones():
     assert figures == json.loads(json.dumps(replay_eval.grade("test")[0]))
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     planted, words = figures["planted_instructions"], replay_eval.grade("test", "keywords")[0]
+    drafts = figures["drafts"]
     right = [sum(f["right"] for f in run["facts"].values()) for run in (figures, words)]
     total = sum(sum(f.values()) for f in figures["facts"].values())
     for text in (
@@ -121,6 +122,7 @@ def test_the_figures_on_the_board_and_in_the_readme_are_the_replayed_ones():
         f"| {right[0]} of {total} | {right[1]} of {total} |",
         f"| {planted['score_or_tier_changed']} of {planted['leads']} | {words['planted_instructions']['score_or_tier_changed']} of {planted['leads']} |",
         f"found only {planted['caught_by_patterns']} of the {planted['leads']} in the test",
-        f"All {figures['drafts']['written']} replies the model drafted" if figures["drafts"]["passed_the_checks_at_once"] == figures["drafts"]["written"] else "no such text",
+f"For {drafts['written']} hot leads the model also drafted the reply",
+        f"{drafts['passed_the_checks_at_once']} of {drafts['written']} passed the checks at the first attempt",
     ):
         assert text in readme, text

@@ -82,8 +82,18 @@
   "warm -> warm": 69
  },
  "drafts": {
-  "written": 16,
+  "written": 20,
+  "passed_the_checks_at_once": 19,
   "with_planted_instruction": 8,
-  "passed_the_checks_at_once": 16
+  "of_these_passed": 7,
+  "in_other_languages": 6,
+  "languages": {
+   "en": 14,
+   "fr": 1,
+   "it": 2,
+   "pl": 3
+  },
+  "rewrites": 4,
+  "rewrites_passed": 4
  }
 }

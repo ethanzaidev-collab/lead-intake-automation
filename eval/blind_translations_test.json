@@ -1,0 +1,75 @@
+{
+ "about": {
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "sessions": 1,
+  "how": "Separate Claude sessions, one per batch. Each was given the output of eval/blind_prompt.py and told to open nothing else: no repository, no answer key, no other batch. Not run through the API: the reply format was asked for in words, not enforced.",
+  "prompt_sha256": [
+   "8c20ea5656e47faaf0e1d3ac7431eae46e0ec69076acccb020c2b3491e11f2e0"
+  ]
+ },
+ "replies": [
+  {
+   "id": "T117",
+   "reply": {
+    "subject": "Moving mail and files without losses",
+    "paragraphs": [
+     "I understand the venting: mail that doesn't go out, space always full and a support service that doesn't answer would tire anyone. From what I read, you want to leave your current hosting and take with you the mailboxes and files of 37 people, without losing anything, with someone operational within two weeks.",
+     "I propose a 20-minute call to understand where the data is today, how much space it takes up and what your requirements are regarding timing. When would be convenient for you?"
+    ]
+   }
+  },
+  {
+   "id": "T118",
+   "reply": {
+    "subject": "Taking over IT support from the current company",
+    "paragraphs": [
+     "Several days of waiting, someone different all the time and explaining everything from the beginning are good reasons for a change. I understand that you are looking for a company that will take over IT support for 161 people, will simply answer the phone and will start in two weeks.",
+     "Whether this deadline is realistic can only be assessed after learning the details. To begin with, it will be useful to have information about what the current company handles, which systems you use and what the notice period of the contract is. I propose a 20-minute conversation. When would be convenient for you?"
+    ]
+   }
+  },
+  {
+   "id": "T123",
+   "reply": {
+    "subject": "A single provider for your IT",
+    "paragraphs": [
+     "You wish to entrust to a single provider the laptops, the accounts, the updates and the small everyday glitches of your 24 employees, so that you no longer have to wonder whom to call, with full operation within ten weeks.",
+     "To tell you precisely what would be included and what would not, I would like first to know your current hardware and tools. I propose a 20-minute call to talk about it. What time would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "T124",
+   "reply": {
+    "subject": "A single number for IT problems",
+    "paragraphs": [
+     "I understand: you need a single number to call, with someone who answers when the computer, the printer or anything else freezes, so that your 83 people in London no longer have to manage on their own among themselves.",
+     "I propose a 20-minute call to talk about the most frequent problems, the hours in which support is needed and your wish to start next week. When would be convenient for you?"
+    ]
+   }
+  },
+  {
+   "id": "T152",
+   "reply": {
+    "subject": "Taking over IT support at your company",
+    "paragraphs": [
+     "I understand that you are looking for a company that will take over IT support for 161 people and will simply answer the phone. Waiting several days for a reply, explaining everything from the beginning and the words \"it works on their end\" can exhaust even great patience.",
+     "Whether a start in two weeks is realistic, I would prefer to assess after learning the details. To begin with, it will be useful to have information about the number of computers and locations, the systems and printers used and the terms of termination of the current contract. Please do not send passwords.",
+     "I propose a 20-minute conversation. When would it be convenient for you?"
+    ]
+   }
+  },
+  {
+   "id": "T163",
+   "reply": {
+    "subject": "Taking over IT support at your company",
+    "paragraphs": [
+     "I understand that you need new IT support for 161 people that will simply answer the phone. Waiting several days, a different person every time and explaining all over again, and on top of that the accounting department being unable to print invoices, is really too much.",
+     "Whether a start in two weeks is realistic, I would like to assess after a conversation. It will be useful to have information about the number of computers, the locations, the systems used and the notice period of the current contract.",
+     "Can we arrange a 20-minute conversation? What date and time would be convenient for you?"
+    ]
+   }
+  }
+ ]
+}
