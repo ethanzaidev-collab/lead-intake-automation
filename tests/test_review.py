@@ -319,3 +319,4 @@ def test_every_package_has_the_version_the_tests_ran_with():
                 assert name.startswith("-r") or name in pinned, name
     assert "-c constraints.txt" in (ROOT / "docker" / "Dockerfile").read_text(encoding="utf-8")
     assert "-c constraints.txt" in (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+    assert "!constraints.txt" in (ROOT / ".dockerignore").read_text(encoding="utf-8").split()  # else the image cannot be built
