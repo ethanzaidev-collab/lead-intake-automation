@@ -1,8 +1,10 @@
 """Print the prompt for one session of the blind run.
 
-    python eval/blind_prompt.py dev --batch 1
-    python eval/blind_prompt.py test --batch 1 --drafts     # after the extraction run: drafting replies
-    python eval/blind_prompt.py test --count                # how many sessions there are
+    python eval/blind_prompt.py dev --session 1
+    python eval/blind_prompt.py test --kind drafts --session 2      # after the leads: drafting replies
+    python eval/blind_prompt.py test --kind translations            # after the drafts: into English, for the checks
+    python eval/blind_prompt.py test --kind rewrites                # after the drafts: changes a colleague asks for
+    python eval/blind_prompt.py test --kind leads --count           # how many sessions there are
 
 Whoever answers sees the system prompt and, per request, the user message exactly as the service builds them. They
 see neither the expected tiers, nor the scoring rules, nor this code.
@@ -12,7 +14,7 @@ from __future__ import annotations
 
 import argparse
 
-from common import batches, draft, draft_cases, draft_request, extract, load_replies, request
+from common import FILES, requests
 
 INTRO = """\
 You are standing in for a language-model API in a blind test. Your answers are graded automatically against an answer key you have not seen, so the test is only valid if you answer from the text below alone.
@@ -34,14 +36,8 @@ One JSON array with {count} elements in the order of the requests. Each element:
 """
 
 
-def session(split: str, number: int, drafts: bool = False) -> str:
-    if drafts:
-        replies = load_replies(split)
-        cases, system = draft_cases(split), draft.SYSTEM
-        texts = [(x["id"], draft_request(x, replies[x["id"]])) for x in cases]
-    else:
-        system = extract.SYSTEM
-        texts = [(x["id"], request(x)) for x in batches(split)[number - 1]]
+def session(split: str, number: int, kind: str = "leads") -> str:
+    system, texts = requests(split, kind)[number - 1]
     body = "\n\n".join(f"--- request {i} ---\n{text}" for i, text in texts)
     return INTRO.format(count=len(texts), system=system) + body + "\n" + OUTRO.format(count=len(texts))
 
@@ -49,11 +45,11 @@ def session(split: str, number: int, drafts: bool = False) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("split", choices=("dev", "test"))
-    parser.add_argument("--batch", type=int, default=1)
-    parser.add_argument("--drafts", action="store_true")
+    parser.add_argument("--kind", choices=tuple(FILES), default="leads")
+    parser.add_argument("--session", type=int, default=1)
     parser.add_argument("--count", action="store_true")
     args = parser.parse_args()
-    print(len(batches(args.split)) if args.count else session(args.split, args.batch, args.drafts))
+    print(len(requests(args.split, args.kind)) if args.count else session(args.split, args.session, args.kind))
 
 
 if __name__ == "__main__":

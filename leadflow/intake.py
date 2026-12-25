@@ -97,11 +97,14 @@ def accept(db: Database, body: bytes, region: str) -> dict:
                 cur.execute(
                     """update leads set version=%s, status='received', name=%s, phone=%s, phone_as_typed=%s, company=%s, website_host=%s,
                               message=%s, content_hash=%s, content_submitted_at=%s, tier=null, score=null, scorecard=null,
-                              suspicious=false, received_at=now(), routed_at=null where id=%s""",
+                              suspicious=false, received_at=now(), routed_at=null, rules_version=null, remind_at=null, answer_by=null,
+                              answer_target=null, in_time=null, deadline_stage=0, answered_at=null where id=%s""",
                     (version, fields["name"], fields["phone"], fields["phone_as_typed"], fields["company"], fields["website_host"],
                      fields["message"], digest, submitted_at, lead_id),
                 )
-                cur.execute("update drafts set state='superseded' where lead_id=%s and state in ('pending', 'approved')", (lead_id,))
+                cur.execute("update drafts set state='superseded' where lead_id=%s and state in ('pending', 'parked', 'approved')", (lead_id,))
+                # Being sent right now, or cut off while it was: the send step corrects this if it is still running.
+                cur.execute("update drafts set state='unclear' where lead_id=%s and state='sending'", (lead_id,))
                 cur.execute("update dead_letters set state='resolved', updated_at=now() where lead_id=%s and state<>'resolved'", (lead_id,))
             cur.execute("update leads set submissions=submissions+1, updated_at=now() where id=%s", (lead_id,))
         cur.execute("insert into submissions (submission_id, lead_id, outcome) values (%s,%s,%s)", (sub.submission_id, lead_id, outcome))

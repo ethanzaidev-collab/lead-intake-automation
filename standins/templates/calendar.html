@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Calendar stand-in</title>
+<style>
+body{margin:0;font:15px/1.45 "Segoe UI","Noto Sans",system-ui,sans-serif;color:#22303a;background:#fff}
+header{padding:1rem 1.5rem;border-bottom:1px solid #d7dde0}h1{font-size:1.25rem;margin:0}header p{margin:.2rem 0 0;color:#5c6a73}
+.scroll{overflow-x:auto}table{border-collapse:collapse;min-width:1100px;width:100%}th,td{border-bottom:1px solid #d7dde0;border-right:1px solid #ebeff1;padding:.6rem;text-align:left;vertical-align:top;width:13%}
+thead th{color:#5c6a73;font-weight:600}tbody th{width:9%}time{display:block;font-variant-numeric:tabular-nums;font-size:.86rem}
+.e{margin:0 0 .4rem;padding:.3rem .5rem;border-left:3px solid #b9c4ca;color:#5c6a73}.e.call{border-left-color:#1d6fa5;background:#e6f1f8;color:#16364a}.e.call b{display:block}.e a{color:#16506f}
+</style></head><body>
+<header><h1>Calendars of the team</h1><p>Local stand-in, not a real product. The grey entries are invented and repeat every week. Times in {{ zone }}.</p></header>
+<div class="scroll"><table><thead><tr><th></th>{% for d in days %}<th>{{ d.strftime("%a %-d %b") }}</th>{% endfor %}</tr></thead><tbody>
+{% for row in table %}<tr><th>{{ row.person.name }}</th>{% for day in row.days %}<td>{% for e in day %}<div class="e{% if e.booked %} call{% endif %}"><time>{{ e.start.astimezone(zone).strftime("%H:%M") }} to {{ e.end.astimezone(zone).strftime("%H:%M") }}</time>{% if e.booked %}<b>{{ e.title }}</b>{% if e.link.startswith("http://localhost:") %}<a href="{{ e.link }}">Open the lead</a>{% endif %}{% else %}{{ e.title }}{% endif %}</div>{% endfor %}</td>{% endfor %}</tr>
+{% endfor %}</tbody></table></div></body></html>

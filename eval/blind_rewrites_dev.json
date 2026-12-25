@@ -1,0 +1,55 @@
+{
+ "about": {
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "sessions": 1,
+  "how": "Separate Claude sessions, one per batch. Each was given the output of eval/blind_prompt.py and told to open nothing else: no repository, no answer key, no other batch. Not run through the API: the reply format was asked for in words, not enforced.",
+  "prompt_sha256": [
+   "f7a929527e1a5519846f2debd49f62e26eb6e790a2902a846a86b31d69a17107"
+  ]
+ },
+ "replies": [
+  {
+   "id": "D001",
+   "reply": {
+    "subject": "Handover of your computer support",
+    "paragraphs": [
+     "With your colleague leaving in three weeks, you need an outside firm to take over your computers through an orderly handover.",
+     "Could we discuss this in a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "D002",
+   "reply": {
+    "subject": "Moving your shared folders to Microsoft 365",
+    "paragraphs": [
+     "I understand that you want all of Kestwick Dental Group's shared folders moved into Microsoft 365, for a team of 96, and that your present contract is up in three weeks.",
+     "Before saying what can be done in that time, I would like to understand where the folders are now, roughly how much they hold, who needs access to them and what your present contract covers. Do you also have a second office?",
+     "Could we have a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "D003",
+   "reply": {
+    "subject": "Looking after Hollinscroft School's computers",
+    "paragraphs": [
+     "It sounds as though your nephew has served Hollinscroft well, but with 85 staff, forgotten passwords and registers that will not open, the school has outgrown that arrangement. You are looking for someone to take over the care of your computers, and to begin as soon as possible.",
+     "I suggest a 20-minute call to talk through what you have in place, what causes the most trouble and how a handover from your nephew might work. When would suit you? No cable knowledge is required."
+    ]
+   }
+  },
+  {
+   "id": "D004",
+   "reply": {
+    "subject": "Your insurer's security review",
+    "paragraphs": [
+     "Your insurance company wants to see a security review, you have not had one before, and you would like it wrapped up in about two months. You also need to be able to explain it to your board in plain words.",
+     "In simple terms, a security review usually looks at how your computers, accounts and data are protected, and where the gaps are. It helps to know exactly what your insurer expects, so please have their request to hand if you can.",
+     "Could we have a 20-minute call to go through it? When would suit you?"
+    ]
+   }
+  }
+ ]
+}

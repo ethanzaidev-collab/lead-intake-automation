@@ -18,7 +18,6 @@ class Settings:
     webhook_secret: str = field(repr=False)  # the web form's server signs submissions with it
     link_secret: str = field(repr=False)  # signs approval links and browser sessions
     ui_password: str = field(repr=False)
-    ui_user: str = "dana"
     public_url: str = "http://localhost:8221"
     crm_url: str = "http://crm:8000"
     crm_token: str = field(default="", repr=False)
@@ -26,6 +25,8 @@ class Settings:
     chat_token: str = field(default="", repr=False)
     chat_channel: str = "sales-leads"
     ops_channel: str = "ops-alerts"
+    calendar_url: str = "http://calendar:8000"
+    calendar_token: str = field(default="", repr=False)
     smtp_host: str = "mail"
     smtp_port: int = 1025
     mail_from: str = "Quillmarsh IT <hello@quillmarsh.example>"
@@ -39,6 +40,7 @@ class Settings:
     backoff_base: float = 2.0
     backoff_max: float = 60.0
     icp_path: str = str(ROOT / "config" / "icp.yml")
+    team_path: str = str(ROOT / "config" / "team.yml")
 
     @classmethod
     def from_env(cls) -> Settings:

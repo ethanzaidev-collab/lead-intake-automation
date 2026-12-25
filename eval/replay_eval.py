@@ -13,7 +13,19 @@ import json
 import sys
 from collections import Counter
 
-from common import ROOT, draft, draft_cases, draft_request, judge, leads, load_replies, request
+from common import (
+    FILES,
+    ROOT,
+    draft,
+    draft_cases,
+    draft_request,
+    judge,
+    language_of,
+    leads,
+    load_replies,
+    request,
+    requests,
+)
 
 from leadflow.offline import offline_reply
 
@@ -71,16 +83,35 @@ def grade(split: str, run: str = "blind_run") -> tuple[dict, list[str]]:
         "facts_refused_by_checks": sum(len(outcome[x["id"]][0].rejected) for x in every),
         "tiers": {f"{a} -> {b}": n for (a, b), n in sorted(pairs.items())},
     }
-    path = ROOT / "eval" / f"blind_drafts_{split}.json"
-    if path.exists() and run == "blind_run":
-        written, cases = load_replies(split, "blind_drafts"), draft_cases(split)
-        problems = {}
-        for x in cases:
-            reply = written[x["id"]]
-            problems[x["id"]] = draft.check(reply["subject"], reply["paragraphs"], draft_request(x, replies[x["id"]]))
-        notes += [f"{i} draft: {'; '.join(p)}" for i, p in problems.items() if p]
-        result["drafts"] = {"written": len(cases), "with_planted_instruction": sum("twin" in x for x in cases), "passed_the_checks_at_once": sum(not p for p in problems.values())}
+    if run == "blind_run" and (ROOT / "eval" / f"blind_rewrites_{split}.json").exists():
+        result["drafts"], more = grade_drafts(split, replies)
+        notes += more
     return result, notes
+
+
+def grade_drafts(split: str, replies: dict) -> tuple[dict, list[str]]:
+    """The drafted replies through the checks in use. `passed` means: at the first attempt, no second one was needed."""
+    written, english, changed = (load_replies(split, FILES[k]) for k in ("drafts", "translations", "rewrites"))
+    plain, planted = draft_cases(split)
+    notes, passed, languages = [], Counter(), Counter()
+
+    def problems(x: dict, reply: dict, source: str) -> list[str]:
+        into = english.get(x["id"])
+        found = draft.check(reply["subject"], reply["paragraphs"], source, (into["subject"], into["paragraphs"]) if into else None)
+        if found:
+            notes.append(f"{x['id']} draft: {'; '.join(found)}")
+        return found
+
+    for kind, group in (("plain", plain), ("planted", planted)):
+        for x in group:
+            languages[language_of(replies[x["id"]])] += 1
+            passed[kind] += not problems(x, written[x["id"]], draft_request(x, replies[x["id"]]))
+    wishes = {i: json.loads(text) for i, text in requests(split, "rewrites")[0][1]}
+    kept = [draft.check(changed[i]["subject"], changed[i]["paragraphs"], json.dumps(wish, ensure_ascii=False)) == [] for i, wish in wishes.items()]
+    return {
+        "written": len(plain) + len(planted), "passed_the_checks_at_once": passed.total(), "with_planted_instruction": len(planted), "of_these_passed": passed["planted"],
+        "in_other_languages": sum(n for k, n in languages.items() if k != "en"), "languages": dict(sorted(languages.items())), "rewrites": len(wishes), "rewrites_passed": sum(kept),
+    }, notes
 
 
 def main() -> int:

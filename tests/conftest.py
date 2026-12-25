@@ -19,6 +19,7 @@ from leadflow.errors import Permanent, Retryable
 from leadflow.llm import Completion, OfflineLLM
 from leadflow.score import ICP
 from leadflow.steps import Pipeline
+from leadflow.team import Team
 
 DSN = os.environ.get("LEADFLOW_TEST_DSN")
 GOOD = "Hello,\n\nWe want managed IT support for our office. There are 71 of us, I'm the managing director and we need this within a month."
@@ -68,6 +69,10 @@ class Outside:
         self.contacts[contact["email"]] = dict(contact)
         return {"id": f"crm-{len(self.contacts)}", "created": created}
 
+    def update(self, email, owner_id, call_at):
+        self._maybe_fail("update")
+        self.contacts[email] |= {"owner_id": owner_id, "call_at": call_at}
+
     def mark_contacted(self, email, when):
         self._maybe_fail("mark_contacted")
         self.contacts[email]["list"] = "contacted"
@@ -93,6 +98,32 @@ class Outside:
         self.mails.append({"to": to, "subject": subject, "body": body, "id": message_id})
 
 
+class Diary:
+    """The team's calendars: what is in them, and what they are told."""
+
+    def __init__(self) -> None:
+        self.entries: dict[tuple[str, str], dict] = {}
+        self.taken: list[tuple[datetime, datetime]] = []
+        self.fail: dict[str, list[BaseException]] = {}
+
+    def _maybe_fail(self, name: str) -> None:
+        if self.fail.get(name):
+            raise self.fail[name].pop(0)
+
+    def busy(self, calendar, start, end):
+        self._maybe_fail("busy")
+        return self.taken
+
+    def create(self, calendar, event_id, title, start, end, link):
+        self._maybe_fail("create")
+        self.entries[calendar, event_id] = {"title": title, "start": start, "end": end, "link": link}
+        self._maybe_fail("created")  # it is in the calendar, but the answer gets lost
+
+    def delete(self, calendar, event_id):
+        self._maybe_fail("remove")
+        self.entries.pop((calendar, event_id), None)
+
+
 def settings(**changes) -> Settings:
     base = {"database_url": DSN or "", "service_token": "service", "hook_token": "hook", "webhook_secret": "webhook", "link_secret": "link", "ui_password": "open sesame"}
     return Settings(**(base | changes))
@@ -112,6 +143,11 @@ def icp() -> ICP:
 
 
 @pytest.fixture(scope="session")
+def team() -> Team:
+    return Team.load(ROOT / "config" / "team.yml")
+
+
+@pytest.fixture(scope="session")
 def _database():
     if not DSN:
         pytest.skip("set LEADFLOW_TEST_DSN to run the database tests")
@@ -123,7 +159,7 @@ def _database():
 @pytest.fixture
 def db(_database):
     with _database.tx() as cur:
-        cur.execute("truncate leads cascade")
+        cur.execute("truncate leads, rotation, rule_versions cascade")
     return _database
 
 
@@ -133,16 +169,22 @@ def outside() -> Outside:
 
 
 @pytest.fixture
+def diary() -> Diary:
+    return Diary()
+
+
+@pytest.fixture
 def llm() -> ScriptedLLM:
     return ScriptedLLM()
 
 
 @pytest.fixture
-def pipeline(db, icp, outside, llm) -> Pipeline:
-    return Pipeline(settings(), db, icp, llm, outside, outside, outside, outside)
+def pipeline(db, icp, team, outside, diary, llm) -> Pipeline:
+    return Pipeline(settings(), db, icp, team, llm, outside, outside, outside, diary, outside)
 
 
-ROUTES = {"hot": ["crm", "draft", "notify"], "warm": ["crm"], "cold": ["close"], "spam": ["close"], "review": ["review"]}
+ROUTES = {"hot": ["assign", "crm", "draft", "notify"], "warm": ["crm"], "cold": ["close"], "spam": ["close"], "review": ["assign", "review"]}
+FOLLOW_UP = ["calendar", "announce"]
 
 
 def drive(pipeline: Pipeline, lead: dict) -> str | None:
@@ -160,6 +202,18 @@ def drive(pipeline: Pipeline, lead: dict) -> str | None:
     return tier
 
 
+def run_steps(pipeline: Pipeline, job: dict, steps: list[str]) -> bool:
+    """One of the short workflows: these steps in order, stopping at the first that gives up."""
+    for name in steps:
+        for _ in range(10):
+            answer = pipeline.run(job["lead_id"], job["version"], name)
+            if not answer.get("retry"):
+                break
+        if not answer["ok"] or answer.get("skipped"):
+            return False
+    return True
+
+
 def row(db: Database, table: str, lead: dict) -> list[dict]:
     key = "id" if table == "leads" else "lead_id"
     with db.tx() as cur:
@@ -167,4 +221,4 @@ def row(db: Database, table: str, lead: dict) -> list[dict]:
         return cur.fetchall()
 
 
-__all__ = ["GOOD", "MaybeSent", "Path", "Permanent", "Retryable", "drive", "row", "settings", "submission", "time"]
+__all__ = ["FOLLOW_UP", "GOOD", "MaybeSent", "Path", "Permanent", "Retryable", "drive", "row", "run_steps", "settings", "submission", "time"]

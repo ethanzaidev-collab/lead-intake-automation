@@ -2,7 +2,7 @@
 
     docker compose exec app python -m leadflow.forget sam@firm.example
 
-It deletes the CRM contact, the messages about the lead in the chat tool, and the lead with its history here. Not
+It deletes the CRM contact, the messages about the lead in the chat tool, its calls in the calendar, and the lead with its history here. Not
 covered: emails that were sent (they are in your mail server) and what the model provider keeps for its own checks.
 """
 
@@ -28,7 +28,7 @@ def main(argv: list[str]) -> int:
     if not done["found"]:
         print("There is no lead with this address.")
         return 1
-    print(f"Deleted: the lead with its history, {'the CRM contact' if done['crm_record'] else 'no CRM contact (there was none)'}, {done['chat_messages']} chat message(s).")
+    print(f"Deleted: the lead with its history, {'the CRM contact' if done['crm_record'] else 'no CRM contact (there was none)'}, {done['chat_messages']} chat message(s), {done['calendar_entries']} calendar entries.")
     return 0
 
 

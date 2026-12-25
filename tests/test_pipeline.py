@@ -5,7 +5,7 @@ import threading
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from conftest import GOOD, MaybeSent, Permanent, Retryable, drive, row, submission
+from conftest import GOOD, MaybeSent, Permanent, Retryable, drive, row, run_steps, submission
 
 from leadflow import intake
 from leadflow.errors import NotReady
@@ -114,7 +114,7 @@ def test_no_step_runs_before_its_turn(pipeline, outside):
     wanted = {"hot": GOOD, "warm": "We need IT support for 71 people.", "cold": "We want a new website.", "spam": "Buy 5000 backlinks today, click here"}
     for expected, text in wanted.items():
         lead = send_in(pipeline, submission(text, email=f"{expected}@postbox.example", website=""))
-        for step in RULES:
+        for step in set(RULES) - {"calendar", "announce"}:  # those two only pass on what is already on record
             if step != "enrich":
                 with pytest.raises(NotReady):
                     pipeline.run(lead["lead_id"], 1, step)
@@ -136,19 +136,19 @@ def test_unknown_leads_and_steps(pipeline):
 
 def test_two_workers_never_do_the_same_step_together(pipeline, outside):
     lead = send_in(pipeline, submission())
-    pipeline.run(lead["lead_id"], 1, "enrich"), pipeline.run(lead["lead_id"], 1, "judge")
-    gate, original, answers, calls = threading.Event(), outside.upsert, [], []
+    assert run_steps(pipeline, lead, ["enrich", "judge", "assign"])
+    gate, inside, original, answers, calls = threading.Event(), threading.Event(), outside.upsert, [], []
 
     def slow(contact):
         calls.append(1)
+        inside.set()
         gate.wait(5)
         return original(contact)
 
     outside.upsert = slow
     worker = threading.Thread(target=lambda: answers.append(pipeline.run(lead["lead_id"], 1, "crm")))
     worker.start()
-    while not calls:
-        pass
+    assert inside.wait(5)
     second = pipeline.run(lead["lead_id"], 1, "crm")
     gate.set()
     worker.join()
@@ -169,21 +169,21 @@ def test_a_short_outage_is_ridden_out(pipeline, outside, step):
 def test_pauses_double_and_respect_what_the_other_side_asks_for(pipeline, outside):
     outside.fail = {"upsert": [Retryable("down"), Retryable("down"), Retryable("busy", retry_after=30), Retryable("down")]}
     lead = send_in(pipeline, submission())
-    pipeline.run(lead["lead_id"], 1, "enrich"), pipeline.run(lead["lead_id"], 1, "judge")
+    assert run_steps(pipeline, lead, ["enrich", "judge", "assign"])
     a, b, c, d = (pipeline.run(lead["lead_id"], 1, "crm") for _ in range(4))
     assert 1.8 <= a["delay_seconds"] <= 2.2 and 3.6 <= b["delay_seconds"] <= 4.4 and c["delay_seconds"] == 30
     assert not d["retry"] and d["dead_letter_id"]
 
 
-def test_every_place_it_can_break_then_a_replay(db, icp, llm):
+def test_every_place_it_can_break_then_a_replay(db, icp, team, llm):
     """Break each outside call for good, replay after the repair: always one record, one message, one draft, one email."""
-    from conftest import Outside, settings
+    from conftest import Diary, Outside, settings
 
     from leadflow.steps import Pipeline
 
     for number, (call, error) in enumerate(itertools.product(("upsert", "post", "mark_contacted", "send"), (Retryable, Permanent))):
         outside = Outside()
-        pipeline = Pipeline(settings(), db, icp, llm, outside, outside, outside, outside)
+        pipeline = Pipeline(settings(), db, icp, team, llm, outside, outside, outside, Diary(), outside)
         outside.fail = {call: [error("down")] * (4 if error is Retryable else 1)}
         lead = send_in(pipeline, submission(email=f"lead{number}@jackdawprint.example"))
 
@@ -248,7 +248,7 @@ def test_nothing_is_sent_without_an_approval(pipeline, outside):
     """In every state a reply can be in, except approved, the send step does not send."""
     lead = send_in(pipeline, submission())
     drive(pipeline, lead)
-    for state in ("pending", "declined", "superseded"):
+    for state in ("pending", "parked", "declined", "superseded", "anything new"):
         with pipeline.db.tx() as cur:
             cur.execute("update drafts set state=%s", (state,))
         with pytest.raises(NotReady):
@@ -375,6 +375,28 @@ def test_deciding_on_the_board_settles_a_message_that_never_reached_the_chat(pip
     assert pipeline.run(lead["lead_id"], 1, "notify")["ok"] and outside.posts == []
 
 
+def test_a_new_message_while_a_reply_is_on_its_way(pipeline, outside):
+    """The email goes out, fails, or breaks off after the lead has written again. The old reply never comes back to life."""
+    for number, (happens, ends) in enumerate(((None, "sent"), (Retryable("down"), "superseded"), (MaybeSent("broke"), "unclear"))):
+        lead = send_in(pipeline, submission(email=f"p{number}@jackdawprint.example"))
+        drive(pipeline, lead)
+        approve(pipeline, lead)
+        original = outside.send
+
+        def send(*mail, happens=happens, number=number, original=original):
+            send_in(pipeline, submission(GOOD + " Thank you.", email=f"p{number}@jackdawprint.example"))
+            if happens:
+                raise happens
+            original(*mail)
+
+        outside.send = send
+        pipeline.run(lead["lead_id"], 1, "send_reply")
+        outside.send = original
+        assert next(d for d in row(pipeline.db, "drafts", lead) if d["version"] == 1)["state"] == ends
+        assert pipeline.run(lead["lead_id"], 1, "send_reply")["skipped"] == "superseded"
+    assert len(outside.mails) == 1
+
+
 def test_only_a_send_that_broke_off_can_be_settled(pipeline):
     lead = send_in(pipeline, submission())
     drive(pipeline, lead)
@@ -393,7 +415,7 @@ def test_a_person_decides_what_the_model_could_not(pipeline, outside, llm):
         llm.replies = ["nonsense", "nonsense"]
         lead = send_in(pipeline, submission(email=f"p{number}@jackdawprint.example"))
         assert drive(pipeline, lead) == "review"
-        assert pipeline.assign(lead["lead_id"], 1, "dana", tier)["resume"] == "pipeline"
+        assert pipeline.set_tier(lead["lead_id"], 1, "dana", tier)["resume"] == "pipeline"
         assert drive(pipeline, lead) == tier
         assert row(pipeline.db, "leads", lead)[0]["status"] == status
     assert sorted(c["list"] for c in outside.contacts.values()) == ["hot", "nurture"]
@@ -403,7 +425,7 @@ def test_a_person_decides_what_the_model_could_not(pipeline, outside, llm):
 def test_a_lead_rated_too_low_can_be_raised_without_a_second_record(pipeline, outside):
     lead = send_in(pipeline, submission("We need IT support for 71 people."))
     assert drive(pipeline, lead) == "warm"
-    assert pipeline.assign(lead["lead_id"], 1, "dana", "hot")
+    assert pipeline.set_tier(lead["lead_id"], 1, "dana", "hot")
     assert drive(pipeline, lead) == "hot"
     assert [c["list"] for c in outside.contacts.values()] == ["hot"] and len(row(pipeline.db, "drafts", lead)) == 1
     assert row(pipeline.db, "leads", lead)[0]["scorecard"]["reasons"][0] == "dana decided: hot"
@@ -415,11 +437,11 @@ def test_the_tier_is_fixed_once_a_reply_exists(pipeline):
     for status in ("received", "judged", "awaiting_approval", "approved", "contacted", "declined"):
         with pipeline.db.tx() as cur:
             cur.execute("update leads set status=%s", (status,))
-        assert all(pipeline.assign(lead["lead_id"], 1, "dana", tier) is None for tier in ("hot", "warm", "cold", "spam", "review", ""))
+        assert all(pipeline.set_tier(lead["lead_id"], 1, "dana", tier) is None for tier in ("hot", "warm", "cold", "spam", "review", ""))
     with pipeline.db.tx() as cur:
         cur.execute("update leads set status='needs_review', tier='review'")
-    assert pipeline.assign(lead["lead_id"], 2, "dana", "warm") is None  # decided on an outdated page
-    assert all(pipeline.assign(lead["lead_id"], 1, "dana", tier) is None for tier in ("spam", "review", "", "HOT"))
+    assert pipeline.set_tier(lead["lead_id"], 2, "dana", "warm") is None  # decided on an outdated page
+    assert all(pipeline.set_tier(lead["lead_id"], 1, "dana", tier) is None for tier in ("spam", "review", "", "HOT"))
 
 
 # ---- drafts by the model, and what they cost --------------------------------------------------------------------
@@ -429,7 +451,7 @@ def test_a_model_writes_the_draft_and_the_audit_knows_the_price(pipeline, llm):
     import json
 
     lead = send_in(pipeline, submission())
-    pipeline.run(lead["lead_id"], 1, "enrich"), pipeline.run(lead["lead_id"], 1, "judge"), pipeline.run(lead["lead_id"], 1, "crm")
+    assert run_steps(pipeline, lead, ["enrich", "judge", "assign", "crm"])
     llm.offline = False
     llm.replies = [json.dumps({"subject": "Your IT support", "paragraphs": ["Thank you for writing. Looking after the office computers for all 71 of you is something we can talk through.", "Would a 20-minute call suit you, and when?"]})]
     assert pipeline.run(lead["lead_id"], 1, "draft")["ok"]
@@ -441,7 +463,7 @@ def test_a_model_writes_the_draft_and_the_audit_knows_the_price(pipeline, llm):
 
 def test_a_crash_after_writing_the_draft_does_not_pay_for_a_second_one(pipeline, llm):
     lead = send_in(pipeline, submission())
-    for step in ("enrich", "judge", "crm", "draft"):
+    for step in ("enrich", "judge", "assign", "crm", "draft"):
         pipeline.run(lead["lead_id"], 1, step)
     with pipeline.db.tx() as cur:
         cur.execute("delete from steps where step='draft'")
@@ -477,7 +499,7 @@ def test_forgetting_a_person_reaches_every_place(pipeline, outside):
     drive(pipeline, keep), drive(pipeline, gone)
     send_in(pipeline, submission(GOOD + " One more thing."))
     assert "imogen" in everything(pipeline.db).lower()
-    assert pipeline.forget(" IMOGEN@jackdawprint.example") == {"found": True, "crm_record": True, "chat_messages": 1}
+    assert pipeline.forget(" IMOGEN@jackdawprint.example") == {"found": True, "crm_record": True, "chat_messages": 1, "calendar_entries": 0}
     left = (everything(pipeline.db) + str(outside.contacts) + str(outside.posts)).lower()
     assert not any(word in left for word in ("imogen", "harkaway", "jackdaw")) and "rowan" in left
     assert pipeline.forget("imogen@jackdawprint.example") == {"found": False} and pipeline.forget("nonsense") == {"found": False}
@@ -529,7 +551,7 @@ def test_the_audit_trail_covers_every_step(pipeline):
     lead = send_in(pipeline, submission())
     drive(pipeline, lead)
     events = [a["event"] for a in row(pipeline.db, "audit", lead)]
-    assert sorted(events) == sorted(["submission_new", "enrich", "judge", "crm", "draft", "notify"])
+    assert sorted(events) == sorted(["submission_new", "enrich", "judge", "assign", "crm", "draft", "notify"])
 
 
 def test_deleting_a_lead_removes_every_trace(pipeline):

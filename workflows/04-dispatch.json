@@ -210,8 +210,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        560,
-        -300
+        1040,
+        -360
       ]
     },
     {
@@ -244,8 +244,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        800,
-        -300
+        1280,
+        -360
       ]
     },
     {
@@ -306,8 +306,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        1040,
-        -360
+        1520,
+        -420
       ]
     },
     {
@@ -340,8 +340,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1280,
-        -360
+        1760,
+        -420
       ]
     },
     {
@@ -402,8 +402,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        1520,
-        -420
+        2000,
+        -480
       ]
     },
     {
@@ -588,15 +588,207 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
+        1040,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "LeadDeskRunner",
+          "mode": "list",
+          "cachedResultName": "00 Run one step with retries"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $('Lead to handle').first().json.lead_id }}",
+            "version": "={{ $('Lead to handle').first().json.version }}",
+            "step": "assign"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "version",
+              "displayName": "version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "step",
+              "displayName": "step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "6c92cfab-306b-5517-afa5-9f909ce4bdf4",
+      "name": "Give hot lead to a salesperson",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e752cb59-51df-5366-8250-800060ba4b78",
+              "leftValue": "={{ $json.ok === true && !$json.skipped }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0d91b671-d708-5762-b2b6-589a79c40caa",
+      "name": "Given?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "LeadDeskRunner",
+          "mode": "list",
+          "cachedResultName": "00 Run one step with retries"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $('Lead to handle').first().json.lead_id }}",
+            "version": "={{ $('Lead to handle').first().json.version }}",
+            "step": "assign"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "version",
+              "displayName": "version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "step",
+              "displayName": "step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "aa88e613-df57-5142-ad8d-bbd091a92bc4",
+      "name": "Give unclear lead to a salesperson",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
         560,
         320
       ]
     },
     {
       "parameters": {
-        "content": "## Dispatch\n**Hot:** CRM, a drafted reply, a message to sales.\n**Warm:** CRM, on the nurture list.\n**Cold or spam:** recorded with the reason. Nobody is disturbed.\n**For review:** a person decides.\n\nNo branch sends email to the lead.",
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "75b84480-e7b8-5372-8125-1abf5e283d04",
+              "leftValue": "={{ $json.ok === true && !$json.skipped }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a859cc8d-7a4a-56a3-bfc7-d52596136907",
+      "name": "Someone has it?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Dispatch\n**Hot:** someone from the team, CRM, a drafted reply, a message to sales. As soon as someone has it, the visitor is offered a call.\n**Warm:** CRM, on the nurture list.\n**Cold or spam:** recorded with the reason. Nobody is disturbed.\n**For review:** someone from the team decides.\n\nNo branch sends email to the lead.",
         "width": 440,
-        "height": 300,
+        "height": 340,
         "color": 7
       },
       "id": "1246f81b-75be-50ea-96f5-547e30960d58",
@@ -605,7 +797,7 @@
       "typeVersion": 1,
       "position": [
         0,
-        -420
+        -460
       ]
     }
   ],
@@ -625,7 +817,7 @@
       "main": [
         [
           {
-            "node": "Save hot lead in the CRM",
+            "node": "Give hot lead to a salesperson",
             "type": "main",
             "index": 0
           }
@@ -646,7 +838,7 @@
         ],
         [
           {
-            "node": "Ask a person",
+            "node": "Give unclear lead to a salesperson",
             "type": "main",
             "index": 0
           }
@@ -691,6 +883,50 @@
         [
           {
             "node": "Notify sales",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Give hot lead to a salesperson": {
+      "main": [
+        [
+          {
+            "node": "Given?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Given?": {
+      "main": [
+        [
+          {
+            "node": "Save hot lead in the CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Give unclear lead to a salesperson": {
+      "main": [
+        [
+          {
+            "node": "Someone has it?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Someone has it?": {
+      "main": [
+        [
+          {
+            "node": "Ask a person",
             "type": "main",
             "index": 0
           }

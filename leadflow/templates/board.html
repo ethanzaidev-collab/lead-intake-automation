@@ -5,6 +5,7 @@
 {% set notes = {"replayed": "The lead is being handled again from the step that failed.", "already": "That failure has already been replayed or solved.", "n8n-down": "n8n did not answer, so nothing was replayed. Start n8n and try again."} %}
 {% if notes.get(notice) %}<p class="notice" role="status">{{ notes[notice] }}</p>{% endif %}
 
+<p class="switch">{% if mine %}<a href="/">Everyone's leads</a> <b>Only mine</b>{% else %}<b>Everyone's leads</b> <a href="/?show=mine">Only mine</a>{% endif %}</p>
 <section class="numbers" aria-label="Last 24 hours">
   <div class="lead-count"><b>{{ "{:,}".format(today.leads) }}</b> lead{{ "" if today.leads == 1 else "s" }} in the last 24 hours</div>
   <dl>
@@ -14,7 +15,8 @@
     <div class="spam"><dt>Spam</dt><dd>{{ today.spam }}</dd></div>
     <div class="review"><dt>For review</dt><dd>{{ today.review }}</dd></div>
   </dl>
-  <p>Handled in {% if today.seconds is not none %}{{ "%.1f"|format(today.seconds) }} seconds{% else %}no time yet{% endif %} on average. Model cost {{ today.cost|money }}{% if today.leads %}, {{ (today.cost / today.leads)|money }} per lead{% endif %}{% if today.unpriced %}, without {{ today.unpriced }} call{{ "" if today.unpriced == 1 else "s" }} of unknown price{% endif %}. {{ today.retries }} retr{{ "y" if today.retries == 1 else "ies" }}, {{ today.replays }} replay{{ "" if today.replays == 1 else "s" }}.</p>
+  <p class="speed">{% if speed.leads %}<b>{{ speed.answered }} of {{ speed.leads }}</b> hot lead{{ "" if speed.leads == 1 else "s" }} of the last 7 days {{ "has" if speed.answered == 1 else "have" }} an answer or a call booked{% if speed.answered > 1 %}, half of them within <b>{{ speed.median|lasted }}</b>{% elif speed.answered %}, after <b>{{ speed.median|lasted }}</b>{% endif %}.{% else %}No hot leads in the last 7 days.{% endif %}{% if speed.in_time or speed.late %} Dealt with in time: <b>{{ speed.in_time }} of {{ speed.in_time + speed.late }}</b>.{% endif %}</p>
+  <p>Sorted by the system in {% if today.seconds is not none %}{{ "%.1f"|format(today.seconds) }} seconds{% else %}no time yet{% endif %} on average. Model cost {{ today.cost|money }}{% if today.leads %}, {{ (today.cost / today.leads)|money }} per lead{% endif %}{% if today.unpriced %}, without {{ today.unpriced }} call{{ "" if today.unpriced == 1 else "s" }} of unknown price{% endif %}. {{ today.retries }} retr{{ "y" if today.retries == 1 else "ies" }}, {{ today.replays }} replay{{ "" if today.replays == 1 else "s" }}.</p>
 </section>
 
 {% if failures %}
@@ -33,21 +35,31 @@
 {% endif %}
 
 <section>
-<h2>Replies waiting for you</h2>
+<h2>Replies waiting for approval</h2>
 {% if waiting %}
 <ul class="waiting">
 {% for d in waiting %}
-<li><a href="{{ d.link }}"><b>{{ d.name }}</b>{% if d.company %}, {{ d.company }}{% endif %}</a> <span class="score hot">{{ d.score }}</span> <small>written {{ d.created_at|ago }}</small>{% if d.suspicious %} <span class="flag">Contains instructions to the system</span>{% endif %}</li>
+<li><a href="{{ d.link }}"><b>{{ d.name }}</b>{% if d.company %}, {{ d.company }}{% endif %}</a> <span class="score hot">{{ d.score }}</span> <small>with {{ people[d.owner].first_name if d.owner in people else "nobody" }}{% if d.answer_by %}, <span class="{{ "late" if d.answer_by|late else "" }}">due {{ d.answer_by|due }}</span>{% endif %}</small>{% if d.suspicious %} <span class="flag">Contains instructions to the system</span>{% endif %}</li>
 {% endfor %}
 </ul>
 {% else %}<p class="empty">No reply is waiting. When a hot lead comes in, its draft appears here and in the sales channel.</p>{% endif %}
 </section>
 
+{% if calls %}
+<section>
+<h2>Calls ahead</h2>
+<ul class="waiting">
+{% for c in calls %}<li><time>{{ c.starts_at.astimezone(zone).strftime("%A %-d %B, %H:%M") }}</time> <a href="/leads/{{ c.id }}"><b>{{ c.name }}</b>{% if c.company %}, {{ c.company }}{% endif %}</a> <small>with {{ people[c.person].first_name if c.person in people else c.person }}</small></li>
+{% endfor %}
+</ul>
+</section>
+{% endif %}
+
 <section>
 <h2>Latest leads</h2>
 {% if leads %}
 <table class="list">
-<thead><tr><th>Lead</th><th>Tier</th><th class="n">Score</th><th>Main reason</th><th>Status</th><th class="n">Model cost</th><th>Received</th></tr></thead>
+<thead><tr><th>Lead</th><th>Tier</th><th class="n">Score</th><th>Main reason</th><th>Status</th><th>With</th><th class="n">Model cost</th><th>Received</th></tr></thead>
 <tbody>
 {% for l in leads %}
 <tr>
@@ -56,6 +68,7 @@
 <td class="n">{{ l.score if l.score is not none else "–" }}</td>
 <td>{{ l.reason or "" }}{% if l.suspicious %} <span class="flag">Contains instructions to the system</span>{% endif %}</td>
 <td>{{ l.status|status }}{% if l.submissions > 1 %}<small>wrote {{ l.submissions }} times</small>{% endif %}</td>
+<td>{{ people[l.owner].first_name if l.owner in people else "" }}{% if l.answer_by %}<small{% if l.answer_by|late %} class="late"{% endif %}>due {{ l.answer_by|due }}</small>{% endif %}</td>
 <td class="n">{{ (none if l.unpriced else l.cost)|money }}</td>
 <td>{{ l.received_at|ago }}</td>
 </tr>

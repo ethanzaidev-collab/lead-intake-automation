@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{% if view == "wait" %}<meta http-equiv="refresh" content="2">{% endif %}
+<title>{{ {"choose": "Choose a time for a call", "booked": "Your call is booked", "unknown": "This link is not valid"}.get(view, "Thank you") }} · Quillmarsh IT</title>
+<link rel="stylesheet" href="/static/book.css"></head><body>
+<p class="brand">Quillmarsh IT</p>
+<main>
+{% if view == "wait" %}
+<h1>Thank you, we have your message</h1>
+<p role="status">One moment, we are looking for the right person for you. This page moves on by itself.</p>
+<div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+{% elif view == "choose" %}
+{% if note == "cancelled" %}<p class="note" role="status">Your call is cancelled. You can choose another time below.</p>{% elif note == "taken" %}<p class="note" role="alert">Someone was quicker and that time is gone. Please choose another one.</p>{% endif %}
+<h1>{% if call %}Choose another time{% else %}Thank you, we have your message{% endif %}</h1>
+<p>{% if call %}Your call is still planned for {{ when }}. It only moves when you choose a new time.{% else %}{{ person.name }} can help you with this. Would you like to talk? Choose a time for a {{ minutes }}-minute call{% endif %}{% if not call %}, or do nothing and we will write to you.{% endif %}</p>
+<form method="post" action="/book/{{ link }}">
+{% for day, times in days %}<fieldset><legend>{{ day.strftime("%A %-d %B") }}</legend><div class="times">{% for t in times %}<button name="time" value="{{ t.isoformat() }}">{{ t.astimezone(zone).strftime("%H:%M") }}</button>{% endfor %}</div></fieldset>
+{% endfor %}
+</form>
+<p class="small">Times are for {{ "the UK and Ireland" if zone|string == "Europe/London" else zone }}. {% if call %}<a href="/book/{{ link }}">Keep the time you have</a>{% endif %}</p>
+{% elif view == "booked" %}
+<h1>Your call is booked</h1>
+{% if note == "taken" %}<p class="note" role="alert">That time is gone, so your call stays where it was.</p>{% endif %}
+<p class="when">{{ when }}<span>with {{ person.name }}, {{ "UK and Ireland time" if zone|string == "Europe/London" else zone }}</span></p>
+<p>{{ person.first_name }} will call you on the number you gave us, or write to you before if there was none.</p>
+<p><a href="/book/{{ link }}/call.ics">Save it to your calendar</a></p>
+{% if movable %}<div class="row"><a class="button" href="/book/{{ link }}?change=1">Choose another time</a>
+<form method="post" action="/book/{{ link }}/cancel"><button class="quiet">Cancel the call</button></form></div>
+<p class="small">Keep this page open or save its address if you may want to change something later. We do not send a confirmation by email.</p>{% endif %}
+{% elif view == "unknown" %}
+<h1>This link is not valid</h1>
+<p>It may have been cut off when it was copied. Please open it again from our website or our email.</p>
+{% else %}
+<h1>Thank you, we have your message</h1>
+{% if note == "cancelled" %}<p class="note" role="status">Your call is cancelled.</p>{% endif %}
+<p>Someone from the team will get back to you by email.</p>
+{% endif %}
+</main></body></html>

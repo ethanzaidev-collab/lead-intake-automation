@@ -17,7 +17,10 @@ class ICP:
 
     @classmethod
     def load(cls, path: str | Path) -> ICP:
-        raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+        return cls.checked(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
+
+    @classmethod
+    def checked(cls, raw: dict) -> ICP:
         for name, dim in raw["dimensions"].items():
             points = [*dim.get("values", {}).values(), *(b["points"] for b in dim.get("bands", []))]
             points += [dim["unknown"], dim.get("otherwise", 0)]
@@ -27,7 +30,7 @@ class ICP:
                 if tier not in TIERS:
                     raise ValueError(f"{name}: unknown tier {tier}")
         if sum(d["max"] for d in raw["dimensions"].values()) != 100:
-            raise ValueError("the maximum points must add up to 100")
+            raise ValueError(f"the best possible score must be 100, and it is {sum(d['max'] for d in raw['dimensions'].values())}")
         if not 0 < raw["tiers"]["warm"] < raw["tiers"]["hot"] <= 100:
             raise ValueError("tiers must satisfy 0 < warm < hot <= 100")
         return cls(raw)
@@ -54,12 +57,12 @@ def _points(dim: dict, value) -> tuple[int, str | None]:
 
 
 _SAID = {
-    "managed_support": "Needs day-to-day IT support",
-    "security": "Needs security help",
-    "cloud_migration": "Needs a move to the cloud",
-    "networking": "Needs network work",
-    "adjacent": "Needs something outside our core service",
-    "none": "Needs no IT service",
+    "managed_support": "Day-to-day IT support",
+    "security": "Help with security",
+    "cloud_migration": "A move to the cloud",
+    "networking": "Work on the network",
+    "adjacent": "Something outside our core service",
+    "none": "No IT service",
     "within_month": "Wants to start within a month",
     "within_quarter": "Wants to start within three months",
     "later": "No start before three months",

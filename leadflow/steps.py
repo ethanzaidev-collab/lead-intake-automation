@@ -11,22 +11,26 @@ import hashlib
 import logging
 import random
 import uuid
+from collections.abc import Iterable
 from datetime import UTC, datetime
 from typing import Any
 
 from psycopg.types.json import Jsonb
 
+from . import booking
 from . import draft as drafting
 from . import extract as extraction
-from .adapters import CRM, Chat, Mailer
+from .adapters import CRM, Calendar, Chat, Mailer
 from .config import Settings
 from .db import Database, audit
 from .enrich import SiteReader
 from .errors import NotReady, Permanent, Retryable, StepError
 from .llm import LLM
 from .normalise import dedupe_key, identity_signal, normalise_email
+from .rules import RuleBook
 from .score import ICP, score
 from .signing import link_token
+from .team import Choice, Person, Team
 
 log = logging.getLogger("leadflow")
 LEASE_SECONDS = 120
@@ -35,14 +39,20 @@ LEASE_SECONDS = 120
 RULES: dict[str, tuple[tuple[str, ...], tuple[str, ...] | None]] = {
     "enrich": ((), None),
     "judge": (("enrich",), None),
-    "crm": (("judge",), ("hot", "warm")),
+    "assign": (("judge",), ("hot", "review")),
+    "crm": (("judge",), ("hot", "warm")),  # for a hot lead also "assign", see _claim
     "draft": (("crm",), ("hot",)),
     "notify": (("draft",), ("hot",)),
-    "review": (("judge",), ("review",)),
+    "review": (("assign",), ("review",)),
     "close": (("judge",), ("cold", "spam")),
     "send_reply": ((), None),  # guarded by the approval itself, see _send_reply
     "crm_contacted": (("send_reply",), None),
+    "calendar": ((), None),  # these two bring other tools up to date and have nothing to do when all is well
+    "announce": ((), None),
 }
+APPROVED = ("approved", "sending", "sent", "unclear")  # the only states a reply can be sent or settled from
+AFTER_JUDGEMENT = ["assign", "crm", "draft", "notify", "review", "close"]
+FOLLOW_UP = ["calendar", "announce"]
 
 # What a person may turn a lead into, by its status. Later than this, an email or a decision already exists.
 CHOICES: dict[str, tuple[str, ...]] = {"needs_review": ("hot", "warm", "cold"), "closed": ("hot", "warm"), "nurture": ("hot",)}
@@ -53,9 +63,10 @@ def reply_digest(to: str, subject: str, body: str) -> str:
 
 
 class Pipeline:
-    def __init__(self, settings: Settings, db: Database, icp: ICP, llm: LLM, reader: SiteReader, crm: CRM, chat: Chat, mailer: Mailer) -> None:
-        self.settings, self.db, self.icp, self.llm, self.reader = settings, db, icp, llm, reader
-        self.crm, self.chat, self.mailer = crm, chat, mailer
+    def __init__(self, settings: Settings, db: Database, icp: ICP, team: Team, llm: LLM, reader: SiteReader, crm: CRM, chat: Chat, calendar: Calendar, mailer: Mailer) -> None:
+        self.settings, self.db, self.icp, self.team, self.llm, self.reader = settings, db, icp, team, llm, reader
+        self.crm, self.chat, self.calendar, self.mailer = crm, chat, calendar, mailer
+        self.rules = RuleBook(db, icp)
 
     # ---- running a step -------------------------------------------------------------------------------------
 
@@ -93,6 +104,8 @@ class Pipeline:
             if mine and mine["state"] == "running" and mine["leased"]:
                 return {"answer": {"ok": False, "retry": True, "delay_seconds": 5, "error": "the step is already running"}}
             needs, tiers = RULES[step]
+            if step == "crm" and lead["tier"] == "hot":
+                needs = ("assign",)
             for needed in needs:
                 if rows.get(needed, {}).get("state") != "done":
                     raise NotReady(f"{step} needs {needed} to be finished")
@@ -101,7 +114,7 @@ class Pipeline:
             if step == "send_reply":
                 cur.execute("select state from drafts where lead_id=%s and version=%s", (lead_id, version))
                 draft = cur.fetchone()
-                if draft is None or draft["state"] in ("pending", "declined", "superseded"):
+                if draft is None or draft["state"] not in APPROVED:
                     raise NotReady("no one has approved a reply to this lead")
             attempt = (mine["attempts"] if mine else 0) + 1
             cur.execute(
@@ -156,8 +169,9 @@ class Pipeline:
 
     @staticmethod
     def _change_lead(cur, lead: dict, changes: dict[str, Any]) -> None:
+        """A finished step must not hide that the lead has booked a call in the meantime."""
         columns = {"updated_at": datetime.now(UTC), **changes}
-        assignments = ", ".join(f"{name}=%s" for name in columns)
+        assignments = ", ".join(f"{name}=%s" if name != "status" else "status=case when status='call_booked' then status else %s end" for name in columns)
         values = [Jsonb(v) if isinstance(v, dict) else v for v in columns.values()]
         cur.execute(f"update leads set {assignments} where id=%s and version=%s", (*values, lead["id"], lead["version"]))
 
@@ -174,28 +188,41 @@ class Pipeline:
 
     def _judge(self, lead: dict) -> dict:
         page = self._step_result(lead, "enrich").get("page", {})
+        version, rules = self.rules.current()
         found = extraction.extract(self.llm, lead["company"], lead["message"], f"{page.get('title', '')}\n{page.get('text', '')}".strip())
         if found.ok:
-            card = score(self.icp, found.facts, found.kind, identity_signal(lead["email"], lead["website_host"]))
+            card = score(rules, found.facts, found.kind, identity_signal(lead["email"], lead["website_host"]))
         else:
             note = "The model's reply could not be used, so a person decides"
             card = {"tier": "review", "score": None, "note": note, "rows": [], "reasons": [note]}
         card |= {"kind": found.kind, "language": found.language, "facts": found.facts, "rejected": found.rejected, "removed": found.removed}
         return {
-            "lead": {"tier": card["tier"], "score": card["score"], "scorecard": card, "suspicious": found.suspicious, "status": "judged"},
+            "lead": {"tier": card["tier"], "score": card["score"], "scorecard": card, "suspicious": found.suspicious, "rules_version": version, "status": "judged"},
             "public": {"score": card["score"], "suspicious": found.suspicious},
             "audit": {
-                "tier": card["tier"], "score": card["score"], "reasons": card["reasons"], "suspicious": found.suspicious,
+                "tier": card["tier"], "score": card["score"], "rules_version": version, "reasons": card["reasons"], "suspicious": found.suspicious,
                 "facts_refused": len(found.rejected), "sentences_removed": len(found.removed), "model_calls": found.attempts, "error": found.error,
             },
             "usage": found.usage(),
         }
 
+    def _assign(self, lead: dict) -> dict:
+        now = datetime.now(UTC)
+        with self.db.tx() as cur:
+            cur.execute("select * from leads where id=%s and version=%s for update", (lead["id"], lead["version"]))
+            fresh = cur.fetchone()
+            if fresh is None or fresh["answer_target"]:  # a crash came between choosing someone and recording the step
+                return {"audit": {"note": "had already been done"}}
+            choice = self._give(cur, fresh, now)
+            self.start_clock(cur, fresh, choice.person, now, first=True)
+        return {"audit": {"to": choice.person.name, "because": choice.why}}
+
     def _crm(self, lead: dict) -> dict:
+        owner = self.team.people.get(lead["owner"] or "")
         contact = {
             "email": lead["email"], "name": lead["name"], "phone": lead["phone"], "company": lead["company"], "website": lead["website_host"],
             "tier": lead["tier"], "score": lead["score"], "reasons": lead["scorecard"]["reasons"],
-            "list": "hot" if lead["tier"] == "hot" else "nurture",
+            "list": "hot" if lead["tier"] == "hot" else "nurture", "owner_id": owner.crm_owner_id if owner else "", "call_at": self._next_call(lead),
         }
         record = self.crm.upsert(contact)
         changes: dict[str, Any] = {"crm_id": record["id"]}
@@ -206,32 +233,49 @@ class Pipeline:
     def _draft(self, lead: dict) -> dict:
         if self._draft_row(lead):  # a crash came between writing the draft and recording the step
             return {"lead": {"status": "awaiting_approval"}, "audit": {"note": "had already been written"}}
-        written = drafting.write(self.llm, lead["name"], lead["scorecard"]["facts"], lead["message"])
+        owner = self.owner(lead)
+        written = drafting.write(self.llm, lead["scorecard"]["facts"], lead["message"], self._reply_language(lead))
+        body = drafting.letter(written, lead["name"], owner.first_name, booking.link(self.settings, lead["id"], lead["version"]))
         with self.db.tx() as cur:
+            cur.execute("select owner from leads where id=%s for update", (lead["id"],))
+            now_owner = self.team.people.get((cur.fetchone() or {}).get("owner") or "", owner)
+            cur.execute("select 1 from bookings where lead_id=%s and version=%s and state='booked'", (lead["id"], lead["version"]))
+            booked = cur.fetchone() is not None  # quicker than the draft: it is kept in case they cancel
             cur.execute(
-                "insert into drafts (id, lead_id, version, subject, body, written_by) values (%s,%s,%s,%s,%s,%s) on conflict (lead_id, version) do nothing",
-                (uuid.uuid4(), lead["id"], lead["version"], written.subject, written.body, written.written_by),
+                """insert into drafts (id, lead_id, version, subject, body, written_by, language, english, state)
+                   values (%s,%s,%s,%s,%s,%s,%s,%s,%s) on conflict (lead_id, version) do nothing""",
+                (uuid.uuid4(), lead["id"], lead["version"], written.subject, drafting.resign(body, owner.first_name, now_owner.first_name), written.written_by,
+                 written.language, written.english, "parked" if booked else "pending"),
             )
-        return {"lead": {"status": "awaiting_approval"}, "audit": {"written_by": written.written_by, "not_used_because": written.problems}, "usage": written.usage}
+        return {
+            "lead": {"status": "awaiting_approval"}, "usage": written.usage,
+            "audit": {"written_by": written.written_by, "language": written.language, "not_used_because": written.problems},
+        }
+
+    def _reply_language(self, lead: dict) -> str:
+        language = str(lead["scorecard"].get("language") or "en").lower()[:2]
+        return language if language in self.team.replies_in and language in drafting.LETTERS else "en"
 
     def _notify(self, lead: dict) -> dict:
         draft = self._draft_row(lead)
         if draft["state"] != "pending":
-            return {"lead": {"routed_at": datetime.now(UTC)}, "audit": {"note": "had already been decided on the board"}}
+            if lead["crm_id"] and draft["state"] == "parked":  # booked before the CRM had the contact
+                self.crm.update(lead["email"], self.owner(lead).crm_owner_id, self._next_call(lead))
+            return {"lead": {"routed_at": datetime.now(UTC)}, "audit": {"note": "no longer needed: a call is booked" if draft["state"] == "parked" else "had already been decided on the board"}}
         url = f"{self.settings.public_url}/drafts/{draft['id']}?k={link_token(self.settings.link_secret, str(draft['id']))}"
-        who = f"{lead['name']}, {lead['company']}" if lead["company"] else lead["name"]
         lines = [f"Score {lead['score']} of 100"] if lead["score"] is not None else []
         lines += lead["scorecard"]["reasons"]
+        if lead["answer_by"]:
+            lines.append(f"With {self.owner(lead).name}. Please answer by {self.clock(lead['answer_by'])}.")
         if lead["suspicious"]:
             lines.append("Check with care: the text contains instructions aimed at this system. They were ignored.")
         lines.append(f"Draft reply, waiting for approval:\n{draft['subject']}\n\n{draft['body']}")
-        self.post(lead["id"], self.settings.chat_channel, f"Hot lead: {who}", lines, ("Read and approve the reply", url))
+        self.post(lead["id"], self.settings.chat_channel, f"Hot lead for {self.owner(lead).first_name}: {self.who(lead)}", lines, ("Read and approve the reply", url))
         return {"lead": {"routed_at": datetime.now(UTC)}, "audit": {"channel": self.settings.chat_channel}}
 
     def _review(self, lead: dict) -> dict:
-        who = f"{lead['name']}, {lead['company']}" if lead["company"] else lead["name"]
-        url = f"{self.settings.public_url}/leads/{lead['id']}"
-        self.post(lead["id"], self.settings.chat_channel, f"Needs a decision: {who}", lead["scorecard"]["reasons"], ("Open the lead and decide", url))
+        lines = [*lead["scorecard"]["reasons"], *([f"Please decide by {self.clock(lead['answer_by'])}."] if lead["answer_by"] else [])]
+        self.post(lead["id"], self.settings.chat_channel, f"Needs a decision by {self.owner(lead).first_name}: {self.who(lead)}", lines, ("Open the lead and decide", self.page_of(lead["id"])))
         return {"lead": {"status": "needs_review", "routed_at": datetime.now(UTC)}, "audit": {"channel": self.settings.chat_channel}}
 
     def _close(self, lead: dict) -> dict:
@@ -242,7 +286,7 @@ class Pipeline:
         with self.db.tx() as cur:
             cur.execute("select * from drafts where lead_id=%s and version=%s for update", (lead["id"], lead["version"]))
             draft = cur.fetchone()
-            if draft is None or draft["state"] in ("pending", "declined", "superseded"):
+            if draft is None or draft["state"] not in APPROVED:
                 raise Permanent("No one has approved a reply to this lead")
             if draft["state"] == "sent":
                 return {"audit": {"note": "had already been sent"}, "lead": {"status": "contacted"}}
@@ -259,7 +303,8 @@ class Pipeline:
         try:
             self.mailer.send(lead["email"], draft["subject"], draft["body"], f"<{draft['id']}@quillmarsh.example>")
         except StepError:  # it certainly did not go out
-            self._draft_state(draft["id"], "approved")
+            with self.db.tx() as cur:  # unless the lead has written again meanwhile, it can be tried again
+                cur.execute("update drafts set state=case when state='sending' then 'approved' else 'superseded' end where id=%s", (draft["id"],))
             raise
         except Exception as exc:  # MaybeSent, or something nobody thought of: then assume the worst
             log.error("sending broke off: %s", type(exc).__name__)
@@ -267,11 +312,77 @@ class Pipeline:
             raise Permanent("The connection broke while sending. Check the mailbox before sending again") from exc
         with self.db.tx() as cur:
             cur.execute("update drafts set state='sent', sent_at=now() where id=%s", (draft["id"],))
+            cur.execute("update leads set answered_at=coalesce(answered_at, now()) where id=%s and version=%s", (lead["id"], lead["version"]))
         return {"lead": {"status": "contacted"}, "audit": {"approved_by": draft["decided_by"], "edited": draft["edited"]}}
 
     def _crm_contacted(self, lead: dict) -> dict:
         self.crm.mark_contacted(lead["email"], datetime.now(UTC).isoformat(timespec="seconds"))
         return {"audit": {"crm_id": lead["crm_id"]}}
+
+    # ---- keeping calendar, CRM and chat up to date -----------------------------------------------------------
+
+    def _calendar(self, lead: dict) -> dict:
+        """Make the calendar match the calls on record. 'maybe' is noted first: an answer can get lost."""
+        added = removed = 0
+        with self.db.tx() as cur:
+            cur.execute(
+                """select * from bookings where lead_id=%s and ((state='booked' and calendar<>'in' and ends_at > now()) or (state='cancelled' and calendar in ('maybe', 'in')))
+                   order by state desc, created_at""", (lead["id"],))
+            calls = cur.fetchall()
+        for call in calls:
+            person = self.team.people.get(call["person"], self.team.lead)
+            if call["state"] == "cancelled":
+                self.calendar.delete(person.email, call["id"].hex)
+                removed += 1
+            else:
+                self._calendar_state(call["id"], "maybe")
+                self.calendar.create(person.email, call["id"].hex, f"Call: {self.who(lead)}", call["starts_at"], call["ends_at"], self.page_of(lead["id"]))
+                added += 1
+            self._calendar_state(call["id"], "gone" if call["state"] == "cancelled" else "in")
+        return {"audit": {"added": added, "removed": removed}}
+
+    def _calendar_state(self, booking_id, state: str) -> None:
+        with self.db.tx() as cur:
+            cur.execute("update bookings set calendar=%s where id=%s", (state, booking_id))
+
+    def _announce(self, lead: dict) -> dict:
+        """Tell the CRM who looks after the lead and when the call is, then post what sales has not heard yet."""
+        if lead["crm_id"]:
+            self.crm.update(lead["email"], self.owner(lead).crm_owner_id, self._next_call(lead))
+        posted = 0
+        while True:
+            with self.db.tx() as cur:  # the row stays locked while the message is on its way, so nobody else posts it
+                cur.execute("select * from notices where lead_id=%s and not done order by id limit 1 for update skip locked", (lead["id"],))
+                notice = cur.fetchone()
+                if notice is None:
+                    return {"audit": {"messages": posted}}
+                ts = self.chat.post(self.settings.chat_channel, notice["title"], notice["title"], notice["lines"], ("Open the lead", self.page_of(lead["id"])))
+                cur.execute("insert into posts (lead_id, channel, ts) values (%s,%s,%s) on conflict do nothing", (lead["id"], self.settings.chat_channel, ts))
+                cur.execute("update notices set done=true where id=%s", (notice["id"],))
+                posted += 1
+
+    def _next_call(self, lead: dict) -> str:
+        with self.db.tx() as cur:
+            cur.execute("select starts_at from bookings where lead_id=%s and state='booked' and ends_at > now()", (lead["id"],))
+            call = cur.fetchone()
+        return call["starts_at"].astimezone(UTC).isoformat(timespec="seconds") if call else ""
+
+    def tell(self, cur, lead: dict, title: str, lines: Iterable[str]) -> dict:
+        """Queue news for sales inside the transaction that makes it true. Returns the job for n8n."""
+        cur.execute("insert into notices (lead_id, version, title, lines) values (%s,%s,%s,%s)", (lead["id"], lead["version"], title, Jsonb([line for line in lines if line])))
+        cur.execute("delete from steps where lead_id=%s and version=%s and step = any(%s)", (lead["id"], lead["version"], FOLLOW_UP))
+        return self._resume(lead["id"], lead["version"], "announce")
+
+    @staticmethod
+    def who(lead: dict) -> str:
+        return f"{lead['name']}, {lead['company']}" if lead["company"] else lead["name"]
+
+    def page_of(self, lead_id) -> str:
+        return f"{self.settings.public_url}/leads/{lead_id}"
+
+    def clock(self, moment: datetime) -> str:
+        local = moment.astimezone(self.team.zone)
+        return f"{local:%A} {local.day} {local:%B}, {local:%H:%M}"
 
     def post(self, lead_id, channel: str, title: str, lines: list[str], button: tuple[str, str]) -> None:
         """Post to the chat tool and remember where, so that the message can be deleted with the lead."""
@@ -287,6 +398,82 @@ class Pipeline:
     def _draft_state(self, draft_id, state: str) -> None:
         with self.db.tx() as cur:
             cur.execute("update drafts set state=%s where id=%s", (state, draft_id))
+
+    # ---- who looks after a lead, and by when -----------------------------------------------------------------
+
+    def owner(self, lead: dict) -> Person:
+        return self.team.people.get(lead["owner"] or "", self.team.lead)
+
+    def _give(self, cur, lead: dict, now: datetime, not_to: Iterable[str] = (), to: Choice | None = None) -> Choice:
+        """Choose someone and put it on record. The lead's row must be locked, and this lock keeps the turns in order."""
+        cur.execute("select pg_advisory_xact_lock(823)")
+        cur.execute("select person, last_at from rotation")
+        facts = (lead["scorecard"] or {}).get("facts", {})
+        last = {r["person"]: r["last_at"] for r in cur.fetchall()}
+        choice = to or self.team.choose(facts.get("service", {}).get("value"), facts.get("country", {}).get("value"), last, now, lead["owner"], not_to)
+        cur.execute("insert into rotation (person, last_at) values (%s, clock_timestamp()) on conflict (person) do update set last_at=excluded.last_at", (choice.person.id,))
+        cur.execute("insert into assignments (lead_id, version, person, detail) values (%s,%s,%s,%s)", (lead["id"], lead["version"], choice.person.id, Jsonb({"why": choice.why, "others": choice.others})))
+        cur.execute("update leads set owner=%s where id=%s", (choice.person.id, lead["id"]))
+        if lead["owner"] and lead["owner"] != choice.person.id:
+            cur.execute("select id, body from drafts where lead_id=%s and version=%s and state in ('pending', 'parked')", (lead["id"], lead["version"]))
+            for draft in cur.fetchall():
+                cur.execute("update drafts set body=%s where id=%s", (drafting.resign(draft["body"], self.owner(lead).first_name, choice.person.first_name), draft["id"]))
+        return choice
+
+    def start_clock(self, cur, lead: dict, person: Person, now: datetime, first: bool = False) -> datetime:
+        minutes = self.team.answer_within["review" if lead["tier"] == "review" else "hot"]
+        answer_by, remind_at = (self.team.after_working(person, now, m) for m in (minutes, minutes * 2 / 3))
+        cur.execute("update leads set answer_by=%s, remind_at=%s, deadline_stage=0 where id=%s", (answer_by, remind_at, lead["id"]))
+        if first:
+            cur.execute("update leads set answer_target=%s, in_time=null where id=%s", (answer_by, lead["id"]))
+        return answer_by
+
+    @staticmethod
+    def settled(cur, lead_id, now: datetime) -> None:
+        """Nothing is expected from a person any more. The first time decides whether it was in time."""
+        cur.execute("update leads set in_time=coalesce(in_time, answer_target >= %s), answer_by=null, remind_at=null where id=%s", (now, lead_id))
+
+    def watch_deadlines(self, now: datetime | None = None, limit: int = 20) -> list[dict]:
+        """Remind, hand over, and in the end tell the team lead. Each happens once per lead, whoever asks how often."""
+        now, jobs = now or datetime.now(UTC), []
+        while len(jobs) < limit:
+            with self.db.tx() as cur:
+                cur.execute(
+                    """select * from leads where answer_by is not null and deadline_stage < 3 and (answer_by <= %s or (deadline_stage = 0 and remind_at <= %s))
+                       order by answer_by limit 1 for update skip locked""", (now, now))
+                lead = cur.fetchone()
+                if lead is None:
+                    break
+                owner, who, what = self.owner(lead), self.who(lead), "a decision" if lead["tier"] == "review" else "an answer"
+                if now < lead["answer_by"]:
+                    cur.execute("update leads set deadline_stage=1 where id=%s", (lead["id"],))
+                    audit(cur, lead["id"], lead["version"], "reminded", {"who": owner.name, "answer_by": self.clock(lead["answer_by"])})
+                    jobs.append(self.tell(cur, lead, f"Reminder for {owner.first_name}: {who}", [f"This lead is waiting for {what}. Time is up on {self.clock(lead['answer_by'])}."]))
+                elif lead["deadline_stage"] < 2:
+                    cur.execute("select person from assignments where lead_id=%s and version=%s", (lead["id"], lead["version"]))
+                    choice = self._give(cur, lead, now, not_to={r["person"] for r in cur.fetchall()} | {owner.id})
+                    answer_by = self.start_clock(cur, lead, choice.person, now)
+                    cur.execute("update leads set deadline_stage=2 where id=%s", (lead["id"],))
+                    audit(cur, lead["id"], lead["version"], "handed_over", {"from": owner.name, "to": choice.person.name, "because": choice.why})
+                    jobs.append(self.tell(cur, lead, f"Now with {choice.person.first_name}: {who}", [f"{owner.first_name} had no time for it. {choice.person.first_name}, please give {what} by {self.clock(answer_by)}."]))
+                else:
+                    cur.execute("update leads set deadline_stage=3 where id=%s", (lead["id"],))
+                    audit(cur, lead["id"], lead["version"], "team_lead_told", {"who": self.team.lead.name})
+                    jobs.append(self.tell(cur, lead, f"{self.team.lead.first_name}, please help: {who}", [f"This lead has been handed over once and is still waiting for {what}."]))
+        return jobs
+
+    def reassign(self, lead_id: str, version: int, to: str, user: str) -> dict | None:
+        now = datetime.now(UTC)
+        with self.db.tx() as cur:
+            cur.execute("select * from leads where id=%s and version=%s for update", (lead_id, version))
+            lead, person = cur.fetchone(), self.team.people.get(to)
+            if lead is None or person is None or lead["answer_by"] is None or lead["owner"] == to:
+                return None
+            old = self.owner(lead)
+            self._give(cur, lead, now, to=Choice(person, [f"Given by {user}"]))
+            answer_by = self.start_clock(cur, lead, person, now)
+            audit(cur, lead_id, version, "given_to", {"by": user, "from": old.name, "to": person.name})
+            return self.tell(cur, lead, f"Now with {person.first_name}: {self.who(lead)}", [f"Given by {user}. {person.first_name}, please answer by {self.clock(answer_by)}."])
 
     # ---- decisions made by people ---------------------------------------------------------------------------
 
@@ -317,7 +504,51 @@ class Pipeline:
             # Whoever decided has seen the draft, so a message that could not be posted about it is no longer needed.
             cur.execute("update dead_letters set state='resolved', updated_at=now() where lead_id=%s and version=%s and step='notify'", (draft["lead_id"], draft["version"]))
             cur.execute("update leads set routed_at=coalesce(routed_at, now()) where id=%s", (draft["lead_id"],))
+            self.settled(cur, draft["lead_id"], datetime.now(UTC))
             return {"lead_id": str(draft["lead_id"]), "version": draft["version"]}
+
+    def rewrite(self, draft_id: str, user: str, subject: str, body: str, change: str) -> list[str] | None:
+        """Have the model change the draft as a colleague asks. Returns what was wrong (nothing: done), None if the draft is no longer waiting."""
+        change = " ".join(change.split())
+        if self.llm.offline:
+            raise ValueError("Rewriting needs a real model, and this demo runs without one")
+        if not 3 <= len(change) <= 300:
+            raise ValueError("Say in a few words what should be different")
+        with self.db.tx() as cur:
+            cur.execute("select d.*, l.version as current from drafts d join leads l on l.id = d.lead_id where d.id=%s", (draft_id,))
+            draft = cur.fetchone()
+            if draft is None or draft["state"] != "pending" or draft["version"] != draft["current"]:
+                return None
+            cur.execute("select * from leads where id=%s", (draft["lead_id"],))
+            lead = cur.fetchone()
+        language = draft["language"]
+        current = drafting.middle(body.replace("\r\n", "\n"), language)[:4000]
+        done = drafting.rewrite(self.llm, lead["scorecard"]["facts"], lead["message"], language, current, change)
+        if isinstance(done, drafting.Draft) and "\n\n".join(done.paragraphs).split() == current.split():
+            done = ["nothing would change. Prices, promises and links are left out even if you ask for them"], done.usage
+        with self.db.tx() as cur:
+            if not isinstance(done, drafting.Draft):
+                problems, usage = done
+                audit(cur, lead["id"], lead["version"], "rewrite_not_used", {"by": user, "asked": change, "because": problems}, **usage)
+                return problems
+            cur.execute("select owner from leads where id=%s and version=%s for update", (lead["id"], lead["version"]))
+            if (now := cur.fetchone()) is None:
+                return None
+            text = drafting.letter(done, lead["name"], self.owner(now).first_name, booking.link(self.settings, lead["id"], lead["version"]))
+            cur.execute(
+                "update drafts set previous=%s, subject=%s, body=%s, english=%s, written_by=%s where id=%s and state='pending'",
+                (Jsonb({"subject": subject, "body": body.replace("\r\n", "\n"), "english": draft["english"]}), done.subject, text, done.english, done.written_by, draft_id),
+            )
+            saved = cur.rowcount > 0
+            audit(cur, lead["id"], lead["version"], "reply_rewritten", {"by": user, "asked": change}, **done.usage)
+        return [] if saved else None
+
+    def undo_rewrite(self, draft_id: str) -> bool:
+        with self.db.tx() as cur:
+            cur.execute(
+                """update drafts set subject=previous->>'subject', body=previous->>'body', english=previous->>'english', previous=null
+                   where id=%s and state='pending' and previous is not null""", (draft_id,))
+            return cur.rowcount > 0
 
     def prepare_replay(self, dead_letter_id: str, user: str) -> dict | None:
         """Give a failed step a fresh set of attempts. Finished steps keep their results, so nothing is done twice."""
@@ -351,7 +582,7 @@ class Pipeline:
                 cur.execute("update drafts set state='sent', sent_at=now() where id=%s", (draft_id,))
                 cur.execute("update steps set state='done', result='{}', updated_at=now() where lead_id=%s and version=%s and step='send_reply'", where)
                 cur.execute("update dead_letters set state='resolved', updated_at=now() where lead_id=%s and version=%s and step='send_reply'", where)
-                cur.execute("update leads set status='contacted', updated_at=now() where id=%s", (draft["lead_id"],))
+                cur.execute("update leads set status=case when status='call_booked' then status else 'contacted' end, answered_at=coalesce(answered_at, now()), updated_at=now() where id=%s", (draft["lead_id"],))
             else:
                 cur.execute("update drafts set state='approved' where id=%s", (draft_id,))
                 cur.execute("update steps set state='waiting', attempts=0, updated_at=now() where lead_id=%s and version=%s and step='send_reply'", where)
@@ -359,7 +590,7 @@ class Pipeline:
             audit(cur, *where, "mailbox_checked", {"by": user, "was_sent": was_sent})
             return self._resume(*where, "send_reply")
 
-    def assign(self, lead_id: str, version: int, user: str, tier: str) -> dict | None:
+    def set_tier(self, lead_id: str, version: int, user: str, tier: str) -> dict | None:
         """A person sets the tier: for a lead the rules could not decide, or one they put too low."""
         with self.db.tx() as cur:
             cur.execute("select * from leads where id=%s and version=%s for update", (lead_id, version))
@@ -368,9 +599,11 @@ class Pipeline:
                 return None
             note = f"{user} decided: {tier}"
             card = lead["scorecard"] | {"tier": tier, "note": note, "reasons": [note, *lead["scorecard"]["reasons"]][:3]}
-            cur.execute("update leads set tier=%s, scorecard=%s, status='judged', routed_at=null, updated_at=now() where id=%s", (tier, Jsonb(card), lead_id))
+            cur.execute(
+                """update leads set tier=%s, scorecard=%s, status='judged', routed_at=null, updated_at=now(), remind_at=null, answer_by=null, answer_target=null,
+                          in_time=null, deadline_stage=0 where id=%s""", (tier, Jsonb(card), lead_id))
             # The steps after the judgement start afresh. Writing to the CRM again updates the same record.
-            cur.execute("delete from steps where lead_id=%s and version=%s and step = any(%s)", (lead_id, version, ["crm", "draft", "notify", "review", "close"]))
+            cur.execute("delete from steps where lead_id=%s and version=%s and step = any(%s)", (lead_id, version, AFTER_JUDGEMENT))
             cur.execute("update dead_letters set state='resolved', updated_at=now() where lead_id=%s and version=%s and state<>'resolved'", (lead_id, version))
             audit(cur, lead_id, version, "tier_changed", {"by": user, "from": lead["tier"], "to": tier})
             return self._resume(lead_id, version, "enrich")
@@ -389,14 +622,18 @@ class Pipeline:
             lead = cur.fetchone()
             cur.execute("select channel, ts from posts where lead_id=%s", (lead["id"] if lead else None,))
             posts = cur.fetchall()
+            cur.execute("select id, person from bookings where lead_id=%s and calendar in ('maybe', 'in')", (lead["id"] if lead else None,))
+            calls = cur.fetchall()
         if lead is None:
             return {"found": False}
         in_crm = self.crm.forget(lead["email"])
         messages = sum(self.chat.delete(p["channel"], p["ts"]) for p in posts)
+        for call in calls:
+            self.calendar.delete(self.team.people.get(call["person"], self.team.lead).email, call["id"].hex)
         with self.db.tx() as cur:
             cur.execute("delete from leads where id=%s", (lead["id"],))
             cur.execute("insert into deletions (reason, leads) values ('request', 1)")
-        return {"found": True, "crm_record": in_crm, "chat_messages": messages}
+        return {"found": True, "crm_record": in_crm, "chat_messages": messages, "calendar_entries": len(calls)}
 
     def expire(self) -> int:
         """Delete leads nobody has touched for the retention period. Contacts in the CRM follow the CRM's own rules."""
@@ -420,24 +657,34 @@ class Pipeline:
         """
         with self.db.tx() as cur:
             cur.execute(
-                """select l.id, l.version, d.state as draft from leads l
-                   left join drafts d on d.lead_id = l.id and d.version = l.version
-                   where l.updated_at < now() - make_interval(secs => %(age)s)
-                     and ((l.routed_at is null and l.status in ('received', 'judged', 'awaiting_approval') and coalesce(d.state, 'pending') = 'pending')
-                          or d.state in ('approved', 'sending')
-                          or (l.status = 'contacted' and not exists (select 1 from steps s where s.lead_id = l.id and s.version = l.version
-                                                                      and s.step = 'crm_contacted' and s.state = 'done')))
-                     and not exists (select 1 from dead_letters x where x.lead_id = l.id and x.version = l.version and x.state = 'open')
-                     and not exists (select 1 from steps r where r.lead_id = l.id and r.version = l.version and r.state = 'running' and r.lease_until > now())
-                   order by l.updated_at limit %(limit)s for update of l skip locked""",
+                """select * from (
+                     select l.id, l.version, l.updated_at, d.state as draft,
+                            l.routed_at is null and l.status in ('received', 'judged', 'awaiting_approval', 'call_booked') and coalesce(d.state, 'pending') in ('pending', 'parked') as pipeline,
+                            coalesce(d.state in ('approved', 'sending') or (d.state = 'sent' and not exists (
+                              select 1 from steps s where s.lead_id = l.id and s.version = l.version and s.step = 'crm_contacted' and s.state = 'done')), false) as send,
+                            exists (select 1 from notices n where n.lead_id = l.id and not n.done)
+                              or exists (select 1 from bookings b where b.lead_id = l.id and ((b.state = 'booked' and b.calendar <> 'in' and b.ends_at > now())
+                                                                                              or (b.state = 'cancelled' and b.calendar in ('maybe', 'in')))) as follow_up
+                     from leads l left join drafts d on d.lead_id = l.id and d.version = l.version
+                     where l.updated_at < now() - make_interval(secs => %(age)s)) x
+                   where (pipeline or send or follow_up)
+                     and not exists (select 1 from dead_letters y where y.lead_id = x.id and y.version = x.version and y.state = 'open')
+                     and not exists (select 1 from steps r where r.lead_id = x.id and r.version = x.version and r.state = 'running' and r.lease_until > now())
+                   order by updated_at limit %(limit)s""",
                 {"age": self.settings.stalled_after, "limit": limit},
             )
-            rows = cur.fetchall()
-            for row in rows:
+            jobs = []
+            for row in cur.fetchall():
+                cur.execute("select id from leads where id=%s and version=%s and updated_at=%s for update skip locked", (row["id"], row["version"], row["updated_at"]))
+                if cur.fetchone() is None:  # someone else got here first
+                    continue
                 cur.execute("update leads set updated_at=now() where id=%s", (row["id"],))
                 audit(cur, row["id"], row["version"], "picked_up_again", {"after_seconds": self.settings.stalled_after})
-            return [self._resume(r["id"], r["version"], "send_reply" if r["draft"] in ("approved", "sending", "sent") else "enrich") for r in rows]
+                if row["follow_up"]:  # finished rows would answer from memory although there is something new to do
+                    cur.execute("delete from steps where lead_id=%s and version=%s and step = any(%s)", (row["id"], row["version"], FOLLOW_UP))
+                jobs += [self._resume(row["id"], row["version"], step) for kind, step in (("pipeline", "enrich"), ("send", "send_reply"), ("follow_up", "announce")) if row[kind]]
+            return jobs
 
     @staticmethod
     def _resume(lead_id, version: int, step: str) -> dict:
-        return {"lead_id": str(lead_id), "version": version, "resume": "send" if step in ("send_reply", "crm_contacted") else "pipeline"}
+        return {"lead_id": str(lead_id), "version": version, "resume": "send" if step in ("send_reply", "crm_contacted") else "follow_up" if step in FOLLOW_UP else "pipeline"}

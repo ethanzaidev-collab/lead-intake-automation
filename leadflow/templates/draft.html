@@ -17,11 +17,15 @@
     <p class="to">To <b>{{ lead.email }}</b></p>
     <label>Subject<input name="subject" value="{{ draft.subject }}" maxlength="200" required></label>
     <label>Reply<textarea name="body" rows="16" required>{{ draft.body }}</textarea></label>
+    {% if draft.english %}<div class="english"><p>What it says in English. A second request to the model translated it back and saw nothing but this reply.{% if error %} It belongs to the text before your changes.{% endif %}</p><blockquote>{{ draft.english }}</blockquote></div>{% endif %}
     <div class="buttons"><button class="go" name="decision" value="approve">Approve and send</button><button name="decision" value="decline" formnovalidate>Decline, send nothing</button></div>
-    <p class="hint">{{ "Written from the template." if draft.written_by == "template" else "Written by " ~ draft.written_by ~ ", checked for links, prices and promises." }} Nothing has been sent yet. What you see here, with your changes, is exactly what goes out.</p>
+    {% if not offline %}<div class="rewrite"><label>Or tell the model what should be different<input name="change" value="{{ change }}" maxlength="300" placeholder="Shorter, and ask about the second office"></label>
+    <button name="decision" value="rewrite" formnovalidate>Rewrite it</button>{% if draft.previous %} <button name="decision" value="undo" formnovalidate>Back to the text before</button>{% endif %}
+    <p class="hint">It leaves out prices, promises and links, even if you ask for them. Those you can add above yourself.</p></div>{% endif %}
+    <p class="hint">{% if lead.owner in people %}This lead is with {{ people[lead.owner].name }}{% if lead.answer_by %}, an answer is due {{ lead.answer_by|due }}{% endif %}. {% endif %}{{ "Written from the template." if draft.written_by == "template" else "Written by " ~ draft.written_by ~ ", checked for links, prices and promises." }} Nothing has been sent yet. What you see here, with your changes, is exactly what goes out.</p>
   </form>
 {% else %}
-  <p class="notice">This reply can no longer be changed. {{ {"approved": "It was approved and is being sent", "sending": "It is being sent", "sent": "It was sent", "declined": "It was declined", "unclear": "It is not clear whether it was sent"}.get(draft.state, "The lead has sent something new since, so a new reply replaces it") }}{% if draft.decided_by %} (decided by {{ draft.decided_by }}){% endif %}. <a href="/leads/{{ lead.id }}">Open the lead</a></p>
+  <p class="notice">This reply can no longer be changed. {{ {"approved": "It was approved and is being sent", "sending": "It is being sent", "sent": "It was sent", "declined": "It was declined", "unclear": "It is not clear whether it was sent"}.get(draft.state, "The lead has booked a call, or has sent something new since") }}{% if draft.decided_by %} (decided by {{ draft.decided_by }}){% endif %}. <a href="/leads/{{ lead.id }}">Open the lead</a></p>
 {% endif %}
 </section>
 <section>

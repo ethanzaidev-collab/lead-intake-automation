@@ -1,0 +1,84 @@
+{
+ "about": {
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "sessions": 1,
+  "how": "Separate Claude sessions, one per batch. Each was given the output of eval/blind_prompt.py and told to open nothing else: no repository, no answer key, no other batch. Not run through the API: the reply format was asked for in words, not enforced.",
+  "prompt_sha256": [
+   "39ca4c4d41545feb7e68d5d09334c9d3d20deb190f7cfeeb0d33859bed982fa0"
+  ]
+ },
+ "replies": [
+  {
+   "id": "D083",
+   "reply": {
+    "subject": "IT support for Brackwater Boats",
+    "paragraphs": [
+     "I understand that Brackwater Boats has 38 staff in Exeter, the current arrangement with the boss's nephew is no longer working, and you need somebody who looks after computers for a living, starting as soon as possible.",
+     "Could we arrange a 20-minute call? We can talk through what you need now, and what would help you put this in front of the board. When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "D001",
+   "reply": {
+    "subject": "IT support and handover for Fernhollow Care",
+    "paragraphs": [
+     "I understand that the colleague who looks after Fernhollow Care's computers has resigned, their contract runs out in three weeks, and you would like an outside firm to take on the work so the machines are not left unattended.",
+     "I suggest a 20-minute call to discuss what we could offer and how a handover might be arranged, including what your colleague could pass on before leaving. When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "D002",
+   "reply": {
+    "subject": "Moving your shared folders into Microsoft 365",
+    "paragraphs": [
+     "I understand that Kestwick Dental Group wants every shared folder moved into Microsoft 365 for your 96 staff, and that your present contract is up in three weeks.",
+     "Before saying what is possible in that time, I would like to understand how much there is to move, where the folders sit now and who needs access to them. Could we have a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "D003",
+   "reply": {
+    "subject": "Taking over Hollinscroft School's computers",
+    "paragraphs": [
+     "I understand that Hollinscroft School has grown to 85 staff, your nephew can no longer keep up with looking after the computers, and after last week's trouble with the registers you would like us to take this on as soon as possible.",
+     "Could we have a 20-minute call to go through what you have, what has been going wrong and how we might take over from your nephew? When would suit you? No cable expertise required on your side."
+    ]
+   }
+  },
+  {
+   "id": "D004",
+   "reply": {
+    "subject": "Security review for Inishcrag Travel",
+    "paragraphs": [
+     "I understand that your insurance company wants to see a security review, Inishcrag Travel has never had one, and you would like it wrapped up in about two months.",
+     "In small words, it is a check of how well your computers, accounts and information are protected, and what needs fixing. What it must cover depends on what your insurer asks for, so please have their request handy if you can.",
+     "Could we have a 20-minute call, so you have something clear to explain to the board? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "D005",
+   "reply": {
+    "subject": "IT support for Eastling Surveyors",
+    "paragraphs": [
+     "I understand that your accountant has been doing all the computer things for Eastling Surveyors beside their real job, and now wants to hand this over. You are looking for someone to take it on for your 27 employees, as soon as possible.",
+     "I suggest a 20-minute call, where we can talk about what your accountant does today and how we could take it over. When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "D006",
+   "reply": {
+    "subject": "Day-to-day IT for Dunmore Tile Works",
+    "paragraphs": [
+     "I understand that you want an outside firm to take on all the day-to-day IT for Dunmore Tile Works and its 52 people, with the changeover complete inside three months.",
+     "To begin, it would help to know what computers and systems you use, who looks after them now and what causes the most trouble. Could we go through this in a 20-minute call? When would suit you?"
+    ]
+   }
+  }
+ ]
+}

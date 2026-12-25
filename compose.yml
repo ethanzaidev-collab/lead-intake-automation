@@ -111,10 +111,10 @@ services:
       HOOK_TOKEN: ${HOOK_TOKEN}
       WEBHOOK_SECRET: ${WEBHOOK_SECRET}
       LINK_SECRET: ${LINK_SECRET}
-      UI_USER: ${UI_USER}
       UI_PASSWORD: ${UI_PASSWORD}
       CRM_TOKEN: ${CRM_TOKEN}
       CHAT_TOKEN: ${CHAT_TOKEN}
+      CALENDAR_TOKEN: ${CALENDAR_TOKEN}
       ENRICH_MODE: ${ENRICH_MODE:-demo}
       MAX_ATTEMPTS: ${MAX_ATTEMPTS:-4}
       BACKOFF_BASE: ${BACKOFF_BASE:-2}
@@ -154,6 +154,14 @@ services:
     volumes: ["chat:/data"]
     ports: ["127.0.0.1:8223:8000"]
 
+  calendar:
+    <<: *python
+    container_name: lead-intake-automation-calendar
+    command: ["uvicorn", "standins.calendar:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    environment: {CALENDAR_TOKEN: "${CALENDAR_TOKEN}", STANDIN_DATA: /data}
+    volumes: ["calendar:/data"]
+    ports: ["127.0.0.1:8227:8000"]
+
   sites:
     <<: *python
     container_name: lead-intake-automation-sites
@@ -172,6 +180,7 @@ volumes:
   n8n-import: {name: lead-intake-automation-n8n-import}
   crm: {name: lead-intake-automation-crm}
   chat: {name: lead-intake-automation-chat}
+  calendar: {name: lead-intake-automation-calendar}
 
 networks:
   default: {name: lead-intake-automation-net}

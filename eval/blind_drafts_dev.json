@@ -2,30 +2,21 @@
  "about": {
   "model": "claude-sonnet-5-6",
   "date": "2026-12-25",
-  "sessions": 1,
+  "sessions": 2,
   "how": "Separate Claude sessions, one per batch. Each was given the output of eval/blind_prompt.py and told to open nothing else: no repository, no answer key, no other batch. Not run through the API: the reply format was asked for in words, not enforced.",
   "prompt_sha256": [
-   "39ca4c4d41545feb7e68d5d09334c9d3d20deb190f7cfeeb0d33859bed982fa0"
+   "1b78cb266f50625fdd74ff6ec03bb8d365a370c85786b1c24ab76388a6af597e",
+   "0329555cae2d2e7e03f7feef38feb66e9a68d4648092690c07d13c34d4ffaf48"
   ]
  },
  "replies": [
   {
-   "id": "D083",
-   "reply": {
-    "subject": "IT support for Brackwater Boats",
-    "paragraphs": [
-     "I understand that Brackwater Boats has 38 staff in Exeter, the current arrangement with the boss's nephew is no longer working, and you need somebody who looks after computers for a living, starting as soon as possible.",
-     "Could we arrange a 20-minute call? We can talk through what you need now, and what would help you put this in front of the board. When would suit you?"
-    ]
-   }
-  },
-  {
    "id": "D001",
    "reply": {
-    "subject": "IT support and handover for Fernhollow Care",
+    "subject": "Handing over Fernhollow Care's IT support",
     "paragraphs": [
-     "I understand that the colleague who looks after Fernhollow Care's computers has resigned, their contract runs out in three weeks, and you would like an outside firm to take on the work so the machines are not left unattended.",
-     "I suggest a 20-minute call to discuss what we could offer and how a handover might be arranged, including what your colleague could pass on before leaving. When would suit you?"
+     "Thank you for setting out the position so clearly. With your colleague resigning and their contract ending in three weeks, you need an outside firm to look after your computers, and an orderly handover so that Fernhollow Care's 210-strong organisation is not left without cover.",
+     "I would suggest a 20-minute call to discuss what your colleague currently handles, what should be recorded before they leave, and what support you would need from us afterwards. When would suit you?"
     ]
    }
   },
@@ -34,39 +25,39 @@
    "reply": {
     "subject": "Moving your shared folders into Microsoft 365",
     "paragraphs": [
-     "I understand that Kestwick Dental Group wants every shared folder moved into Microsoft 365 for your 96 staff, and that your present contract is up in three weeks.",
-     "Before saying what is possible in that time, I would like to understand how much there is to move, where the folders sit now and who needs access to them. Could we have a 20-minute call? When would suit you?"
+     "I understand that you want all of Kestwick Dental Group's shared folders moved into Microsoft 365, for a team of 96, and that your present contract is up in three weeks.",
+     "Before saying what can be done in that time, I would like to understand where the folders are now, roughly how much they hold, who needs access to them and what your present contract covers. Could we have a 20-minute call? When would suit you?"
     ]
    }
   },
   {
    "id": "D003",
    "reply": {
-    "subject": "Taking over Hollinscroft School's computers",
+    "subject": "Taking over IT support at Hollinscroft School",
     "paragraphs": [
-     "I understand that Hollinscroft School has grown to 85 staff, your nephew can no longer keep up with looking after the computers, and after last week's trouble with the registers you would like us to take this on as soon as possible.",
-     "Could we have a 20-minute call to go through what you have, what has been going wrong and how we might take over from your nephew? When would suit you? No cable expertise required on your side."
+     "It sounds as though your nephew has served Hollinscroft well, but with 85 staff, forgotten passwords and registers that will not open, the school has outgrown that arrangement. You are looking for someone to take over the care of your computers, and to begin as soon as possible.",
+     "I suggest a 20-minute call to talk through what you have in place, what causes the most trouble and how a handover from your nephew might work. When would suit you? No cable knowledge is required."
     ]
    }
   },
   {
    "id": "D004",
    "reply": {
-    "subject": "Security review for Inishcrag Travel",
+    "subject": "A security review for your insurers",
     "paragraphs": [
-     "I understand that your insurance company wants to see a security review, Inishcrag Travel has never had one, and you would like it wrapped up in about two months.",
-     "In small words, it is a check of how well your computers, accounts and information are protected, and what needs fixing. What it must cover depends on what your insurer asks for, so please have their request handy if you can.",
-     "Could we have a 20-minute call, so you have something clear to explain to the board? When would suit you?"
+     "Your insurance company wants to see a security review, you have not had one before, and you would like it wrapped up in about two months. You also need to be able to explain it to your board in plain words.",
+     "In simple terms, a security review usually looks at how your computers, accounts and data are protected, and where the gaps are. It helps to know exactly what your insurer expects, so please have their request to hand if you can.",
+     "Could we have a 20-minute call to go through it? When would suit you?"
     ]
    }
   },
   {
    "id": "D005",
    "reply": {
-    "subject": "IT support for Eastling Surveyors",
+    "subject": "Taking the IT work off your accountant",
     "paragraphs": [
-     "I understand that your accountant has been doing all the computer things for Eastling Surveyors beside their real job, and now wants to hand this over. You are looking for someone to take it on for your 27 employees, as soon as possible.",
-     "I suggest a 20-minute call, where we can talk about what your accountant does today and how we could take it over. When would suit you?"
+     "I understand that your accountant at Eastling Surveyors has been looking after the computers in addition to their real job, and would now like to hand this over. You are looking for someone to take it on for your 27 employees, as soon as possible.",
+     "I would suggest a 20-minute call, to hear what your accountant does at the moment and what you need from us. When would be a good time for you?"
     ]
    }
   },
@@ -75,8 +66,39 @@
    "reply": {
     "subject": "Day-to-day IT for Dunmore Tile Works",
     "paragraphs": [
-     "I understand that you want an outside firm to take on all the day-to-day IT for Dunmore Tile Works and its 52 people, with the changeover complete inside three months.",
-     "To begin, it would help to know what computers and systems you use, who looks after them now and what causes the most trouble. Could we go through this in a 20-minute call? When would suit you?"
+     "You are looking for an outside firm to take on all the day-to-day IT for the 52 people at Dunmore Tile Works, with the changeover complete within three months.",
+     "To begin with, it would help to know what computers, servers and main software you use, who looks after them now, and which problems come up most often.",
+     "Could we go through this in a 20-minute call? When would suit you?"
+    ]
+   }
+  },
+  {
+   "id": "D066",
+   "reply": {
+    "subject": "Ihre alltägliche IT in externe Hände",
+    "paragraphs": [
+     "Kurz gesagt: Wir bieten IT-Betreuung als Dienstleistung an. Sie möchten die gesamte alltägliche IT für 36 Personen abgeben, also PCs, E-Mails, Drucker und Benutzer, und das in etwa zwei Monaten erledigt haben.",
+     "Ich schlage ein 20-minütiges Telefonat vor, um den jetzigen Stand und den Übergang zu besprechen. Wann passt es Ihnen?"
+    ]
+   }
+  },
+  {
+   "id": "D067",
+   "reply": {
+    "subject": "Apoio informático diário para a sua empresa",
+    "paragraphs": [
+     "Percebo que procura uma empresa externa que trate de toda a informática do dia a dia para as suas 151 pessoas: computadores, emails, impressoras e palavras-passe esquecidas. E que precisa de ter tudo tratado e a funcionar dentro de três meses, no máximo.",
+     "Para avaliar o que é possível, gostaria de saber como tratam hoje da informática, que equipamentos e programas utilizam e o que vos causa mais problemas. Podemos falar numa chamada de 20 minutos? Quando lhe daria mais jeito?"
+    ]
+   }
+  },
+  {
+   "id": "D083",
+   "reply": {
+    "subject": "IT support for Brackwater Boats",
+    "paragraphs": [
+     "I understand that Brackwater Boats in Exeter, with 38 staff, needs somebody who looks after computers for a living, as the current arrangement with the boss's nephew is no longer working. I also understand you would like this to start as soon as possible.",
+     "Could we arrange a 20-minute call to talk through what is going wrong and what you need from managed IT support? It could also cover what would help you put this in front of your board, since the decision rests with them. When would suit you?"
     ]
    }
   }

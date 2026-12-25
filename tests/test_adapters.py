@@ -1,17 +1,21 @@
 """The requests the adapters make, compared with the formats in the vendors' public documentation.
 
-Neither adapter has been run against the real service. Sources, read on 25 December 2026:
+None of the adapters has been run against the real service. Sources, read on 25 December 2026:
 https://developers.hubspot.com/docs/api-reference/latest/crm/objects/contacts/guide
 https://developers.hubspot.com/docs/api-reference/latest/crm/objects/contacts/batch/upsert-contacts
 https://docs.slack.dev/reference/methods/chat.postMessage
+https://developers.google.com/calendar/v3/reference/events/insert
+https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query
 """
 
 import json
 import smtplib
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
 
+from leadflow.adapters.google_calendar import GoogleCalendar
 from leadflow.adapters.hubspot import HubSpotCRM
 from leadflow.adapters.mail import MaybeSent, SMTPMailer
 from leadflow.adapters.slack import SlackChat
@@ -161,3 +165,66 @@ def test_no_mail_server(monkeypatch):
     monkeypatch.setattr(smtplib, "SMTP", refuse)
     with pytest.raises(Retryable):
         SMTPMailer("h", 1, "a@b.example").send("c@d.example", "S", "B", "<1@x>")
+
+
+# ---- calendar -------------------------------------------------------------------------------------------------------
+
+DAY = datetime(2027, 1, 5, 10, 30, tzinfo=UTC)
+WHO = "dana@quillmarsh.example"
+
+
+def test_calendar_insert_request():
+    """Nobody is invited: Google writes to outside guests unless told not to, and 'none' is documented as unreliable."""
+    http, seen = client(httpx.Response(200, json={"id": "0a1b2"}))
+    GoogleCalendar("https://www.googleapis.com", "t0ken", http).create(WHO, "0a1b2", "Call: <b>Sam</b>", DAY, DAY + timedelta(minutes=20), 'http://desk/leads/1"><script>')
+    request, body = seen[0], json.loads(seen[0].content)
+    assert (request.method, str(request.url)) == ("POST", "https://www.googleapis.com/calendar/v3/calendars/dana%40quillmarsh.example/events?sendUpdates=none")
+    assert request.headers["authorization"] == "Bearer t0ken"
+    assert body == {
+        "id": "0a1b2", "summary": "Call: <b>Sam</b>", "description": '<a href="http://desk/leads/1&quot;&gt;&lt;script&gt;">Open the lead</a>',
+        "start": {"dateTime": "2027-01-05T10:30:00Z"}, "end": {"dateTime": "2027-01-05T10:50:00Z"},
+    }
+
+
+def test_calendar_free_busy():
+    answer = {"kind": "calendar#freeBusy", "calendars": {WHO: {"busy": [{"start": "2027-01-05T09:00:00Z", "end": "2027-01-05T10:00:00+01:00"}]}}}
+    http, seen = client(httpx.Response(200, json=answer))
+    assert GoogleCalendar("https://www.googleapis.com", "t", http).busy(WHO, DAY, DAY + timedelta(days=1)) == [(datetime(2027, 1, 5, 9, tzinfo=UTC), datetime(2027, 1, 5, 9, tzinfo=UTC))]
+    assert str(seen[0].url) == "https://www.googleapis.com/calendar/v3/freeBusy" and json.loads(seen[0].content) == {"timeMin": "2027-01-05T10:30:00Z", "timeMax": "2027-01-06T10:30:00Z", "items": [{"id": WHO}]}
+
+
+@pytest.mark.parametrize("answer", [{}, {"calendars": {}}, {"calendars": {WHO: {"errors": [{"reason": "notFound"}], "busy": []}}}, {"calendars": {WHO: {"busy": [{"start": "soon"}]}}}, {"calendars": {WHO: {"busy": [{"start": "2027-01-05T09:00:00", "end": "2027-01-05T10:00:00"}]}}}])
+def test_not_knowing_is_not_the_same_as_free(answer):
+    http, _ = client(httpx.Response(200, json=answer))
+    with pytest.raises(Retryable):
+        GoogleCalendar("https://x", "t", http).busy(WHO, DAY, DAY)
+
+
+def google(status: int, reason: str, message: str) -> httpx.Response:
+    return httpx.Response(status, json={"error": {"errors": [{"domain": "global", "reason": reason, "message": message}], "code": status, "message": message}})
+
+
+def test_calendar_errors():
+    def make(answer):
+        return GoogleCalendar("https://x", "t", client(answer)[0])
+
+    make(google(409, "duplicate", "The requested identifier already exists.")).create(WHO, "0a1b2", "t", DAY, DAY, "")  # an earlier attempt went through
+    for status, reason in ((404, "notFound"), (410, "deleted")):
+        make(google(status, reason, "gone")).delete(WHO, "0a1b2")
+    make(httpx.Response(204)).delete(WHO, "0a1b2")
+    for answer, error in (
+        (google(403, "rateLimitExceeded", "Rate Limit Exceeded"), Retryable), (google(403, "userRateLimitExceeded", "slow down"), Retryable), (google(403, "forbidden", "No"), Permanent),
+        (google(409, "conflict", "Conflict"), Permanent), (google(401, "authError", "Invalid Credentials"), Permanent), (google(429, "x", "x"), Retryable), (google(500, "backendError", "x"), Retryable),
+    ):
+        with pytest.raises(error):
+            make(answer).create(WHO, "0a1b2", "t", DAY, DAY, "")
+
+
+def test_hubspot_owner_and_call():
+    http, seen = client(httpx.Response(200, json={"id": "512"}))
+    HubSpotCRM("https://api.hubapi.com", "t", http).update("sam@firm.example", "501", "2027-01-05T10:30:00+00:00")
+    assert seen[0].method == "PATCH" and json.loads(seen[0].content) == {"properties": {"hubspot_owner_id": "501", "lead_call_at": "2027-01-05T10:30:00+00:00"}}
+    http, seen = client(*[httpx.Response(200, json={"results": [{"id": "1"}]})] * 2)
+    crm = HubSpotCRM("https://api.hubapi.com", "t", http)
+    crm.upsert(CONTACT), crm.upsert(CONTACT | {"owner_id": "501"})
+    assert "hubspot_owner_id" not in json.loads(seen[0].content)["inputs"][0]["properties"] and json.loads(seen[1].content)["inputs"][0]["properties"]["hubspot_owner_id"] == "501"

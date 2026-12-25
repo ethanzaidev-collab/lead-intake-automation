@@ -20,6 +20,14 @@ create table if not exists leads (
     crm_id               text,
     received_at          timestamptz not null default now(),  -- of the current version
     routed_at            timestamptz,                         -- when automatic handling of it was finished
+    rules_version        integer,                             -- the scoring rules in force when it was scored
+    owner                text,                                -- who looks after it, a key in config/team.yml
+    remind_at            timestamptz,
+    answer_by            timestamptz,                         -- null: nothing is expected from a person
+    answer_target        timestamptz,                         -- the first answer_by; a hand-over does not move it
+    in_time              boolean,                             -- did a person act, or the lead book, before that?
+    deadline_stage       integer not null default 0,          -- 1 reminded, 2 handed over, 3 team lead told
+    answered_at          timestamptz,                         -- first reply sent or first call booked
     first_seen_at        timestamptz not null default now(),
     updated_at           timestamptz not null default now()
 );
@@ -50,7 +58,10 @@ create table if not exists drafts (
     version     integer not null,
     subject     text not null,
     body        text not null,
-    state       text not null default 'pending',       -- pending | approved | sending | sent | declined | superseded | unclear
+    language    text not null default 'en',
+    english     text,                                  -- what it says, translated separately, if it is not in English
+    previous    jsonb,                                 -- the text before the last rewrite
+    state       text not null default 'pending',       -- pending | parked | approved | sending | sent | declined | superseded | unclear
     decided_by  text,
     decided_at  timestamptz,
     edited      boolean not null default false,
@@ -73,6 +84,57 @@ create table if not exists dead_letters (
     created_at  timestamptz not null default now(),
     updated_at  timestamptz not null default now(),
     unique (lead_id, version, step)
+);
+
+-- Who got a lead, when and why. The next in line follows from `rotation`, which outlives deleted leads.
+create table if not exists assignments (
+    id      bigint generated always as identity primary key,
+    at      timestamptz not null default clock_timestamp(),
+    lead_id uuid not null references leads on delete cascade,
+    version integer not null,
+    person  text not null,
+    detail  jsonb not null
+);
+create table if not exists rotation (
+    person  text primary key,
+    last_at timestamptz not null
+);
+
+-- Calls. Two calls of one person cannot overlap: the database refuses the second.
+create extension if not exists btree_gist;
+create table if not exists bookings (
+    id         uuid primary key,
+    lead_id    uuid not null references leads on delete cascade,
+    version    integer not null,
+    person     text not null,
+    starts_at  timestamptz not null,
+    ends_at    timestamptz not null,
+    state      text not null default 'booked',         -- booked | cancelled | over
+    calendar   text not null default 'none',           -- none | maybe | in | gone: whether the calendar tool has it
+    created_at timestamptz not null default clock_timestamp(),
+    exclude using gist (person with =, tstzrange(starts_at, ends_at) with &&) where (state = 'booked')
+);
+create unique index if not exists one_call_per_lead on bookings (lead_id) where (state = 'booked');
+
+-- News for sales that still has to be posted. Written together with the change it reports, so neither exists alone.
+create table if not exists notices (
+    id      bigint generated always as identity primary key,
+    at      timestamptz not null default clock_timestamp(),
+    lead_id uuid not null references leads on delete cascade,
+    version integer not null,
+    title   text not null,
+    lines   jsonb not null,
+    done    boolean not null default false
+);
+
+-- The scoring rules. Version 1 comes from config/icp.yml. Published versions are never changed.
+create table if not exists rule_versions (
+    version  integer primary key,
+    rules    json not null,                            -- json, not jsonb: the order of the parts is the order on every scorecard
+    source   text not null,                            -- file | page
+    by       text,
+    note     text not null default '',
+    at       timestamptz not null default clock_timestamp()
 );
 
 -- Messages about a lead in the chat tool, so that they can be deleted together with the lead.

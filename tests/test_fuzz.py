@@ -22,15 +22,30 @@ from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
-from conftest import DSN, GOOD, MaybeSent, Outside, Permanent, Retryable, ScriptedLLM, drive, settings, submission
+from conftest import (
+    DSN,
+    FOLLOW_UP,
+    GOOD,
+    Diary,
+    MaybeSent,
+    Outside,
+    Permanent,
+    Retryable,
+    ScriptedLLM,
+    drive,
+    run_steps,
+    settings,
+    submission,
+)
 from fastapi.testclient import TestClient
 
-from leadflow import draft, intake
+from leadflow import booking, draft, intake
 from leadflow.api import create_app
 from leadflow.enrich import SiteReader, is_public, page_text
 from leadflow.errors import NotReady
 from leadflow.extract import extract, numbers_in
 from leadflow.guard import redact_contacts, strip_instructions
+from leadflow.rules import read_form
 from leadflow.signing import link_token, make_session
 from leadflow.steps import RULES, Pipeline
 
@@ -73,10 +88,10 @@ def rows(db, sql: str) -> list[dict]:
 
 
 class History:
-    def __init__(self, db, icp, seed: int) -> None:
+    def __init__(self, db, icp, team, seed: int) -> None:
         self.rng = random.Random(seed)
-        self.world, self.db, self.llm = World(self.rng), db, ScriptedLLM()
-        self.pipeline = Pipeline(settings(), db, icp, self.llm, self.world, self.world, self.world, self.world)
+        self.world, self.diary, self.db, self.llm = World(self.rng), Diary(), db, ScriptedLLM()
+        self.pipeline = Pipeline(settings(), db, icp, team, self.llm, self.world, self.world, self.world, self.diary, self.world)
         self.clock = datetime.now(UTC) - timedelta(days=1)
         self.bodies: list[bytes] = []
 
@@ -115,8 +130,8 @@ class History:
                     return
 
     def break_something(self):
-        what = self.rng.choice(["upsert", "post", "read", "mark_contacted", "send"])
-        self.world.fail[what] = [self.rng.choice([Retryable, Retryable, Permanent, RuntimeError, Killed])("down") for _ in range(self.rng.randint(1, 5))]
+        what = self.rng.choice(["upsert", "post", "read", "mark_contacted", "send", "update", "busy", "create", "created", "remove"])
+        (self.diary if what in ("busy", "create", "created", "remove") else self.world).fail[what] = [self.rng.choice([Retryable, Retryable, Permanent, RuntimeError, Killed])("down") for _ in range(self.rng.randint(1, 5))]
         if self.rng.random() < 0.3:
             self.llm.replies = ["nonsense"] * self.rng.randint(1, 3)
 
@@ -129,6 +144,39 @@ class History:
                 else:
                     self.world.declined.add(d["id"])
 
+    def visit(self):
+        """A visitor with their link: looks, books, moves the call, or cancels it."""
+        if lead := self.one("select id::text as id, version from leads"):
+            now, version = datetime.now(UTC), self.rng.randint(1, lead["version"])
+            seen = booking.show(self.pipeline, lead["id"], version, now, moving=self.rng.random() < 0.5)
+            if "times" in seen:
+                outcome, job = booking.book(self.pipeline, lead["id"], version, self.rng.choice(seen["times"][:6]), now)
+                assert (outcome == "booked") == (job is not None)
+            elif seen["view"] == "booked":
+                job = booking.cancel(self.pipeline, lead["id"], version, now)
+            else:
+                job = None
+            if job and self.rng.random() < 0.7:  # else n8n never heard of it
+                self.follow(job)
+
+    def follow(self, job):
+        with contextlib.suppress(NotReady):
+            run_steps(self.pipeline, job, FOLLOW_UP)
+
+    def time_passes(self):
+        for job in self.pipeline.watch_deadlines(datetime.now(UTC) + timedelta(hours=self.rng.choice([1, 100, 200, 400]))):
+            if self.rng.random() < 0.7:
+                self.follow(job)
+
+    def give_away(self):
+        lead = self.one("select id::text as id, version from leads")
+        if lead and (job := self.pipeline.reassign(lead["id"], lead["version"], self.rng.choice(list(self.pipeline.team.people)), "marian")):
+            self.follow(job)
+
+    def new_rules(self):
+        version, rules = self.pipeline.rules.current()
+        self.pipeline.rules.publish(read_form(rules, {"tiers.hot": str(self.rng.choice([65, 75, 85]))}), "marian", "", version)
+
     def replay(self):
         if d := self.one("select id::text as id from dead_letters"):
             self.pipeline.prepare_replay(d["id"], "dana")
@@ -140,14 +188,16 @@ class History:
 
     def overrule(self):
         if lead := self.one("select id::text as id, version from leads"):
-            self.pipeline.assign(lead["id"], lead["version"], "dana", self.rng.choice(["hot", "warm", "cold", "spam"]))
+            self.pipeline.set_tier(lead["id"], lead["version"], "dana", self.rng.choice(["hot", "warm", "cold", "spam"]))
 
     def sweep(self):
         with self.db.tx() as cur:
             cur.execute("update leads set updated_at = now() - interval '1 hour'")
         for job in self.pipeline.unfinished():
             try:
-                if job["resume"] == "send":
+                if job["resume"] == "follow_up":
+                    run_steps(self.pipeline, job, FOLLOW_UP)
+                elif job["resume"] == "send":
                     for step in ("send_reply", "crm_contacted"):
                         if not self.pipeline.run(job["lead_id"], job["version"], step)["ok"]:
                             break
@@ -174,7 +224,7 @@ class History:
 
     def settle_down(self):
         """Everything works again. Now every lead has to reach an end by itself, by a replay or by an answer."""
-        self.world.fail, self.llm.replies, self.world.break_off = {}, [], 0.0
+        self.world.fail, self.diary.fail, self.llm.replies, self.world.break_off = {}, {}, [], 0.0
         for _ in range(12):
             for d in rows(self.db, "select id::text as id from drafts where state='unclear'"):
                 self.pipeline.settle(d["id"], "dana", d["id"] in self.world.delivered)
@@ -182,10 +232,11 @@ class History:
                 self.pipeline.prepare_replay(d["id"], "dana")
             self.sweep()
         assert not rows(self.db, "select 1 from dead_letters where state <> 'resolved'"), "a failure cannot be resolved"
-        for lead in rows(self.db, "select l.*, d.state as draft from leads l left join drafts d on d.lead_id=l.id and d.version=l.version"):
+        for lead in rows(self.db, "select l.*, d.state as draft, d.body from leads l left join drafts d on d.lead_id=l.id and d.version=l.version"):
             state = (lead["status"], lead["tier"], lead["draft"])
-            assert lead["status"] in ("awaiting_approval", "nurture", "closed", "needs_review", "contacted", "declined"), state
+            assert lead["status"] in ("awaiting_approval", "nurture", "closed", "needs_review", "contacted", "declined", "call_booked"), state
             assert lead["routed_at"] is not None or lead["draft"] in ("sent", "declined"), state
+            assert (lead["answer_by"] is not None) == (lead["status"] in ("awaiting_approval", "needs_review")), state
             contact = self.world.contacts.get(lead["email"])
             if lead["status"] == "contacted":
                 assert lead["draft"] == "sent" and contact["list"] == "contacted", state
@@ -193,17 +244,29 @@ class History:
                 assert contact["list"] == "nurture", state
             if lead["status"] == "awaiting_approval":
                 assert lead["draft"] == "pending" and contact["list"] == "hot", state
+            if lead["tier"] == "hot":
+                owner = self.pipeline.team.people[lead["owner"]]
+                assert contact["owner_id"] == owner.crm_owner_id, "the CRM names someone else"
+                assert lead["draft"] != "pending" or lead["body"].endswith(f"\n{owner.first_name}\nQuillmarsh IT"), "signed by someone else"
+            calls = [c for c in rows(self.db, "select * from bookings where state = 'booked'") if c["lead_id"] == lead["id"]]
+            assert lead["status"] != "call_booked" or (len(calls) == 1 and calls[0]["version"] == lead["version"] and lead["draft"] in ("parked", "sent")), state
+            if contact and lead["tier"] == "hot":
+                assert contact.get("call_at", "") == (calls[0]["starts_at"].isoformat() if calls else ""), "the CRM has another time"
+        people = self.pipeline.team.people
+        wanted = {(people[c["person"]].email, c["id"].hex): c["starts_at"] for c in rows(self.db, "select * from bookings where state = 'booked'")}
+        assert {k: v["start"] for k, v in self.diary.entries.items()} == wanted, "the calendar differs from the calls on record"
+        assert not rows(self.db, "select 1 from notices where not done"), "sales has not heard everything"
         assert self.pipeline.unfinished() == []
 
 
 @pytest.mark.skipif(not DSN, reason="set LEADFLOW_TEST_DSN to run the database tests")
 @pytest.mark.parametrize("seed", range(int(os.environ.get("FUZZ_SEEDS", "40"))))
-def test_random_histories(db, icp, seed):
-    h = History(db, icp, seed)
-    actions = [h.submit, h.submit, h.deliver_again, h.handle, h.handle, h.handle, h.any_step, h.any_step, h.finish_sending, h.break_something, h.decide, h.decide, h.replay, h.check_mailbox, h.overrule, h.sweep, h.crash]
+def test_random_histories(db, icp, team, seed):
+    h = History(db, icp, team, seed)
+    actions = [h.submit, h.submit, h.deliver_again, h.handle, h.handle, h.handle, h.any_step, h.any_step, h.finish_sending, h.break_something, h.decide, h.decide, h.replay, h.check_mailbox, h.overrule, h.sweep, h.crash, h.visit, h.visit, h.visit, h.time_passes, h.give_away, h.new_rules]
     done = []
     try:
-        for _ in range(60):
+        for _ in range(70):
             action = h.rng.choice(actions)
             done.append(action.__name__)
             try:
@@ -253,6 +316,9 @@ def test_every_route_with_every_role(client, pipeline):
             assert answer.status_code < 500, (method, path, role)
             if (method, path) in OPEN:
                 continue
+            if path.startswith("/book/"):  # for visitors; without a signed link there is nothing to see, whoever asks
+                assert answer.status_code == 404
+                continue
             if path == "/v1/intake" and role == "n8n":
                 assert "signature" in answer.text  # the token alone does not make a submission genuine
                 continue
@@ -277,7 +343,7 @@ HOSTILE = {
 FIELDS = ("name", "company", "phone", "website", "message", "email", "submission_id")
 
 
-def test_every_field_with_every_hostile_text(db, icp):
+def test_every_field_with_every_hostile_text(db, icp, team):
     """The real adapters with the network replaced. Every page that shows the lead is opened."""
     from leadflow.adapters.hubspot import HubSpotCRM
     from leadflow.adapters.slack import SlackChat
@@ -292,7 +358,7 @@ def test_every_field_with_every_hostile_text(db, icp):
 
     web = httpx.Client(transport=httpx.MockTransport(network))
     outside = Outside()
-    pipeline = Pipeline(settings(), db, icp, ScriptedLLM(), outside, HubSpotCRM("http://crm", "t", web), SlackChat("http://chat", "t", web), outside)
+    pipeline = Pipeline(settings(), db, icp, team, ScriptedLLM(), outside, HubSpotCRM("http://crm", "t", web), SlackChat("http://chat", "t", web), Diary(), outside)
     accepted = refused = 0
     with TestClient(create_app(pipeline), raise_server_exceptions=True) as client:
         client.post("/login", data={"username": "dana", "password": "open sesame"})

@@ -1,0 +1,328 @@
+{
+  "id": "LeadDeskFollowUp",
+  "name": "09 Follow up",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "follow-up",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {
+          "responseCode": {
+            "values": {
+              "responseCode": 202
+            }
+          }
+        }
+      },
+      "id": "cf32be5b-c568-53d0-ab89-720d35f8cc66",
+      "name": "Call booked or lead handed over",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -100
+      ],
+      "webhookId": "2ec8ffc8-2a58-53c7-bae6-0a056f7deb2c",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LeadDeskHooks",
+          "name": "Calls from the lead desk"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "lead_id"
+            },
+            {
+              "name": "version",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "id": "5b330076-cf69-5dca-a409-64f4c3fb702e",
+      "name": "Resumed or due",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "22b452f3-f98f-5b29-8f64-21fb982dc702",
+              "name": "lead_id",
+              "value": "={{ $json.body?.lead_id ?? $json.lead_id }}",
+              "type": "string"
+            },
+            {
+              "id": "f0be6347-39b9-5a19-8550-84aed8cee06b",
+              "name": "version",
+              "value": "={{ $json.body?.version ?? $json.version }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "94bc3447-57ed-5051-8dff-21383dd874d9",
+      "name": "Lead and version",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "LeadDeskRunner",
+          "mode": "list",
+          "cachedResultName": "00 Run one step with retries"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $('Lead and version').first().json.lead_id }}",
+            "version": "={{ $('Lead and version').first().json.version }}",
+            "step": "calendar"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "version",
+              "displayName": "version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "step",
+              "displayName": "step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "66c5b3ef-cdb2-56a0-a794-7961bd486228",
+      "name": "Bring the calendar up to date",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a4f74681-01f8-5bec-b63e-2b154df22455",
+              "leftValue": "={{ $json.ok === true && !$json.skipped }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b77229b7-c497-50c9-8091-b1653d2bc019",
+      "name": "Up to date?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "LeadDeskRunner",
+          "mode": "list",
+          "cachedResultName": "00 Run one step with retries"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $('Lead and version').first().json.lead_id }}",
+            "version": "={{ $('Lead and version').first().json.version }}",
+            "step": "announce"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "version",
+              "displayName": "version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "step",
+              "displayName": "step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "b85150c1-79a4-515f-9f49-6de7b82127ca",
+      "name": "Tell the CRM and sales",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Follow up\nRuns when a visitor books, moves or cancels a call, and when a lead goes to someone else. The change itself is already on record in the lead desk. This passes it on to the calendar, the CRM and the sales channel, with retries like everything else.\n\nNo step here sends email.",
+        "width": 600,
+        "height": 220,
+        "color": 7
+      },
+      "id": "1e7afef2-cd84-504e-89c2-6bc6748c408c",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -340
+      ]
+    }
+  ],
+  "connections": {
+    "Call booked or lead handed over": {
+      "main": [
+        [
+          {
+            "node": "Lead and version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumed or due": {
+      "main": [
+        [
+          {
+            "node": "Lead and version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead and version": {
+      "main": [
+        [
+          {
+            "node": "Bring the calendar up to date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bring the calendar up to date": {
+      "main": [
+        [
+          {
+            "node": "Up to date?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Up to date?": {
+      "main": [
+        [
+          {
+            "node": "Tell the CRM and sales",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "timezone": "UTC"
+  },
+  "pinData": {},
+  "tags": []
+}

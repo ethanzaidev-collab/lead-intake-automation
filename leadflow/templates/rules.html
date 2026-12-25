@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% import "_score.html" as s %}
+{% block title %}Scoring rules{% endblock %}
+{% set words = {"managed_support": "Day-to-day IT support", "security": "Security", "cloud_migration": "Move to the cloud", "networking": "Network work", "adjacent": "Something close to our work", "none": "No IT service needed", "within_month": "Within a month", "within_quarter": "Within three months", "later": "Later than that", "decision_maker": "Decides", "influencer": "Advises on the decision", "other": "Neither", "GB": "United Kingdom", "IE": "Ireland", "work_email_matches_site": "Work address that matches the website", "work_email": "Work address", "free_mailbox": "Free mailbox"} %}
+{% macro points(name) %}<input name="{{ name }}" value="{{ values[name] }}" inputmode="numeric" size="3" maxlength="3"{% if name in changed %} class="changed"{% endif %} aria-label="{{ name.replace(".", " ").replace("_", " ") }}">{% if name in changed %}<small>was {{ now[name] }}</small>{% endif %}{% endmacro %}
+{% macro row(label, name) %}<li><span>{{ label }}</span>{{ points(name) }}</li>{% endmacro %}
+{% block main %}
+<h1>Scoring rules</h1>
+{% if notice == "published" %}<p class="notice" role="status">Version {{ number }} applies from now on. Leads that already have a score keep it.</p>{% endif %}
+{% if error %}<p class="warning" role="alert">{{ error[0]|upper }}{{ error[1:] }}.</p>{% endif %}
+{% if opened %}<p class="notice">These are the numbers of version {{ opened }}. Version {{ number }} is in force. <a href="/rules">Back to the current rules</a></p>{% endif %}
+<p>Version {{ number }} is in force. Change numbers and try them on the last {{ leads|length if leads|length < 60 else "500" }} leads. Nothing changes until {{ team_lead.name }} publishes the rules, and no model is asked again.</p>
+<form method="post" action="/rules" class="rules"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="based_on" value="{{ number }}">
+
+{% if result %}
+<section class="result" aria-label="What would change">
+<h2>What your changes would do</h2>
+{% if not changed %}<p class="empty">You have not changed any number yet, so nothing would be different.</p>
+{% elif not result.leads %}<p class="empty">There are no scored leads yet to try the rules on.</p>
+{% else %}
+<p class="tally"><b>{{ result.moved|length }}</b> of {{ result.leads }} leads would get another tier.</p>
+<div class="two">
+<div>
+<svg class="spread" viewBox="-10 0 630 330" role="img" aria-label="How many leads have which score, now and with your changes. The same figures are in the table.">
+{% for bars in bars %}{% set top = loop.index0 * 160 %}{% set limit = limits[loop.index0] %}
+<text class="name" x="0" y="{{ top + 14 }}">{{ ["Now", "With your changes"][loop.index0] }}</text>
+<line class="axis" x1="0" x2="600" y1="{{ top + 130 }}" y2="{{ top + 130 }}"/>
+{% for t in ("warm", "hot") %}<line class="limit" x1="{{ limit[t] * 6 }}" x2="{{ limit[t] * 6 }}" y1="{{ top + 26 }}" y2="{{ top + 136 }}"/><text class="limit" x="{{ limit[t] * 6 + 5 }}" y="{{ top + 30 }}">{{ t }} from {{ limit[t] }}</text>{% endfor %}
+{% set side = loop.index0 %}{% for b in bars if b.n %}<g><title>{{ b.x }} to {{ b.x + 10 if b.x == 90 else b.x + 9 }} points: {{ b.n }} lead{{ "" if b.n == 1 else "s" }}</title><rect class="hit" x="{{ b.x * 6 }}" y="{{ top + 40 }}" width="60" height="90"/><path class="{{ ["now", "new"][side] }}" d="M{{ b.x * 6 + 8 }} {{ top + 130 }}v-{{ [b.h * 0.6, 4]|max }}q0 -4 4 -4h36q4 0 4 4v{{ [b.h * 0.6, 4]|max }}z"/><text class="count" x="{{ b.x * 6 + 30 }}" y="{{ top + 130 - [b.h * 0.6, 4]|max - 10 }}">{{ b.n }}</text></g>{% endfor %}
+{% endfor %}
+{% for n in range(0, 101, 20) %}<text class="tick" x="{{ n * 6 }}" y="312">{{ n }}</text>{% endfor %}
+</svg>
+</div>
+<div>
+<table class="list"><thead><tr><th>Tier</th><th class="n">Now</th><th class="n">With your changes</th></tr></thead><tbody>
+{% for t, pair in result.tiers.items() %}<tr><td>{{ s.tier(t) }}</td><td class="n">{{ pair[0] }}</td><td class="n">{{ pair[1] }}{% if pair[0] != pair[1] %} <small>{{ "%+d"|format(pair[1] - pair[0]) }}</small>{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+</div>
+</div>
+{% if result.moved %}
+<table class="list moved"><thead><tr><th>Lead</th><th>Now</th><th>Then</th><th>What moves it most</th></tr></thead><tbody>
+{% for m in result.moved[:40] %}<tr><td><a href="/leads/{{ m.id }}">{{ m.name }}</a><small>{{ m.company }}</small></td><td>{{ s.tier(m.before.tier) }} {{ m.before.score }}</td><td>{{ s.tier(m.after.tier) }} {{ m.after.score }}</td><td>{{ m.why }}</td></tr>{% endfor %}
+</tbody></table>
+{% if result.moved|length > 40 %}<p class="hint">And {{ result.moved|length - 40 }} more.</p>{% endif %}
+{% endif %}
+{% endif %}
+{% if single %}
+<h2>{{ single[0].name }}{% if single[0].company %}, {{ single[0].company }}{% endif %}</h2>
+<p>{{ s.tier(single[1].tier) }} {{ single[1].score }} now, {{ s.tier(single[2].tier) }} {{ single[2].score }} with your changes.{% if single[2].note %} {{ single[2].note }}.{% endif %}</p>
+<table class="list"><thead><tr><th>What we look at</th><th>What we know</th><th class="n">Now</th><th class="n">Then</th></tr></thead><tbody>
+{% for a in single[1].rows %}{% set b = single[2].rows[loop.index0] %}<tr><td>{{ a.label }}</td><td>{{ a.reason }}</td><td class="n">{{ a.points }}</td><td class="n">{% if a.points != b.points %}<b>{{ b.points }}</b>{% else %}{{ b.points }}{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+{% endif %}
+{% if changed and may_publish %}
+<div class="publish"><label>Why this change<input name="note" maxlength="200" placeholder="More weight on budget from January"></label><button class="go" name="do" value="publish">Publish as version {{ number + 1 }}</button></div>
+{% elif changed %}<p class="hint">{{ team_lead.name }} can publish this. You can try as much as you like.</p>{% endif %}
+</section>
+{% endif %}
+
+<section>
+<h2>Points</h2>
+<p class="hint">A lead gets the points of the answer that fits. The best possible score has to be 100.</p>
+<div class="dims">
+{% for key, d in rules.dimensions.items() %}
+<fieldset><legend>{{ d.label }}</legend><ul>
+{% for v in d.get("values", {}) %}{{ row(words.get(v, v), key ~ ".values." ~ v) }}{% endfor %}
+{% for b in d.get("bands", []) %}{{ row(("£" if key == "monthly_budget" else "") ~ ("{:,.0f}".format(b.min) if b.min is defined else "up") ~ (" to " ~ ("£" if key == "monthly_budget" else "") ~ "{:,.0f}".format(b.max) if b.max is defined else (" a month and more" if key == "monthly_budget" else " and more")) ~ (" people" if key == "headcount" else ""), key ~ ".bands." ~ loop.index0) }}{% endfor %}
+{% if "otherwise" in d %}{{ row("Anything else", key ~ ".otherwise") }}{% endif %}
+{{ row("Not stated", key ~ ".unknown") }}
+</ul></fieldset>
+{% endfor %}
+<fieldset><legend>Tiers</legend><ul>{{ row("Hot from", "tiers.hot") }}{{ row("Warm from", "tiers.warm") }}</ul></fieldset>
+</div>
+<div class="try"><label>Also look at one lead<select name="one"><option value="">None</option>{% for l in leads %}<option value="{{ l.id }}"{% if one == l.id|string %} selected{% endif %}>{{ l.name }}{% if l.company %}, {{ l.company }}{% endif %}</option>{% endfor %}</select></label>
+<button class="{{ "" if result and changed and may_publish else "go" }}" name="do" value="try">Try these rules</button></div>
+</section>
+</form>
+<section>
+<h2>Versions</h2>
+<table class="list"><thead><tr><th>Version</th><th>Published</th><th>By</th><th>Why</th><th></th></tr></thead><tbody>
+{% for h in history %}<tr><td>{{ h.version }}{% if h.version == number %}<small>In force</small>{% endif %}</td><td>{{ h.at.astimezone(zone).strftime("%-d %B %Y, %H:%M") }}</td><td>{{ people[h.by].name if h.by in people else "Read from the file" }}</td><td>{{ h.note }}</td><td>{% if h.version != number %}<a href="/rules?version={{ h.version }}">Look at these numbers</a>{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+</section>
+{% endblock %}

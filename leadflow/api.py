@@ -14,10 +14,13 @@ from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import intake
+from . import booking, intake
+from .adapters.google_calendar import GoogleCalendar
 from .adapters.hubspot import HubSpotCRM
 from .adapters.mail import SMTPMailer
 from .adapters.slack import SlackChat
+from .book import book_page
+from .book import router as book_router
 from .config import ROOT, Settings
 from .db import Database
 from .enrich import SiteReader
@@ -27,6 +30,7 @@ from .normalise import dedupe_key, normalise_email
 from .score import ICP
 from .signing import BadSignature, verify_webhook
 from .steps import Pipeline
+from .team import Team
 from .web import Throttle, page
 from .web import router as web_router
 
@@ -36,10 +40,12 @@ def build_pipeline(settings: Settings) -> Pipeline:
         settings,
         Database(settings.database_url),
         ICP.load(settings.icp_path),
+        Team.load(settings.team_path),
         get_llm(),
         SiteReader(settings.enrich_mode, settings.demo_sites_url),
         HubSpotCRM(settings.crm_url, settings.crm_token),
         SlackChat(settings.chat_url, settings.chat_token),
+        GoogleCalendar(settings.calendar_url, settings.calendar_token),
         SMTPMailer(settings.smtp_host, settings.smtp_port, settings.mail_from),
     )
 
@@ -77,6 +83,8 @@ async def take_in(request: Request) -> JSONResponse:
         result = await run_in_threadpool(intake.accept, pipeline.db, body, pipeline.icp.raw["default_phone_region"])
     except intake.Invalid as exc:
         return JSONResponse({"process": False, "error": "invalid submission", "problems": exc.problems}, 422)
+    if result["outcome"] != "older":  # that one is not the current enquiry, so there is nothing to choose a time for
+        result["next_page"] = booking.link(pipeline.settings, result["lead_id"], result["version"])
     return JSONResponse(result, 202 if result["process"] else 200)
 
 
@@ -91,6 +99,12 @@ def run_step(lead_id: uuid.UUID, step: str, body: StepRequest, request: Request)
 @api.post("/unfinished")
 def unfinished(request: Request) -> list[dict]:
     return request.app.state.pipeline.unfinished()
+
+
+@api.post("/deadlines")
+def deadlines(request: Request) -> list[dict]:
+    """Leads whose time is running out, already reminded or handed over. n8n passes the news on."""
+    return request.app.state.pipeline.watch_deadlines()
 
 
 @api.post("/expire")
@@ -130,10 +144,14 @@ def find_lead(email: str, request: Request) -> dict:
             raise HTTPException(404, "no such lead")
         cur.execute("select version, event, detail from audit where lead_id=%s order by id", (lead["id"],))
         trail = cur.fetchall()
-        cur.execute("select id, version, state from drafts where lead_id=%s order by version", (lead["id"],))
+        cur.execute("select id, version, state, language from drafts where lead_id=%s order by version", (lead["id"],))
         drafts = cur.fetchall()
+        cur.execute("select id, version, person, starts_at, ends_at, state, calendar from bookings where lead_id=%s order by created_at", (lead["id"],))
+        calls = cur.fetchall()
+        cur.execute("select version, person, detail from assignments where lead_id=%s order by id", (lead["id"],))
+        given = cur.fetchall()
         cur.execute("select id, step, state, error, replays from dead_letters where lead_id=%s", (lead["id"],))
-        return {"lead": lead, "audit": trail, "drafts": drafts, "dead_letters": cur.fetchall()}
+        return {"lead": lead, "audit": trail, "drafts": drafts, "calls": calls, "assignments": given, "dead_letters": cur.fetchall()}
 
 
 def create_app(pipeline: Pipeline | None = None) -> FastAPI:
@@ -143,6 +161,7 @@ def create_app(pipeline: Pipeline | None = None) -> FastAPI:
         app.state.n8n = httpx.Client(timeout=5.0)
         app.state.throttle = Throttle()
         await run_in_threadpool(app.state.pipeline.db.create_schema)
+        await run_in_threadpool(app.state.pipeline.rules.seed)
         yield
         app.state.n8n.close()
 
@@ -163,6 +182,8 @@ def create_app(pipeline: Pipeline | None = None) -> FastAPI:
             return Response(status_code=303, headers=exc.headers)
         if request.url.path.startswith("/v1"):
             return JSONResponse({"ok": False, "error": exc.detail}, exc.status_code)
+        if request.url.path.startswith("/book/"):
+            return await run_in_threadpool(book_page, request, {"view": "unknown"}, exc.status_code)
         detail = exc.detail if exc.status_code != 404 or "." in str(exc.detail) else "There is nothing at this address."
         return await run_in_threadpool(page, request, "message.html", exc.status_code, message=detail)
 
@@ -174,5 +195,6 @@ def create_app(pipeline: Pipeline | None = None) -> FastAPI:
 
     app.include_router(api)
     app.include_router(web_router)
+    app.include_router(book_router)
     app.mount("/static", StaticFiles(directory=ROOT / "leadflow" / "static"), name="static")
     return app

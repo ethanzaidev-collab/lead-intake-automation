@@ -38,7 +38,10 @@ class HubSpotCRM:
             "lead_score": "" if contact["score"] is None else str(contact["score"]),
             "lead_reasons": "\n".join(contact["reasons"]),
             "lead_list": contact["list"],
+            "lead_call_at": contact.get("call_at", ""),
         }
+        if contact.get("owner_id"):
+            properties["hubspot_owner_id"] = contact["owner_id"]
         body = {"inputs": [{"id": contact["email"], "idProperty": "email", "properties": properties}]}
         data = call(self.client, "The CRM", "POST", f"{self.base}/batch/upsert", self.headers, body)
         if data.get("errors"):  # status 207: the batch went through, our one record did not
@@ -49,8 +52,13 @@ class HubSpotCRM:
         return {"id": str(results[0]["id"]), "created": bool(results[0].get("new"))}
 
     def mark_contacted(self, email: str, when: str) -> None:
-        body = {"properties": {"lead_list": "contacted", "lead_contacted_at": when}}
-        data = call(self.client, "The CRM", "PATCH", f"{self.base}/{quote(email, safe='')}?idProperty=email", self.headers, body)
+        self._patch(email, {"lead_list": "contacted", "lead_contacted_at": when})
+
+    def update(self, email: str, owner_id: str, call_at: str) -> None:
+        self._patch(email, {"hubspot_owner_id": owner_id, "lead_call_at": call_at})
+
+    def _patch(self, email: str, properties: dict[str, str]) -> None:
+        data = call(self.client, "The CRM", "PATCH", f"{self.base}/{quote(email, safe='')}?idProperty=email", self.headers, {"properties": properties})
         if not data.get("id"):
             raise Retryable("The CRM did not confirm the update")
 

@@ -170,13 +170,37 @@
               },
               "renameOutput": true,
               "outputKey": "From sending"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b022d423-c81c-532e-9dee-567ff5c1334a",
+                    "leftValue": "={{ $json.resume }}",
+                    "rightValue": "follow_up",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "From following up"
             }
           ]
         },
         "options": {}
       },
       "id": "6d805ca9-ccc8-5d73-b41b-e0405de98a09",
-      "name": "From the start or from sending?",
+      "name": "Where did it stop?",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
@@ -290,6 +314,58 @@
     },
     {
       "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "LeadDeskFollowUp",
+          "mode": "list",
+          "cachedResultName": "09 Follow up"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $json.lead_id }}",
+            "version": "={{ $json.version }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "version",
+              "displayName": "version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "0a952c47-49ad-561a-ae0d-1715ee5755e6",
+      "name": "Follow up again",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1080,
+        400
+      ]
+    },
+    {
+      "parameters": {
         "content": "## Replay and recovery\n**Replay requested:** someone pressed Replay. The lead starts over, finished steps answer from memory, so nothing is created twice.\n**Every minute:** leads that were recorded but stopped moving, for example because n8n was restarted, are picked up again.",
         "width": 640,
         "height": 200,
@@ -343,14 +419,14 @@
       "main": [
         [
           {
-            "node": "From the start or from sending?",
+            "node": "Where did it stop?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "From the start or from sending?": {
+    "Where did it stop?": {
       "main": [
         [
           {
@@ -362,6 +438,13 @@
         [
           {
             "node": "Send again",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Follow up again",
             "type": "main",
             "index": 0
           }

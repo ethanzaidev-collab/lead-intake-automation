@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Team{% endblock %}
+{% block main %}
+<h1>Team</h1>
+<p>New leads go to someone who takes that kind of work and is at work. Among them it is the turn of whoever has waited longest. A hot lead should have an answer within {{ within.hot }} minutes of working time, an unclear one a decision within {{ within.review }}. After that it goes to the next person.</p>
+<section>
+<h2>Whose turn it is</h2>
+<table class="list turn">
+<thead><tr><th>For a new lead about</th><th>Next in line</th><th>Because</th><th>Why not the others</th></tr></thead>
+<tbody>
+{% for label, c in turn.items() %}<tr><td>{{ label[0]|upper }}{{ label[1:] }}</td><td><b>{{ c.person.name }}</b></td><td>{{ c.why|join(". ") }}</td><td>{% for id, why in c.others.items() %}<div>{{ people[id].first_name }} {{ why }}</div>{% endfor %}</td></tr>
+{% endfor %}
+</tbody></table>
+</section>
+<section>
+<h2>People</h2>
+<table class="list">
+<thead><tr><th>Name</th><th>Right now</th><th>Takes</th><th class="n">Waiting for them</th><th class="n">Calls ahead</th><th>Last lead</th></tr></thead>
+<tbody>
+{% for r in rows %}<tr><td><b>{{ r.person.name }}</b>{% if r.person.lead %}<small>Team lead</small>{% endif %}</td>
+<td>{{ "Away" if r.away else "At work" if r.working else "Not at work" }}<small>{{ r.person.start.strftime("%H:%M") }} to {{ r.person.end.strftime("%H:%M") }}</small></td>
+<td>{{ r.takes|join(", ") or "What nobody else can take" }}</td>
+<td class="n">{{ r.waiting.n if r.waiting else 0 }}{% if r.waiting %}<small{% if r.waiting.next|late %} class="late"{% endif %}>next due {{ r.waiting.next|due }}</small>{% endif %}</td>
+<td class="n">{{ r.calls }}</td><td>{{ r.last|ago if r.last else "None yet" }}</td></tr>
+{% endfor %}
+</tbody></table>
+<p class="hint">People, working hours, holidays and limits are in config/team.yml.</p>
+</section>
+{% endblock %}

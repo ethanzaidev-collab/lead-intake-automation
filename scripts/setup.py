@@ -41,7 +41,7 @@ def main() -> None:
     target.chmod(0o600)
     target.write_text("\n".join(out + extra).strip() + "\n", encoding="utf-8")
     print(f"Wrote .env ({len(created)} new secrets)." if created else ".env is complete, nothing changed.")
-    print("Sign-in names and passwords are in it: UI_USER / UI_PASSWORD and N8N_OWNER_EMAIL / N8N_OWNER_PASSWORD.")
+    print("Sign-in for the lead desk: dana with UI_PASSWORD. For n8n: N8N_OWNER_EMAIL with N8N_OWNER_PASSWORD. Both are in .env.")
 
 
 if __name__ == "__main__":

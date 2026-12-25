@@ -90,6 +90,8 @@ def test_every_route_but_the_open_ones_needs_a_sign_in_or_a_token(client):
             continue
         if path == "/logout":
             assert answer.status_code == 403
+        elif path.startswith("/book/"):  # for visitors: the signature in the link is the key
+            assert answer.status_code == 404, (method, path)
         elif path.startswith("/v1"):
             assert answer.status_code == 401, (method, path)
             assert client.request(method, path, headers={"Authorization": "Bearer hook"}).status_code == 401
@@ -303,3 +305,144 @@ def test_the_board_shows_the_blind_test_and_does_without_it(client, monkeypatch,
         monkeypatch.setattr(web, "ROOT", tmp_path)
         answer = client.get("/")
         assert answer.status_code == 200 and "blind test" not in answer.text
+
+
+# ---- the visitor's page ---------------------------------------------------------------------------------------------
+
+
+def book_path(pipeline, lead) -> str:
+    from leadflow import booking
+
+    return "/book/" + booking.link(pipeline.settings, lead["lead_id"], lead["version"]).rsplit("/", 1)[1]
+
+
+def test_a_visitor_books_moves_and_cancels(client, pipeline, outside):
+    body = submission()
+    answer = client.post("/v1/intake", content=body, headers=signed(body)).json()
+    path = "/book/" + answer["next_page"].rsplit("/", 1)[1]
+    waiting = client.get(path)
+    assert waiting.status_code == 200 and 'http-equiv="refresh"' in waiting.text and "we have your message" in waiting.text
+    drive(pipeline, answer)
+    page = client.get(path).text
+    times = re.findall(r'name="time" value="([^"]+)"', page)
+    owner = pipeline.team.people[row(pipeline.db, "leads", answer)[0]["owner"]]
+    assert len(times) > 5 and owner.name in page and "refresh" not in page
+    for secret in (answer["lead_id"], "Imogen", "jackdaw", "hot", "Hot", "score", "Score"):
+        assert secret not in page, secret
+    assert client.post(path, data={"time": times[2]}).headers["location"] == path
+    assert client.app.state.n8n.calls == [("follow-up", {"lead_id": answer["lead_id"], "version": 1, "resume": "follow_up"}, "Bearer hook")]
+    page = client.get(path).text
+    assert "Your call is booked" in page and "Cancel the call" in page and "Imogen" not in page
+    entry = client.get(path + "/call.ics")
+    assert entry.headers["content-type"].startswith("text/calendar") and "BEGIN:VEVENT" in entry.text
+    change = client.get(path + "?change=1").text
+    assert "Choose another time" in change and times[2] not in re.findall(r'name="time" value="([^"]+)"', change)
+    assert client.post(path, data={"time": times[4]}).headers["location"] == path and client.post(path, data={"time": times[4]}).headers["location"].endswith("note=taken")
+    assert client.post(path + "/cancel").headers["location"].endswith("note=cancelled") and "Choose a time" in client.get(path).text
+    assert client.get(path + "/call.ics").status_code == 404 and outside.mails == []
+
+
+def test_a_booking_page_without_a_valid_link_or_time(client, pipeline):
+    lead, _, _ = hot_lead(pipeline)
+    path = book_path(pipeline, lead)
+    for bad in (path[:-1] + ("0" if path[-1] != "0" else "1"), "/book/x", "/book/" + "a" * 5000):
+        for answer in (client.get(bad), client.post(bad, data={"time": "2027-01-05T10:00:00+00:00"}), client.post(bad + "/cancel"), client.get(bad + "/call.ics")):
+            assert answer.status_code == 404 and "not valid" in answer.text
+    for time_ in ("", "soon", "2027-01-05T10:00:00", "9999-12-31T23:59:59+00:00", "0001-01-01T00:00:00+00:00"):
+        assert client.post(path, data={"time": time_}).status_code in (303, 400)
+    assert row(pipeline.db, "bookings", lead) == []
+
+
+def test_a_booking_stands_even_if_n8n_is_down(client, pipeline):
+    lead, _, _ = hot_lead(pipeline)
+    path = book_path(pipeline, lead)
+    start = re.search(r'name="time" value="([^"]+)"', client.get(path).text)[1]
+    client.app.state.n8n.status = 0
+    assert client.post(path, data={"time": start}).status_code == 303 and "Your call is booked" in client.get(path).text
+    with pipeline.db.tx() as cur:
+        cur.execute("update leads set updated_at = now() - interval '1 hour'")
+    assert pipeline.unfinished() == [{"lead_id": lead["lead_id"], "version": 1, "resume": "follow_up"}]
+
+
+# ---- team, rules, rewriting -----------------------------------------------------------------------------------------
+
+
+def test_everyone_in_the_team_can_sign_in_and_sees_their_own_leads(client, pipeline):
+    lead, _, _ = hot_lead(pipeline)
+    owner = row(pipeline.db, "leads", lead)[0]["owner"]
+    other = next(k for k in pipeline.team.people if k != owner)
+    for who, sees in ((owner, True), (other, False)):
+        assert client.post("/login", data={"username": who, "password": "open sesame"}).status_code == 303
+        assert "Imogen Harkaway" in client.get("/").text and ("Imogen Harkaway" in client.get("/?show=mine").text) is sees
+        page = client.get("/team").text
+        assert all(p.name in page for p in pipeline.team.people.values())
+    assert client.post("/login", data={"username": "nobody", "password": "open sesame"}).status_code == 401
+
+
+def test_giving_a_lead_to_a_colleague_on_its_page(client, pipeline):
+    lead, _, _ = hot_lead(pipeline)
+    old = row(pipeline.db, "leads", lead)[0]["owner"]
+    new = next(k for k in ("dana", "priya", "tomos") if k != old)
+    sign_in(client)
+    path = f"/leads/{lead['lead_id']}"
+    assert f"With {pipeline.team.people[old].name}" in client.get(path).text
+    assert client.post(path + "/owner", data={"to": new, "version": 1}).status_code == 403
+    form = {"csrf": csrf(client), "to": new, "version": 1}
+    assert client.post(path + "/owner", data=form).headers["location"].endswith("?done=owner") and client.post(path + "/owner", data=form).headers["location"].endswith("?done=changed")
+    assert client.app.state.n8n.calls[-1][0] == "follow-up" and f"With {pipeline.team.people[new].name}" in client.get(path).text
+
+
+def rule_form(client) -> dict:
+    page = client.get("/rules").text
+    return {n: v for n, v in re.findall(r'<input name="([\w.]+)" value="(\d+)" inputmode', page)} | {"csrf": csrf(client, "/rules"), "based_on": re.search(r'name="based_on" value="(\d+)"', page)[1]}
+
+
+def test_trying_rules_is_for_everyone_publishing_for_the_team_lead(client, pipeline):
+    lead, _, _ = hot_lead(pipeline)
+    sign_in(client)
+    form = rule_form(client) | {"tiers.hot": "99", "one": lead["lead_id"]}
+    page = client.post("/rules", data=form | {"do": "try"}).text
+    assert "<b>1</b> of 1 leads would get another tier" in page and "The limits between the tiers moved" in page and "Marian Holt can publish this" in page and 'value="publish"' not in page
+    assert client.post("/rules", data=form | {"do": "publish"}).status_code == 403 and client.post("/rules", data=form | {"do": "publish", "csrf": "x"}).status_code == 403
+    assert client.post("/rules", data=form | {"do": "publish", "one": "' or 1=1"}).status_code == 403 and pipeline.rules.current()[0] == 1
+    client.post("/login", data={"username": "marian", "password": "open sesame"})
+    form |= {"csrf": csrf(client)}
+    assert 'value="publish"' in client.post("/rules", data=form | {"do": "try"}).text
+    assert client.post("/rules", data=form | {"do": "publish", "note": "<b>x</b>"}).headers["location"] == "/rules?done=published"
+    page = client.get("/rules").text
+    assert "Version 2 is in force" in page and "&lt;b&gt;x&lt;/b&gt;" in page and 'value="99"' in page
+    assert client.post("/rules", data=form | {"do": "publish"}).status_code == 409 and pipeline.rules.current()[0] == 2
+    assert 'value="75"' in client.get("/rules?version=1").text and client.get("/rules?version=77").status_code == 200
+
+
+def test_the_rules_page_explains_what_is_wrong(client):
+    sign_in(client)
+    form = rule_form(client)
+    for change, text in (({"service.values.managed_support": "40"}, "it is 110"), ({"service.values.managed_support": "<script>"}, "whole number"), ({"tiers.hot": "10"}, "0 &lt; warm &lt; hot")):
+        answer = client.post("/rules", data=form | change | {"do": "publish"})
+        assert answer.status_code == 422 and text in answer.text and "<script>" not in answer.text
+    assert client.post("/rules", data=form | {"do": "publish", "based_on": "x"}).status_code in (403, 409)
+
+
+def test_asking_for_another_text(client, pipeline, llm):
+    from test_draft import GOOD as FINE
+
+    lead, draft, url = hot_lead(pipeline)
+    sign_in(client)
+    form = {"csrf": csrf(client, url), "decision": "rewrite", "subject": "Mine", "body": draft["body"], "change": "shorter"}
+    assert "Rewrite it" not in client.get(url).text and "needs a real model" in client.post(url, data=form).text
+    llm.offline = False
+    assert "Rewrite it" in client.get(url).text and "Say in a few words" in client.post(url, data=form | {"change": " "}).text
+    llm.replies = [json.dumps({"subject": "Shorter", "paragraphs": FINE})]
+    assert client.post(url, data=form).status_code == 303
+    now = row(pipeline.db, "drafts", lead)[0]
+    assert now["subject"] == "Shorter" and now["state"] == "pending" and FINE[0] in now["body"] and now["body"].startswith("Hi Imogen,") and now["body"].endswith("Quillmarsh IT")
+    llm.replies = [json.dumps({"subject": "Shorter still", "paragraphs": FINE})]
+    assert "nothing would change" in client.post(url, data=form | {"subject": "Shorter", "body": now["body"], "change": "promise it by Friday"}).text
+    assert client.post(url, data=form | {"decision": "undo"}).status_code == 303 and row(pipeline.db, "drafts", lead)[0]["subject"] == "Mine"
+    llm.replies = [json.dumps({"subject": "Cheap", "paragraphs": [*FINE, "It costs nine hundred pounds."]})] * 2
+    answer = client.post(url, data=form | {"body": "What I typed <b>"})
+    assert answer.status_code == 422 and "a price or a percentage" in answer.text and "What I typed &lt;b&gt;" in answer.text and row(pipeline.db, "drafts", lead)[0]["subject"] == "Mine"
+    assert [a["event"] for a in row(pipeline.db, "audit", lead)][-2:] == ["rewrite_not_used", "rewrite_not_used"]
+    pipeline.decide(str(draft["id"]), "dana", False)
+    assert client.post(url, data=form).status_code in (303, 409)

@@ -1,0 +1,33 @@
+{
+ "about": {
+  "model": "claude-sonnet-5-6",
+  "date": "2026-12-25",
+  "sessions": 1,
+  "how": "Separate Claude sessions, one per batch. Each was given the output of eval/blind_prompt.py and told to open nothing else: no repository, no answer key, no other batch. Not run through the API: the reply format was asked for in words, not enforced.",
+  "prompt_sha256": [
+   "67ab5ef2861afd9669006e2bad6a5a7d0a6d71dcde1b287b56164a75c6faed9a"
+  ]
+ },
+ "replies": [
+  {
+   "id": "D066",
+   "reply": {
+    "subject": "Your everyday IT into external hands",
+    "paragraphs": [
+     "In short: We offer IT support as a service. You would like to hand over all the everyday IT for 36 people, that is, PCs, emails, printers and users, and have this done in about two months.",
+     "I propose a 20-minute phone call to discuss the current state and the transition. When does it suit you?"
+    ]
+   }
+  },
+  {
+   "id": "D067",
+   "reply": {
+    "subject": "Daily IT support for your company",
+    "paragraphs": [
+     "I understand that you are looking for an external company to handle all the day-to-day IT for your 151 people: computers, emails, printers and forgotten passwords. And that you need to have everything taken care of and working within three months, at most.",
+     "In order to assess what is possible, I would like to know how you handle IT today, what equipment and programs you use and what causes you the most problems. Can we speak in a 20-minute call? When would be most convenient for you?"
+    ]
+   }
+  }
+ ]
+}

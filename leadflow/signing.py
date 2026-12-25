@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import time
@@ -45,6 +46,12 @@ def link_token(secret: str, draft_id: str) -> str:
 
 def valid_link(secret: str, draft_id: str, token: str | None) -> bool:
     return bool(token) and hmac.compare_digest(link_token(secret, draft_id).encode(), token.encode("utf-8", "replace"))
+
+
+def book_token(secret: str, lead: str, version: int) -> str:
+    """The unguessable part of a visitor's link. It opens the page for one enquiry and nothing else."""
+    digest = hmac.new(secret.encode(), f"book:{lead}:{version}".encode(), hashlib.sha256).digest()
+    return base64.urlsafe_b64encode(digest[:15]).decode()  # 120 bits in 20 characters, to keep the link short
 
 
 def make_session(secret: str, user: str, hours: int = 12, now: float | None = None) -> str:
