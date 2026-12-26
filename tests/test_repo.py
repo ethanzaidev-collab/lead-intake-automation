@@ -148,7 +148,7 @@ def test_the_example_settings_hold_no_real_values():
 
 
 def test_what_the_readme_and_the_video_script_point_to_is_in_the_repository():
-    for name in ("README.md", "docs/demo_video_script.md", "docs/upwork_portfolio_entry.md"):
+    for name in ("README.md", "docs/demo_video_script.md", "docs/portfolio_entry.md"):
         text = (ROOT / name).read_text(encoding="utf-8")
         local = re.findall(r"\]\((?!https?://)([^)#]+)\)", text) + re.findall(r"`((?:docs|tools|eval|config|leadflow|scripts|workflows|tests|data)/[\w./-]+\.\w+)`", text)
         assert local, name
@@ -163,7 +163,7 @@ def test_the_readme_has_the_sections_a_reader_looks_for_in_this_order():
 
 
 def test_the_portfolio_entry_claims_no_figure_that_the_readme_does_not_give():
-    entry = (ROOT / "docs" / "upwork_portfolio_entry.md").read_text(encoding="utf-8")
+    entry = (ROOT / "docs" / "portfolio_entry.md").read_text(encoding="utf-8")
     field = {name: entry.split(f"## {name}\n")[1].split("\n## ")[0].strip() for name in ("Title", "Your role", "Description", "Skills to tag")}
     assert len(field["Title"]) <= 70 and len(field["Your role"]) <= 100 and len(field["Description"]) <= 600  # the limits of the form
     assert len(field["Skills to tag"].split("\n")[0].split(", ")) == 5

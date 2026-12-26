@@ -1,4 +1,4 @@
-# Upwork portfolio entry
+# Portfolio entry
 
 The figures below come from the blind test recorded in the README, measured with `claude-sonnet-5-6`. Update them if the test is run again with another model.
 
