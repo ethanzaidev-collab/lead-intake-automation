@@ -1,5 +1,7 @@
 # Lead Intake Automation
 
+[![tests](https://github.com/ethanzaidev-collab/lead-intake-automation/actions/workflows/tests.yml/badge.svg)](https://github.com/ethanzaidev-collab/lead-intake-automation/actions/workflows/tests.yml)
+
 A contact-form lead goes in. A scored CRM record, a named salesperson, a drafted reply and often a booked call come out, and no email leaves without a person approving it. Built on n8n, with the parts that have to be right in a small tested service.
 
 > *This is a personal demo project on synthetic data.* Quillmarsh IT and every person and company in it are invented. CRM, calendar, chat, mail and company websites are local stand-ins.
